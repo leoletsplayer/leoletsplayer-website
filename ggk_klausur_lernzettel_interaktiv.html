@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GGK Klausur-Übersicht | Nachkriegszeit, BRD/DDR & UNO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #FAFAFC;
+      --bg-card: #FFFFFF;
+      --border-hairline: #E5E5EA;
+      --text-primary: #1D1D1F;
+      --text-secondary: #6E6E73;
+      --accent-blue: #0071E3;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .apple-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+    }
+
+    .apple-subcard {
+      background-color: #FAFAFC;
+      border: 1px solid #EBEBF0;
+      border-radius: 14px;
+    }
+
+    /* Horizontale Scrollbar für Navigation & Zeitstrahl ausblenden */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 3D Flip-Karteikarten im Apple-Look */
+    .flashcard-perspective {
+      perspective: 1200px;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 240px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard-front {
+      background-color: #FAFAFC;
+      border: 1px solid #E5E5EA;
+    }
+    .flashcard-back {
+      background-color: #F2F8FF;
+      border: 1px solid #CBE2FF;
+      transform: rotateY(180deg);
+    }
+
+    /* Druckoptimierung */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 10pt;
+      }
+      .apple-card {
+        box-shadow: none !important;
+        border: 1px solid #D1D1D6 !important;
+        break-inside: avoid;
+        margin-bottom: 18px;
+      }
+      section {
+        scroll-margin-top: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#0071E3]/15 selection:text-[#0071E3]">
+
+  <!-- Minimalistische Sticky Navigation -->
+  <header class="sticky top-0 z-50 bg-[#FAFAFC]/85 backdrop-blur-xl border-b border-[#E5E5EA] no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-14 gap-4">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#0071E3]"></span>
+          <span class="font-semibold text-sm tracking-tight text-[#1D1D1F]">GGK Klausur</span>
+        </div>
+
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 text-xs font-medium">
+          <a href="#thema-1" class="nav-pill px-3 py-1.5 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/5 transition whitespace-nowrap">1. Zwei-Lager</a>
+          <a href="#thema-2" class="nav-pill px-3 py-1.5 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/5 transition whitespace-nowrap">2. 8. Mai 1945</a>
+          <a href="#thema-3" class="nav-pill px-3 py-1.5 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/5 transition whitespace-nowrap">3. Grundgesetz</a>
+          <a href="#thema-4" class="nav-pill px-3 py-1.5 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/5 transition whitespace-nowrap">4. Ära Adenauer</a>
+          <a href="#thema-5" class="nav-pill px-3 py-1.5 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/5 transition whitespace-nowrap">5. DDR & Honecker</a>
+          <a href="#thema-6" class="nav-pill px-3 py-1.5 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/5 transition whitespace-nowrap">6. UNO</a>
+          <span class="text-[#E5E5EA] mx-0.5">|</span>
+          <a href="#karteikarten" class="nav-pill px-3 py-1.5 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/5 transition whitespace-nowrap">Karteikarten</a>
+          <a href="#quiz" class="nav-pill px-3 py-1.5 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/5 transition whitespace-nowrap">Quiz</a>
+        </nav>
+
+        <button onclick="window.print()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-[#1D1D1F] bg-white border border-[#E5E5EA] hover:bg-gray-50 transition shrink-0">
+          Drucken / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hauptcontainer -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12">
+
+    <!-- Minimalistischer Kopfbereich -->
+    <div class="space-y-2 max-w-2xl">
+      <p class="text-xs font-semibold uppercase tracking-widest text-[#0071E3]">Prüfungsvorbereitung • Alle 6 Themen</p>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#1D1D1F]">
+        Nachkriegsordnung, BRD & DDR, UNO
+      </h1>
+      <p class="text-sm sm:text-base text-[#6E6E73] leading-relaxed">
+        Alle Arbeitsblätter, Gegenüberstellungen und Schaubilder auf einen Blick.
+      </p>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. ZWEI-LAGER-THEORIE (MALENKOW SEPT. 1947)                           -->
+    <!-- ===================================================================== -->
+    <section id="thema-1" class="apple-card p-6 sm:p-10 scroll-mt-20 space-y-8">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E5EA] pb-5">
+        <div>
+          <span class="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">01 • Ideologische Gegensätze</span>
+          <h2 class="text-2xl font-bold tracking-tight mt-1">Zwei-Lager-Theorie (Rede Malenkows)</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#6E6E73]">September 1947</span>
+      </div>
+
+      <!-- Visuelles SVG-Schaubild zur Spaltung der Welt -->
+      <div class="w-full overflow-x-auto">
+        <svg viewBox="0 0 820 290" class="w-full min-w-[640px] h-auto" role="img" aria-label="Schaubild Zwei-Lager-Theorie">
+          <!-- Hintergrund-Boxen -->
+          <!-- Links: USA -->
+          <rect x="10" y="20" width="280" height="250" rx="18" fill="#FFF8F8" stroke="#FFD6D4" stroke-width="1.5"/>
+          <rect x="28" y="38" width="142" height="24" rx="12" fill="#FF3B30" fill-opacity="0.12"/>
+          <text x="99" y="54" text-anchor="middle" fill="#D70015" font-size="11" font-weight="600">Lager 1 • Führung: USA</text>
+          <text x="28" y="86" fill="#1D1D1F" font-size="15" font-weight="700">„Imperialistisch &amp;</text>
+          <text x="28" y="105" fill="#1D1D1F" font-size="15" font-weight="700">antidemokratisch“</text>
+          
+          <circle cx="34" cy="134" r="3" fill="#FF3B30"/>
+          <text x="45" y="138" fill="#1D1D1F" font-size="12">Offene Expansion &amp; Weltherrschaft</text>
+          
+          <circle cx="34" cy="162" r="3" fill="#FF3B30"/>
+          <text x="45" y="166" fill="#1D1D1F" font-size="12">„Versklavung“ Europas &amp; Kolonien</text>
+          <text x="45" y="182" fill="#6E6E73" font-size="11">(Truman-Doktrin &amp; Marshall-Plan)</text>
+          
+          <circle cx="34" cy="208" r="3" fill="#FF3B30"/>
+          <text x="45" y="212" fill="#1D1D1F" font-size="12">Vorbereitung neuer Kriegspläne</text>
+          <text x="45" y="228" fill="#6E6E73" font-size="11">gegen die UdSSR</text>
+
+          <!-- Mitte: Verbindung & Koexistenz -->
+          <line x1="298" y1="145" x2="522" y2="145" stroke="#D1D1D6" stroke-width="2" stroke-dasharray="5,5"/>
+          <rect x="322" y="96" width="176" height="98" rx="16" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1.5"/>
+          <rect x="355" y="110" width="110" height="22" rx="11" fill="#FF9500" fill-opacity="0.14"/>
+          <text x="410" y="125" text-anchor="middle" fill="#B25000" font-size="10.5" font-weight="600">Systemkonflikt</text>
+          <text x="410" y="150" text-anchor="middle" fill="#1D1D1F" font-size="12.5" font-weight="700">Längere friedliche</text>
+          <text x="410" y="167" text-anchor="middle" fill="#1D1D1F" font-size="12.5" font-weight="700">Koexistenz</text>
+          <text x="410" y="184" text-anchor="middle" fill="#6E6E73" font-size="11">gilt als unausweichlich</text>
+
+          <!-- Rechts: UdSSR -->
+          <rect x="530" y="20" width="280" height="250" rx="18" fill="#F5FBF7" stroke="#CBEED6" stroke-width="1.5"/>
+          <rect x="548" y="38" width="152" height="24" rx="12" fill="#34C759" fill-opacity="0.15"/>
+          <text x="624" y="54" text-anchor="middle" fill="#1E7E34" font-size="11" font-weight="600">Lager 2 • Führung: UdSSR</text>
+          <text x="548" y="86" fill="#1D1D1F" font-size="15" font-weight="700">„Antiimperialistisch &amp;</text>
+          <text x="548" y="105" fill="#1D1D1F" font-size="15" font-weight="700">demokratisch“</text>
+          
+          <circle cx="554" cy="134" r="3" fill="#34C759"/>
+          <text x="565" y="138" fill="#1D1D1F" font-size="12">Gestärkt durch Sieg über Faschismus</text>
+          
+          <circle cx="554" cy="162" r="3" fill="#34C759"/>
+          <text x="565" y="166" fill="#1D1D1F" font-size="12">Friedlich &amp; gutnachbarlich</text>
+          <text x="565" y="182" fill="#6E6E73" font-size="11">loyale Kooperation auf Augenhöhe</text>
+          
+          <circle cx="554" cy="208" r="3" fill="#34C759"/>
+          <text x="565" y="212" fill="#1D1D1F" font-size="12">Unterstützt Befreiungsbewegungen</text>
+          <text x="565" y="228" fill="#6E6E73" font-size="11">kolonialer &amp; abhängiger Völker</text>
+        </svg>
+      </div>
+
+      <!-- Kompakter Zusatzhinweis -->
+      <div class="apple-subcard p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+        <span class="font-semibold text-[#1D1D1F]">Taktik Stalins laut Rede:</span>
+        <span class="text-[#6E6E73]">Gezieltes Ausnutzen innerer Gegensätze im „imperialistischen Lager“ (zwischen den westlichen Staaten).</span>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. 8. MAI 1945: NIEDERLAGE ODER BEFREIUNG?                            -->
+    <!-- ===================================================================== -->
+    <section id="thema-2" class="apple-card p-6 sm:p-10 scroll-mt-20 space-y-8">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E5EA] pb-5">
+        <div>
+          <span class="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">02 • Erinnerungskultur & Debatte</span>
+          <h2 class="text-2xl font-bold tracking-tight mt-1">8. Mai 1945: Niederlage oder Befreiung?</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#6E6E73]">Bundestagsdebatte 8. Mai 1985</span>
+      </div>
+
+      <!-- Zwei-Spalten Gegenüberstellung -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Links: Niegel -->
+        <div class="apple-subcard p-6 space-y-4 border-t-2 border-t-[#FF3B30]">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FF3B30]/10 text-[#D70015]">Sichtweise 1</span>
+            <span class="text-xs font-medium text-[#6E6E73]">Lorenz Niegel (CSU)</span>
+          </div>
+          <h3 class="text-lg font-bold text-[#1D1D1F]">„Tag der tiefsten Demütigung“</h3>
+          <ul class="space-y-2.5 text-sm text-[#1D1D1F]">
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#FF3B30] font-bold">•</span>
+              <span><strong>Zerstörung &amp; Tod:</strong> Städte in Trümmern, Millionen Gefallene und zivile Opfer.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#FF3B30] font-bold">•</span>
+              <span><strong>Heimatverlust:</strong> Flucht und Vertreibung von Millionen Deutschen aus den Ostgebieten.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#FF3B30] font-bold">•</span>
+              <span><strong>Besatzung:</strong> Bedingungslose Kapitulation, Verlust der Souveränität.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#FF3B30] font-bold">•</span>
+              <span><strong>Teilung:</strong> Beginn der jahrzehntelangen Spaltung Deutschlands.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Rechts: Weizsäcker -->
+        <div class="apple-subcard p-6 space-y-4 border-t-2 border-t-[#34C759]">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#34C759]/15 text-[#1E7E34]">Sichtweise 2</span>
+            <span class="text-xs font-medium text-[#6E6E73]">Richard von Weizsäcker (1985)</span>
+          </div>
+          <h3 class="text-lg font-bold text-[#1D1D1F]">„Tag der Befreiung“</h3>
+          <ul class="space-y-2.5 text-sm text-[#1D1D1F]">
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#34C759] font-bold">•</span>
+              <span><strong>Ende der NS-Diktatur:</strong> Befreiung vom menschenverachtenden Gewaltregime.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#34C759] font-bold">•</span>
+              <span><strong>Ende von Holocaust &amp; Terror:</strong> Stopp von Völkermord, KZs und politischer Verfolgung.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#34C759] font-bold">•</span>
+              <span><strong>Endlich Frieden:</strong> Ende des 2. Weltkriegs und des täglichen Sterbens in Europa.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#34C759] font-bold">•</span>
+              <span><strong>Neuanfang:</strong> Chance auf Demokratie, Rechtsstaat und Menschenrechte.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Fazit-Banner -->
+      <div class="rounded-2xl bg-[#F2F8FF] border border-[#CBE2FF] p-5 flex items-start gap-3.5">
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#0071E3] text-white shrink-0 mt-0.5">Fazit</span>
+        <p class="text-sm text-[#1D1D1F] leading-relaxed">
+          Trotz des großen persönlichen Leids vieler Deutscher überwiegt historisch und moralisch die <strong>Befreiung</strong>: Erst die militärische Niederlage beendete Krieg und NS-Terror und schuf die Voraussetzung für Frieden und Demokratie.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. VERBESSERUNGEN IM GRUNDGESETZ (WEIMAR VS. GG)                      -->
+    <!-- ===================================================================== -->
+    <section id="thema-3" class="apple-card p-6 sm:p-10 scroll-mt-20 space-y-8">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E5EA] pb-5">
+        <div>
+          <span class="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">03 • Wehrhafte Demokratie</span>
+          <h2 class="text-2xl font-bold tracking-tight mt-1">Verbesserungen im Grundgesetz</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#6E6E73]">Lehren aus Weimar &amp; NS-Zeit</span>
+      </div>
+
+      <!-- 5-Punkte Vergleichsmatrix -->
+      <div class="space-y-3">
+        <!-- Spaltenköpfe (Desktop) -->
+        <div class="hidden md:grid md:grid-cols-12 gap-4 px-4 text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">
+          <div class="col-span-3">Verfassungsorgan / Bereich</div>
+          <div class="col-span-4">Weimarer Verfassung (Schwäche)</div>
+          <div class="col-span-1 text-center"></div>
+          <div class="col-span-4">Grundgesetz 1949 (Verbesserung)</div>
+        </div>
+
+        <!-- Zeile 1 -->
+        <div class="apple-subcard p-4 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center">
+          <div class="md:col-span-3 font-bold text-sm text-[#1D1D1F]">1. Staatsoberhaupt</div>
+          <div class="md:col-span-4 text-xs sm:text-sm text-[#6E6E73]">
+            <span class="inline-block px-2 py-0.5 rounded bg-[#FF3B30]/10 text-[#D70015] font-semibold text-xs mr-1">Reichspräsident</span>
+            „Ersatzkaiser“: direkt gewählt, extreme Macht durch <strong>Notverordnungen (Art. 48)</strong> &amp; Reichstagsauflösung.
+          </div>
+          <div class="hidden md:flex md:col-span-1 justify-center text-[#0071E3] font-bold">→</div>
+          <div class="md:col-span-4 text-xs sm:text-sm text-[#1D1D1F]">
+            <span class="inline-block px-2 py-0.5 rounded bg-[#34C759]/15 text-[#1E7E34] font-semibold text-xs mr-1">Bundespräsident</span>
+            Vor allem <strong>repräsentativ</strong>, von der Bundesversammlung gewählt, keine Notverordnungen.
+          </div>
+        </div>
+
+        <!-- Zeile 2 -->
+        <div class="apple-subcard p-4 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center">
+          <div class="md:col-span-3 font-bold text-sm text-[#1D1D1F]">2. Regierungschef</div>
+          <div class="md:col-span-4 text-xs sm:text-sm text-[#6E6E73]">
+            <span class="inline-block px-2 py-0.5 rounded bg-[#FF3B30]/10 text-[#D70015] font-semibold text-xs mr-1">Reichskanzler</span>
+            Schwach &amp; instabil, vom Reichspräsidenten ernannt und entlassen.
+          </div>
+          <div class="hidden md:flex md:col-span-1 justify-center text-[#0071E3] font-bold">→</div>
+          <div class="md:col-span-4 text-xs sm:text-sm text-[#1D1D1F]">
+            <span class="inline-block px-2 py-0.5 rounded bg-[#34C759]/15 text-[#1E7E34] font-semibold text-xs mr-1">Bundeskanzler</span>
+            Stark (<em>Kanzlerdemokratie</em>), vom Bundestag gewählt, bestimmt <strong>Richtlinien der Politik</strong>.
+          </div>
+        </div>
+
+        <!-- Zeile 3 -->
+        <div class="apple-subcard p-4 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center">
+          <div class="md:col-span-3 font-bold text-sm text-[#1D1D1F]">3. Misstrauensvotum</div>
+          <div class="md:col-span-4 text-xs sm:text-sm text-[#6E6E73]">
+            <span class="inline-block px-2 py-0.5 rounded bg-[#FF3B30]/10 text-[#D70015] font-semibold text-xs mr-1">Destruktiv</span>
+            Kanzlersturz ohne Nachfolger möglich → ständige Regierungswechsel.
+          </div>
+          <div class="hidden md:flex md:col-span-1 justify-center text-[#0071E3] font-bold">→</div>
+          <div class="md:col-span-4 text-xs sm:text-sm text-[#1D1D1F]">
+            <span class="inline-block px-2 py-0.5 rounded bg-[#34C759]/15 text-[#1E7E34] font-semibold text-xs mr-1">Konstruktiv (Art. 67)</span>
+            Sturz <strong>nur</strong> bei gleichzeitiger Mehrheitswahl eines <strong>neuen Kanzlers</strong>.
+          </div>
+        </div>
+
+        <!-- Zeile 4 -->
+        <div class="apple-subcard p-4 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center">
+          <div class="md:col-span-3 font-bold text-sm text-[#1D1D1F]">4. Wahlrecht</div>
+          <div class="md:col-span-4 text-xs sm:text-sm text-[#6E6E73]">
+            <span class="inline-block px-2 py-0.5 rounded bg-[#FF3B30]/10 text-[#D70015] font-semibold text-xs mr-1">Keine Sperrklausel</span>
+            Viele Splitterparteien im Reichstag erschweren stabile Koalitionen.
+          </div>
+          <div class="hidden md:flex md:col-span-1 justify-center text-[#0071E3] font-bold">→</div>
+          <div class="md:col-span-4 text-xs sm:text-sm text-[#1D1D1F]">
+            <span class="inline-block px-2 py-0.5 rounded bg-[#34C759]/15 text-[#1E7E34] font-semibold text-xs mr-1">5-%-Hürde</span>
+            Verhindert Zersplitterung des Parlaments und sichert handlungsfähige Mehrheiten.
+          </div>
+        </div>
+
+        <!-- Zeile 5 -->
+        <div class="apple-subcard p-4 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center">
+          <div class="md:col-span-3 font-bold text-sm text-[#1D1D1F]">5. Grundrechte</div>
+          <div class="md:col-span-4 text-xs sm:text-sm text-[#6E6E73]">
+            <span class="inline-block px-2 py-0.5 rounded bg-[#FF3B30]/10 text-[#D70015] font-semibold text-xs mr-1">Schwach geschützt</span>
+            Weit hinten platziert, nicht direkt einklagbar, per Notverordnung aushebelbar.
+          </div>
+          <div class="hidden md:flex md:col-span-1 justify-center text-[#0071E3] font-bold">→</div>
+          <div class="md:col-span-4 text-xs sm:text-sm text-[#1D1D1F]">
+            <span class="inline-block px-2 py-0.5 rounded bg-[#34C759]/15 text-[#1E7E34] font-semibold text-xs mr-1">Art. 1–19 GG</span>
+            Ganz vorne, <strong>Menschenwürde (Art. 1)</strong> unantastbar, unmittelbar einklagbar, <strong>Ewigkeitsklausel (Art. 79 III)</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. DIE ÄRA ADENAUER (1949–1963) – VISUELLER ZEITSTRAHL                -->
+    <!-- ===================================================================== -->
+    <section id="thema-4" class="apple-card p-6 sm:p-10 scroll-mt-20 space-y-8">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E5EA] pb-5">
+        <div>
+          <span class="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">04 • Westintegration & Wirtschaftswunder</span>
+          <h2 class="text-2xl font-bold tracking-tight mt-1">Die Ära Adenauer (1949–1963)</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#6E6E73]">Bonner Republik</span>
+      </div>
+
+      <!-- Grundkonflikt: CDU vs. SPD -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="apple-subcard p-5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#0071E3]">Konrad Adenauer (CDU) &amp; Ludwig Erhard</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#0071E3]/10 text-[#0071E3]">Regierung</span>
+          </div>
+          <h3 class="font-bold text-base">„Freiheit vor Einheit“ &amp; Soziale Marktwirtschaft</h3>
+          <p class="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
+            Souveränität durch feste Westbindung (NATO, Europa); Wiedervereinigung erst aus einer „Politik der Stärke“. Wirtschaft: freier Wettbewerb &amp; freie Preise, aber Staat sorgt für sozialen Ausgleich.
+          </p>
+        </div>
+
+        <div class="apple-subcard p-5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#6E6E73]">Kurt Schumacher (SPD)</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-black/5 text-[#6E6E73]">Opposition</span>
+          </div>
+          <h3 class="font-bold text-base">„Einheit vor Westintegration“ &amp; Planwirtschaft</h3>
+          <p class="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
+            Kritik: Westintegration und Wiederbewaffnung vertiefen die deutsche Teilung dauerhaft. Forderung nach blockfreiem Gesamtdeutschland; bei Wahl 1949 für Planwirtschaft.
+          </p>
+        </div>
+      </div>
+
+      <!-- Visueller Zeitstrahl (SVG + Karten-Grid) -->
+      <div class="space-y-5">
+        <div class="w-full overflow-x-auto no-scrollbar py-2">
+          <svg viewBox="0 0 860 64" class="w-full min-w-[700px] h-auto" role="img" aria-label="Zeitstrahl 1949 bis 1963">
+            <line x1="30" y1="24" x2="830" y2="24" stroke="#D1D1D6" stroke-width="2"/>
+            <!-- Knotenpunkte -->
+            <g transform="translate(45, 24)"><circle r="6" fill="#0071E3"/><text y="26" text-anchor="middle" fill="#1D1D1F" font-size="12" font-weight="700">1949</text></g>
+            <g transform="translate(155, 24)"><circle r="6" fill="#0071E3"/><text y="26" text-anchor="middle" fill="#1D1D1F" font-size="12" font-weight="700">1951</text></g>
+            <g transform="translate(265, 24)"><circle r="6" fill="#0071E3"/><text y="26" text-anchor="middle" fill="#1D1D1F" font-size="12" font-weight="700">1952</text></g>
+            <g transform="translate(375, 24)"><circle r="6" fill="#0071E3"/><text y="26" text-anchor="middle" fill="#1D1D1F" font-size="12" font-weight="700">1953</text></g>
+            <g transform="translate(495, 24)"><circle r="7" fill="#34C759"/><text y="26" text-anchor="middle" fill="#1D1D1F" font-size="12" font-weight="700">1955</text></g>
+            <g transform="translate(615, 24)"><circle r="6" fill="#0071E3"/><text y="26" text-anchor="middle" fill="#1D1D1F" font-size="12" font-weight="700">1957</text></g>
+            <g transform="translate(720, 24)"><circle r="6" fill="#FF3B30"/><text y="26" text-anchor="middle" fill="#1D1D1F" font-size="12" font-weight="700">1961</text></g>
+            <g transform="translate(815, 24)"><circle r="6" fill="#FF9500"/><text y="26" text-anchor="middle" fill="#1D1D1F" font-size="12" font-weight="700">1963</text></g>
+          </svg>
+        </div>
+
+        <!-- Kompakte Meilenstein-Kacheln -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm">
+          <div class="apple-subcard p-4 space-y-1.5">
+            <span class="font-bold text-[#0071E3]">1949 • Petersberger Abkommen</span>
+            <p class="text-[#1D1D1F]">Ende der Demontagen; BRD darf internat. Organisationen beitreten. <em>SPD-Kritik:</em> „zu nachgiebig gegenüber Alliierten“.</p>
+          </div>
+
+          <div class="apple-subcard p-4 space-y-1.5">
+            <span class="font-bold text-[#0071E3]">1951 • Montanunion</span>
+            <p class="text-[#1D1D1F]">Gemeinsamer Markt für Kohle &amp; Stahl (Schuman-Plan): Kontrolle der Schwerindustrie nimmt Frankreich die Angst; Aussöhnung.</p>
+          </div>
+
+          <div class="apple-subcard p-4 space-y-1.5">
+            <span class="font-bold text-[#0071E3]">1952 • Stalin-Note &amp; Israel</span>
+            <p class="text-[#1D1D1F]">Stalin bietet neutrales Gesamtdeutschland → abgelehnt (Sorge vor sowj. Einfluss). 3 Mrd. DM Wiedergutmachung an Israel.</p>
+          </div>
+
+          <div class="apple-subcard p-4 space-y-1.5">
+            <span class="font-bold text-[#0071E3]">1953 • Londoner Schulden</span>
+            <p class="text-[#1D1D1F]">Halbierung der Auslandsschulden (30 → 15 Mrd. Mark) → schafft finanziellen Spielraum für das Wirtschaftswunder.</p>
+          </div>
+
+          <div class="apple-subcard p-4 space-y-1.5 border-l-2 border-l-[#34C759]">
+            <span class="font-bold text-[#1E7E34]">1955 • Pariser Verträge &amp; NATO</span>
+            <p class="text-[#1D1D1F]">Besatzungsstatut endet → BRD souverän, NATO-Beitritt &amp; Bundeswehr (Proteste in BRD aus Angst vor Militarismus &amp; Teilung).</p>
+          </div>
+
+          <div class="apple-subcard p-4 space-y-1.5">
+            <span class="font-bold text-[#0071E3]">1955 • Moskau &amp; Hallstein</span>
+            <p class="text-[#1D1D1F]">Heimkehr letzter Kriegsgefangener aus UdSSR. <strong>Hallstein-Doktrin:</strong> Abbruch von Beziehungen zu Staaten, die DDR anerkennen.</p>
+          </div>
+
+          <div class="apple-subcard p-4 space-y-1.5">
+            <span class="font-bold text-[#0071E3]">1957 • Römische Verträge</span>
+            <p class="text-[#1D1D1F]">Gründung der <strong>EWG</strong> (Zollabbau auf weitere Produkte) &amp; Einführung der dynamischen Rente (Generationenvertrag).</p>
+          </div>
+
+          <div class="apple-subcard p-4 space-y-1.5 border-l-2 border-l-[#FF9500]">
+            <span class="font-bold text-[#B25000]">1961 Mauer &amp; 1963 USA-Konflikt</span>
+            <p class="text-[#1D1D1F]"><strong>13.8.1961:</strong> Mauerbau stoppt Massenflucht. <strong>1963:</strong> Élysée-Vertrag mit Frankreich verärgert USA → Bundestag ergänzt NATO-Präambel.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. HONECKERS REDE (1989) VS. REALITÄT IN DER DDR                      -->
+    <!-- ===================================================================== -->
+    <section id="thema-5" class="apple-card p-6 sm:p-10 scroll-mt-20 space-y-8">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E5EA] pb-5">
+        <div>
+          <span class="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">05 • Propaganda vs. Wirklichkeit</span>
+          <h2 class="text-2xl font-bold tracking-tight mt-1">Honeckers Rede (1989) vs. Realität in der DDR</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#6E6E73]">40. Jahrestag der DDR</span>
+      </div>
+
+      <!-- 5-Punkte Kontrastkarten -->
+      <div class="space-y-3.5">
+        <!-- 1. Demokratie -->
+        <div class="apple-subcard p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FF3B30]/10 text-[#D70015]">Aussage Honecker • Demokratie</span>
+            <p class="text-xs sm:text-sm text-[#1D1D1F] pt-1">
+              „Sozialistische Demokratie“ unter dem Motto <em>„Arbeite mit, plane mit, regiere mit“</em>; vertrauensvolle Zusammenarbeit mehrerer Parteien im Demokratischen Block.
+            </p>
+          </div>
+          <div class="space-y-1 md:border-l md:border-[#E5E5EA] md:pl-4">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#34C759]/15 text-[#1E7E34]">Realität in der DDR</span>
+            <p class="text-xs sm:text-sm text-[#1D1D1F] pt-1">
+              <strong>Einparteiendiktatur der SED</strong> (Politbüro &amp; Generalsekretär), Scheinwahlen per <strong>Einheitsliste</strong>, totale Überwachung durch <strong>Stasi (MfS / IMs)</strong> und SED-hörige Justiz.
+            </p>
+          </div>
+        </div>
+
+        <!-- 2. Wirtschaft -->
+        <div class="apple-subcard p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FF3B30]/10 text-[#D70015]">Aussage Honecker • Wirtschaft</span>
+            <p class="text-xs sm:text-sm text-[#1D1D1F] pt-1">
+              DDR gehöre zu den <strong>10 leistungsfähigsten Industrienationen</strong> und reichsten Ländern der Welt; moderne Industrie &amp; hoher Lebensstandard ohne Ausbeutung.
+            </p>
+          </div>
+          <div class="space-y-1 md:border-l md:border-[#E5E5EA] md:pl-4">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#34C759]/15 text-[#1E7E34]">Realität in der DDR</span>
+            <p class="text-xs sm:text-sm text-[#1D1D1F] pt-1">
+              <strong>Mangelwirtschaft:</strong> Produktivität 1983 nur <strong>47 % der BRD</strong>, veraltete &amp; umweltschädliche Betriebe, <strong>24 Mrd. DM Westschulden</strong> (1981), Abhängigkeit von BRD-Milliardenkrediten (1983/84).
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. Jugend & Bildung -->
+        <div class="apple-subcard p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FF3B30]/10 text-[#D70015]">Aussage Honecker • Jugend &amp; Bildung</span>
+            <p class="text-xs sm:text-sm text-[#1D1D1F] pt-1">
+              Alle Jugendlichen hätten eine sichere Zukunft und persönliche Entfaltung; jeder habe seinen Platz unabhängig von Weltanschauung und Religion.
+            </p>
+          </div>
+          <div class="space-y-1 md:border-l md:border-[#E5E5EA] md:pl-4">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#34C759]/15 text-[#1E7E34]">Realität in der DDR</span>
+            <p class="text-xs sm:text-sm text-[#1D1D1F] pt-1">
+              <strong>Bildung als Disziplinierungsmittel:</strong> Nicht einklagbar; Abitur/Studium abh. von sozialer Herkunft &amp; <strong>„politischer Bewährung“</strong>; Konformitätsdruck durch Jungpioniere (99 %) &amp; FDJ; Benachteiligung von Christen.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4. Freiheit & Zustimmung -->
+        <div class="apple-subcard p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FF3B30]/10 text-[#D70015]">Aussage Honecker • Freiheit &amp; Zufriedenheit</span>
+            <p class="text-xs sm:text-sm text-[#1D1D1F] pt-1">
+              DDR sei das Werk zufriedener Generationen und biete ein „menschenwürdiges, sinnerfülltes Leben“ (<em>„Vorwärts immer, rückwärts nimmer“</em>).
+            </p>
+          </div>
+          <div class="space-y-1 md:border-l md:border-[#E5E5EA] md:pl-4">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#34C759]/15 text-[#1E7E34]">Realität in der DDR</span>
+            <p class="text-xs sm:text-sm text-[#1D1D1F] pt-1">
+              <strong>2,7 Mio. Flüchtlinge</strong> bis 1961 → Einsperren durch Mauerbau (13.8.1961); blutige Niederschlagung des <strong>Volksaufstands am 17. Juni 1953</strong> mit sowj. Panzern (~100 Tote); Rückzug in private <strong>„Nischengesellschaft“</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- 5. Blick auf BRD -->
+        <div class="apple-subcard p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FF3B30]/10 text-[#D70015]">Aussage Honecker • Blick auf BRD</span>
+            <p class="text-xs sm:text-sm text-[#1D1D1F] pt-1">
+              BRD sei ein „Separatstaat“ mit alten NS-Generalen, Massenarbeitslosigkeit, Obdachlosigkeit und „faulem Zauber“.
+            </p>
+          </div>
+          <div class="space-y-1 md:border-l md:border-[#E5E5EA] md:pl-4">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#34C759]/15 text-[#1E7E34]">Realität in der DDR</span>
+            <p class="text-xs sm:text-sm text-[#1D1D1F] pt-1">
+              Stabile parlamentarische Demokratie, Rechtsstaat, Reisefreiheit und ein deutlich höherer Wohlstand (Soziale Marktwirtschaft), der 1989 Tausende DDR-Bürger zur Flucht motivierte.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. DIE VEREINTEN NATIONEN (UNO) – ORGANIGRAMM & PAPIERTIGER?          -->
+    <!-- ===================================================================== -->
+    <section id="thema-6" class="apple-card p-6 sm:p-10 scroll-mt-20 space-y-8">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E5EA] pb-5">
+        <div>
+          <span class="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">06 • Internationale Ordnung</span>
+          <h2 class="text-2xl font-bold tracking-tight mt-1">Die Vereinten Nationen (UNO)</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#6E6E73]">Seit 1945 • 193 Mitgliedstaaten</span>
+      </div>
+
+      <!-- Kompakter Steckbrief -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
+        <div class="apple-subcard p-4">
+          <span class="font-bold text-[#1D1D1F] block mb-1">Gründung &amp; Vorläufer</span>
+          <p class="text-[#6E6E73]"><strong>1945</strong> (UN-Charta, Sitz: New York). Vorläufer <strong>Völkerbund (1920–1946)</strong> scheiterte u. a. ohne USA &amp; Machtmittel.</p>
+        </div>
+        <div class="apple-subcard p-4">
+          <span class="font-bold text-[#1D1D1F] block mb-1">Hauptaufgaben</span>
+          <p class="text-[#6E6E73]">Weltfrieden sichern, Völkerrecht, <strong>Menschenrechte (Erklärung 1948)</strong>, Entwicklungshilfe &amp; Umweltschutz.</p>
+        </div>
+        <div class="apple-subcard p-4">
+          <span class="font-bold text-[#1D1D1F] block mb-1">Sonderorganisationen</span>
+          <p class="text-[#6E6E73]"><strong>UNICEF</strong> (Kinder), <strong>WHO</strong> (Gesundheit), <strong>UNESCO</strong>, <strong>FAO</strong>, <strong>UNHCR</strong>, IWF, Weltbank, IAEA.</p>
+        </div>
+      </div>
+
+      <!-- Visuelles SVG Organigramm der Hauptorgane -->
+      <div class="w-full overflow-x-auto">
+        <svg viewBox="0 0 840 310" class="w-full min-w-[680px] h-auto" role="img" aria-label="Organigramm der UN-Hauptorgane">
+          <!-- Zentrale Ebene: Generalversammlung -->
+          <rect x="270" y="12" width="300" height="76" rx="16" fill="#F2F8FF" stroke="#0071E3" stroke-width="1.5"/>
+          <text x="420" y="36" text-anchor="middle" fill="#0071E3" font-size="13" font-weight="700">Generalversammlung (193 Staaten)</text>
+          <text x="420" y="55" text-anchor="middle" fill="#1D1D1F" font-size="11.5">1 Staat = 1 Stimme • Haushalt &amp; Wahlen</text>
+          <text x="420" y="73" text-anchor="middle" fill="#B25000" font-size="11" font-weight="600">Beschlüsse NICHT bindend (Empfehlungen)</text>
+
+          <!-- Verbindungslinien -->
+          <line x1="330" y1="88" x2="145" y2="128" stroke="#D1D1D6" stroke-width="1.5"/>
+          <line x1="420" y1="88" x2="420" y2="128" stroke="#D1D1D6" stroke-width="1.5"/>
+          <line x1="510" y1="88" x2="695" y2="128" stroke="#D1D1D6" stroke-width="1.5"/>
+
+          <!-- Links: Sicherheitsrat (Hervorgehoben) -->
+          <rect x="10" y="128" width="275" height="170" rx="16" fill="#FFF8F8" stroke="#FF3B30" stroke-width="1.5"/>
+          <text x="147" y="152" text-anchor="middle" fill="#D70015" font-size="13" font-weight="700">Sicherheitsrat (15 Mitglieder)</text>
+          <text x="147" y="172" text-anchor="middle" fill="#1D1D1F" font-size="11.5" font-weight="600">5 ständige mit Vetorecht:</text>
+          <text x="147" y="188" text-anchor="middle" fill="#6E6E73" font-size="11">USA, Russland, China, Frankreich, GB</text>
+          <text x="147" y="208" text-anchor="middle" fill="#1D1D1F" font-size="11">+ 10 nichtständige (für 2 Jahre gewählt)</text>
+          <line x1="30" y1="222" x2="265" y2="222" stroke="#FFD6D4" stroke-width="1"/>
+          <text x="147" y="242" text-anchor="middle" fill="#D70015" font-size="11" font-weight="700">Beschlüsse BINDEND &amp; durchsetzbar</text>
+          <text x="147" y="259" text-anchor="middle" fill="#1D1D1F" font-size="11">(Embargos, Blauhelme, Militäreinsätze)</text>
+          <text x="147" y="277" text-anchor="middle" fill="#6E6E73" font-size="10.5">Mind. 9 Stimmen &amp; kein Veto nötig</text>
+
+          <!-- Mitte: Sekretariat -->
+          <rect x="302" y="128" width="236" height="170" rx="16" fill="#FAFAFC" stroke="#E5E5EA" stroke-width="1.5"/>
+          <text x="420" y="152" text-anchor="middle" fill="#1D1D1F" font-size="13" font-weight="700">Sekretariat</text>
+          <text x="420" y="175" text-anchor="middle" fill="#0071E3" font-size="11.5" font-weight="600">Generalsekretär (5 Jahre)</text>
+          <text x="420" y="202" text-anchor="middle" fill="#1D1D1F" font-size="11.5">• Verwaltung der UNO</text>
+          <text x="420" y="222" text-anchor="middle" fill="#1D1D1F" font-size="11.5">• Diplomatische Vermittlung</text>
+          <text x="420" y="242" text-anchor="middle" fill="#1D1D1F" font-size="11.5">• Einzelaufträge des SR</text>
+
+          <!-- Rechts: IGH -->
+          <rect x="555" y="128" width="275" height="170" rx="16" fill="#FAFAFC" stroke="#E5E5EA" stroke-width="1.5"/>
+          <text x="692" y="152" text-anchor="middle" fill="#1D1D1F" font-size="13" font-weight="700">IGH (Den Haag • 15 Richter)</text>
+          <text x="692" y="175" text-anchor="middle" fill="#1D1D1F" font-size="11.5">• Rechtsstreitigkeiten zwischen</text>
+          <text x="692" y="191" text-anchor="middle" fill="#1D1D1F" font-size="11.5">Staaten (bei Anerkennung)</text>
+          <text x="692" y="211" text-anchor="middle" fill="#1D1D1F" font-size="11.5">• Erstellt Rechtsgutachten</text>
+          <line x1="575" y1="226" x2="810" y2="226" stroke="#E5E5EA" stroke-width="1"/>
+          <text x="692" y="246" text-anchor="middle" fill="#6E6E73" font-size="10.5">Abgrenzung: Ständiger IStGH urteilt</text>
+          <text x="692" y="261" text-anchor="middle" fill="#6E6E73" font-size="10.5">über Einzelpersonen (von USA, RUS,</text>
+          <text x="692" y="276" text-anchor="middle" fill="#6E6E73" font-size="10.5">CHN nicht anerkannt).</text>
+        </svg>
+      </div>
+
+      <!-- Leitfrage: Die UNO – ein Papiertiger? -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        <!-- Kritik -->
+        <div class="apple-subcard p-6 space-y-3 border-t-2 border-t-[#FF3B30]">
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FF3B30]/10 text-[#D70015]">Kritik • „Papiertiger“</span>
+          <h3 class="text-base font-bold text-[#1D1D1F]">Warum die UNO oft blockiert ist</h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-[#1D1D1F]">
+            <li>• <strong>Selbstblockade durch Vetorecht:</strong> Großmächte schützen sich &amp; Verbündete (z. B. USA 20x bei Israel; Russland/China bei Russland-Sanktionen).</li>
+            <li>• <strong>Veraltete Struktur (1945):</strong> Aufstrebende Mächte (Indien, Brasilien) &amp; Kontinente wie Afrika haben keinen ständigen Sitz.</li>
+            <li>• <strong>Keine eigenen Truppen &amp; Finanzlücken:</strong> Angewiesen auf Staaten; Zahlungsverzug (besonders USA).</li>
+            <li>• <strong>Versagen bei Völkermorden:</strong> z. B. <strong>Ruanda (1994)</strong>, <strong>Bosnien / Srebrenica (1995)</strong>, Somalia.</li>
+          </ul>
+        </div>
+
+        <!-- Fazit -->
+        <div class="apple-subcard p-6 space-y-3 border-t-2 border-t-[#34C759]">
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#34C759]/15 text-[#1E7E34]">Fazit • Unverzichtbar</span>
+          <h3 class="text-base font-bold text-[#1D1D1F]">Warum die Welt die UNO trotzdem braucht</h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-[#1D1D1F]">
+            <li>• <strong>Globales Gesprächsforum:</strong> Einziger Ort, an dem alle Staaten regelmäßig verhandeln und Konflikte entschärfen.</li>
+            <li>• <strong>Blauhelm-Missionen:</strong> Sichern weltweit Waffenstillstände und stabilisieren Krisenregionen.</li>
+            <li>• <strong>Humanitäre Hilfe:</strong> Unverzichtbare Arbeit von <strong>UNICEF, WHO, WFP &amp; UNHCR</strong> gegen Hunger, Armut und Flucht.</li>
+            <li>• <strong>Schlussurteil:</strong> Gegen das Veto einer Großmacht oft machtlos, aber für Diplomatie, Völkerrecht und Menschenrechte unersetzlich.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. KARTEIKARTEN (12 KLAUSUR-KARTEN MIT FLIP-ANIMATION)                -->
+    <!-- ===================================================================== -->
+    <section id="karteikarten" class="apple-card p-6 sm:p-10 scroll-mt-20 space-y-6 no-print">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E5EA] pb-5">
+        <div>
+          <span class="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">07 • Aktives Abfragen</span>
+          <h2 class="text-2xl font-bold tracking-tight mt-1">Karteikarten</h2>
+        </div>
+        <span id="card-counter" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F]">1 / 12</span>
+      </div>
+
+      <!-- Flip-Karte -->
+      <div class="flashcard-perspective max-w-2xl mx-auto">
+        <div id="flashcard-inner" class="flashcard-inner" onclick="flipCard()">
+          <!-- Vorderseite -->
+          <div class="flashcard-face flashcard-front">
+            <div class="flex items-center justify-between gap-2">
+              <span id="card-topic" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0071E3]/10 text-[#0071E3]">Grundgesetz</span>
+              <span class="text-xs text-[#6E6E73]">Frage • Zum Umdrehen tippen</span>
+            </div>
+            <p id="card-question" class="text-lg sm:text-xl font-bold text-[#1D1D1F] text-center my-auto px-2 leading-snug">
+              Was besagt das konstruktive Misstrauensvotum (Art. 67 GG)?
+            </p>
+            <div class="text-center text-xs text-[#6E6E73]">Klicken für Antwort</div>
+          </div>
+
+          <!-- Rückseite -->
+          <div class="flashcard-face flashcard-back">
+            <div class="flex items-center justify-between gap-2">
+              <span id="card-topic-back" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0071E3] text-white">Grundgesetz</span>
+              <span class="text-xs text-[#0071E3] font-medium">Musterantwort</span>
+            </div>
+            <p id="card-answer" class="text-sm sm:text-base text-[#1D1D1F] text-center my-auto px-2 leading-relaxed font-medium">
+              Der Bundestag kann den Bundeskanzler nur dann stürzen, wenn er gleichzeitig mit der Mehrheit seiner Mitglieder einen neuen Bundeskanzler wählt.
+            </p>
+            <div class="text-center text-xs text-[#6E6E73]">Klicken für Frage</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Steuerungsleiste -->
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="prevCard()" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#FAFAFC] border border-[#E5E5EA] text-[#1D1D1F] hover:bg-gray-100 active:scale-[0.98] transition">
+          ← Zurück
+        </button>
+        <button onclick="flipCard()" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#0071E3] text-white hover:bg-[#0077ED] active:scale-[0.98] transition">
+          Karte umdrehen
+        </button>
+        <button onclick="nextCard()" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#FAFAFC] border border-[#E5E5EA] text-[#1D1D1F] hover:bg-gray-100 active:scale-[0.98] transition">
+          Weiter →
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 8. KLAUSUR-CHECK (10 MULTIPLE-CHOICE-FRAGEN)                          -->
+    <!-- ===================================================================== -->
+    <section id="quiz" class="apple-card p-6 sm:p-10 scroll-mt-20 space-y-6 no-print">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E5EA] pb-5">
+        <div>
+          <span class="text-xs font-semibold text-[#0071E3] uppercase tracking-wider">08 • Selbsttest</span>
+          <h2 class="text-2xl font-bold tracking-tight mt-1">Klausur-Check (Quiz)</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="quiz-progress" class="px-3 py-1 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#6E6E73]">Frage 1 von 10</span>
+          <span id="quiz-score-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#34C759]/15 text-[#1E7E34]">0 Punkte</span>
+        </div>
+      </div>
+
+      <!-- Quiz-Container -->
+      <div id="quiz-body" class="max-w-2xl mx-auto space-y-5">
+        <div class="space-y-1.5">
+          <span id="quiz-tag" class="text-xs font-semibold text-[#0071E3]">Zwei-Lager-Theorie</span>
+          <h3 id="quiz-question" class="text-lg sm:text-xl font-bold text-[#1D1D1F] leading-snug">
+            Wie bezeichnet Malenkow in seiner Rede 1947 das Verhältnis zwischen Kapitalismus und Sozialismus?
+          </h3>
+        </div>
+
+        <div id="quiz-options" class="space-y-2.5">
+          <!-- Wird per JS befüllt -->
+        </div>
+
+        <!-- Feedback-Box -->
+        <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-xs sm:text-sm leading-relaxed"></div>
+
+        <!-- Weiter / Neustart -->
+        <div class="flex items-center justify-between pt-2">
+          <button onclick="resetQuiz()" class="text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition">
+            Quiz neu starten
+          </button>
+          <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-[#1D1D1F] text-white hover:bg-black/85 active:scale-[0.98] transition">
+            Nächste Frage →
+          </button>
+        </div>
+      </div>
+
+      <!-- Auswertungs-Ansicht -->
+      <div id="quiz-result" class="hidden max-w-xl mx-auto text-center py-6 space-y-4">
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#0071E3]/10 text-[#0071E3]">Auswertung</span>
+        <h3 id="result-title" class="text-2xl sm:text-3xl font-bold text-[#1D1D1F]">8 von 10 Punkten</h3>
+        <p id="result-text" class="text-sm text-[#6E6E73] leading-relaxed">
+          Stark! Du hast die wichtigsten Inhalte der Arbeitsblätter sicher drauf.
+        </p>
+        <div class="pt-2">
+          <button onclick="resetQuiz()" class="px-6 py-2.5 rounded-full text-sm font-semibold bg-[#0071E3] text-white hover:bg-[#0077ED] transition">
+            Nochmal üben
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimalistischer Footer -->
+  <footer class="max-w-5xl mx-auto px-4 sm:px-6 py-8 text-center text-xs text-[#6E6E73] no-print">
+    Viel Erfolg bei der GGK-Klausur am Dienstag.
+  </footer>
+
+  <!-- Minimalistisches Script für Navigation, Karteikarten und Quiz -->
+  <script>
+    // 1. Scroll-Spy Navigation
+    const sections = document.querySelectorAll('section[id]');
+    const navPills = document.querySelectorAll('.nav-pill');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navPills.forEach(pill => {
+            const isMatch = pill.getAttribute('href') === `#${id}`;
+            pill.classList.toggle('bg-[#1D1D1F]', isMatch);
+            pill.classList.toggle('text-white', isMatch);
+            pill.classList.toggle('text-[#6E6E73]', !isMatch);
+          });
+        }
+      });
+    }, { rootMargin: '-20% 0px -65% 0px' });
+
+    sections.forEach(sec => observer.observe(sec));
+
+    // 2. Karteikarten-Daten & Logik
+    const flashcards = [
+      {
+        topic: "01 • Zwei-Lager-Theorie",
+        q: "Wie teilt Malenkow (Sept. 1947) die Welt in zwei Lager ein und wie sieht er deren Koexistenz?",
+        a: "1. Imperialistisches/antidemokratisches Lager (USA: expansiv, kriegstreiberisch). 2. Antiimperialistisches/demokratisches Lager (UdSSR: friedlich, kooperativ). Eine längere friedliche Koexistenz beider Systeme gilt als unausweichlich."
+      },
+      {
+        topic: "02 • 8. Mai 1945",
+        q: "Wie unterscheiden sich die Positionen von Lorenz Niegel (CSU) und Richard von Weizsäcker (1985) zum 8. Mai 1945?",
+        a: "Niegel: „Tag der tiefsten Demütigung“ (Zerstörung, Heimatverlust, Besatzung, Teilung). Weizsäcker: „Tag der Befreiung“ (Ende der NS-Diktatur, Holocaust, Krieg & Chance auf demokratischen Neuanfang)."
+      },
+      {
+        topic: "03 • Grundgesetz",
+        q: "Was ist der Unterschied zwischen dem destruktiven (Weimar) und dem konstruktiven Misstrauensvotum (Art. 67 GG)?",
+        a: "In Weimar konnte der Reichstag den Kanzler ohne Nachfolger stürzen (Instabilität). Im GG kann der Bundestag den Kanzler nur stürzen, wenn er gleichzeitig mit Mehrheit einen neuen Kanzler wählt."
+      },
+      {
+        topic: "03 • Grundgesetz",
+        q: "Wie wurde das Amt des Staatsoberhaupts im Grundgesetz im Vergleich zu Weimar verändert?",
+        a: "Der Reichspräsident („Ersatzkaiser“) wurde direkt gewählt und hatte Notverordnungsrechte (Art. 48 WRV). Der Bundespräsident wird von der Bundesversammlung gewählt und hat vor allem repräsentative Aufgaben."
+      },
+      {
+        topic: "04 • Ära Adenauer",
+        q: "Warum stimmte Adenauer 1951 der Montanunion (Schuman-Plan) zu?",
+        a: "Durch die gemeinsame Kontrolle der Schwerindustrie (Kohle & Stahl) wurde Frankreich die Angst vor einem wiedererstarkten Deutschland genommen – das ermöglichte Aussöhnung und gleichberechtigte Westintegration."
+      },
+      {
+        topic: "04 • Ära Adenauer",
+        q: "Was war die Stalin-Note (März 1952) und warum lehnten Adenauer und die Westmächte sie ab?",
+        a: "Stalin bot ein wiedervereinigtes, neutrales Deutschland an, um die Westintegration (EVG) zu verhindern. Abgelehnt aus Sorge, ein neutrales Deutschland würde unter sowjetischen Einfluss geraten („Freiheit vor Einheit“)."
+      },
+      {
+        topic: "04 • Ära Adenauer",
+        q: "Was besagte die Hallstein-Doktrin (ab 1955) und welche einzige Ausnahme gab es?",
+        a: "Aufgrund des Alleinvertretungsanspruchs brach die BRD diplomatische Beziehungen zu jedem Staat ab, der die DDR anerkannte. Einzige Ausnahme: die UdSSR (Moskau-Reise 1955 zur Heimkehr der Kriegsgefangenen)."
+      },
+      {
+        topic: "04 • Ära Adenauer",
+        q: "Warum kam es 1963 zum Konflikt zwischen der BRD und den USA?",
+        a: "Adenauer schloss mit Frankreich den Élysée-Vertrag. Die USA befürchteten eine Abkehr der BRD von den USA/NATO, weshalb der Bundestag dem Vertrag eine Präambel voranstellte, die die Bindung an USA und NATO festschrieb."
+      },
+      {
+        topic: "05 • DDR & Honecker",
+        q: "Womit lässt sich Honeckers Behauptung widerlegen, die DDR sei eine „sozialistische Demokratie“ und unter den Top-10-Industrienationen?",
+        a: "Faktisch herrschte die SED-Diktatur (Einheitsliste, Stasi-Überwachung, keine Gewaltenteilung). Wirtschaftlich lag die Produktivität 1983 nur bei 47 % der BRD; 1981 hatte die DDR 24 Mrd. DM Westschulden und brauchte BRD-Kredite."
+      },
+      {
+        topic: "05 • DDR & Honecker",
+        q: "Was passierte am 17. Juni 1953 in der DDR und was bedeutet „Nischengesellschaft“?",
+        a: "17. Juni 1953: Arbeiterstreiks gegen Normerhöhungen weiteten sich zum Volksaufstand mit Ruf nach freien Wahlen aus und wurden mit sowjetischen Panzern niedergeschlagen (~100 Tote). Nischengesellschaft: Rückzug der Bürger ins Private (Datsche/Wohnung)."
+      },
+      {
+        topic: "06 • UNO",
+        q: "Worin unterscheiden sich Generalversammlung und Sicherheitsrat der UNO?",
+        a: "Generalversammlung: alle 193 Staaten, 1 Stimme pro Staat, Beschlüsse nur Empfehlungen (nicht bindend). Sicherheitsrat: 15 Mitglieder (5 ständige mit Vetorecht: USA, RUS, CHN, FRA, GBR + 10 nichtständige), Beschlüsse sind völkerrechtlich bindend."
+      },
+      {
+        topic: "06 • UNO",
+        q: "Warum wird die UNO oft als „Papiertiger“ kritisiert – und warum ist sie dennoch unverzichtbar?",
+        a: "Kritik: Selbstblockade durch Vetorecht, veraltete Sitzverteilung (1945), keine eigenen Truppen, Versagen in Ruanda (1994) & Srebrenica (1995). Unverzichtbar: globales Gesprächsforum, Blauhelm-Missionen und humanitäre Hilfe (UNICEF, WHO, UNHCR)."
+      }
+    ];
+
+    let currentCard = 0;
+    const cardInner = document.getElementById('flashcard-inner');
+
+    function renderCard() {
+      cardInner.classList.remove('is-flipped');
+      setTimeout(() => {
+        const item = flashcards[currentCard];
+        document.getElementById('card-topic').textContent = item.topic;
+        document.getElementById('card-topic-back').textContent = item.topic;
+        document.getElementById('card-question').textContent = item.q;
+        document.getElementById('card-answer').textContent = item.a;
+        document.getElementById('card-counter').textContent = `${currentCard + 1} / ${flashcards.length}`;
+      }, 120);
+    }
+
+    function flipCard() {
+      cardInner.classList.toggle('is-flipped');
+    }
+
+    function nextCard() {
+      currentCard = (currentCard + 1) % flashcards.length;
+      renderCard();
+    }
+
+    function prevCard() {
+      currentCard = (currentCard - 1 + flashcards.length) % flashcards.length;
+      renderCard();
+    }
+
+    // 3. Quiz-Daten & Logik
+    const quizData = [
+      {
+        tag: "01 • Zwei-Lager-Theorie",
+        q: "Welche Aussage trifft laut der Rede Malenkows (Sept. 1947) auf das Verhältnis zwischen Kapitalismus und Sozialismus zu?",
+        options: [
+          "Eine längere friedliche Koexistenz beider Systeme gilt als unausweichlich.",
+          "Die Sowjetunion plant einen sofortigen Präventivkrieg gegen die USA.",
+          "USA und UdSSR wollen gemeinsam eine Weltregierung gründen."
+        ],
+        correct: 0,
+        explanation: "Malenkow stellt die USA zwar als aggressiv-imperialistisch dar, betont aber, dass für eine längere Periode die Existenz beider Systeme unvermeidlich ist."
+      },
+      {
+        tag: "02 • 8. Mai 1945",
+        q: "Warum blieb der CSU-Abgeordnete Lorenz Niegel der Weizsäcker-Rede am 8. Mai 1985 fern?",
+        options: [
+          "Weil er den 8. Mai 1945 nicht als Tag der Befreiung, sondern als Tag der „tiefsten Demütigung“ sah.",
+          "Weil er forderte, den 8. Mai sofort zum gesetzlichen Feiertag zu machen.",
+          "Weil er die Wiederbewaffnung der Bundeswehr ablehnte."
+        ],
+        correct: 0,
+        explanation: "Niegel betonte Zerstörung, Heimatverlust und Besatzung; Weizsäcker stellte dem entgegen, dass der 8. Mai vor allem die Befreiung von der NS-Gewaltherrschaft war."
+      },
+      {
+        tag: "03 • Grundgesetz",
+        q: "Welche Lehre zogen die Mütter und Väter des Grundgesetzes aus dem häufigen Regierungssturz in der Weimarer Republik?",
+        options: [
+          "Das konstruktive Misstrauensvotum (Art. 67 GG) und die 5-%-Hürde.",
+          "Die Direktwahl des Bundespräsidenten durch das Volk.",
+          "Die Möglichkeit, Grundrechte per Notverordnung außer Kraft zu setzen."
+        ],
+        correct: 0,
+        explanation: "Ein Kanzler kann nur noch gestürzt werden, wenn gleichzeitig ein Nachfolger gewählt wird; die 5-%-Hürde verhindert Splitterparteien im Parlament."
+      },
+      {
+        tag: "04 • Ära Adenauer",
+        q: "Warum lehnte die SPD 1949 das Petersberger Abkommen und Adenauers Kurs der Westintegration ab?",
+        options: [
+          "Sie sah darin zu viel Nachgiebigkeit gegenüber den Alliierten und befürchtete eine Vertiefung der deutschen Teilung.",
+          "Sie wollte stattdessen ein militärisches Bündnis mit der Sowjetunion.",
+          "Sie war gegen das Ende der Demontagen."
+        ],
+        correct: 0,
+        explanation: "Für Kurt Schumacher (SPD) hatte die Wiedervereinigung Vorrang vor einer einseitigen Westbindung."
+      },
+      {
+        tag: "04 • Ära Adenauer",
+        q: "Was änderte sich für die Bundesrepublik durch das Inkrafttreten der Pariser Verträge im Mai 1955?",
+        options: [
+          "Das Besatzungsstatut endete, die BRD wurde weitgehend souverän, trat der NATO bei und gründete die Bundeswehr.",
+          "Die DDR und die BRD schlossen einen gemeinsamen Friedensvertrag.",
+          "Die Berliner Mauer wurde wieder geöffnet."
+        ],
+        correct: 0,
+        explanation: "Mit den Pariser Verträgen erreichte Adenauer die weitgehende Souveränität und die Einbindung der BRD in das westliche Verteidigungsbündnis."
+      },
+      {
+        tag: "04 • Ära Adenauer",
+        q: "Was war der Auslöser für den schweren Konflikt zwischen der BRD und den USA im Jahr 1963?",
+        options: [
+          "Der deutsch-französische Élysée-Vertrag, den die USA als mögliche Abkehr von NATO und USA deuteten.",
+          "Adenauers Weigerung, dem Marshall-Plan beizutreten.",
+          "Die diplomatische Anerkennung der DDR durch die Bundesregierung."
+        ],
+        correct: 0,
+        explanation: "Um die USA zu beruhigen, fügte der Bundestag dem Élysée-Vertrag eine Präambel hinzu, die die enge Partnerschaft mit den USA und der NATO betonte."
+      },
+      {
+        tag: "05 • DDR & Honecker",
+        q: "Welche Aussage widerlegt Honeckers Behauptung (1989) einer hochmodernen, leistungsfähigen DDR-Wirtschaft?",
+        options: [
+          "Die Produktivität lag 1983 nur bei 47 % der BRD und die Westschulden stiegen bis 1981 auf 24 Mrd. DM.",
+          "Die DDR verweigerte grundsätzlich jeden Handel mit anderen Ostblockstaaten.",
+          "In der DDR gab es keinerlei Subventionen für Mieten oder Grundnahrungsmittel."
+        ],
+        correct: 0,
+        explanation: "Durch Honeckers teure Sozialpolitik („Einheit von Wirtschafts- und Sozialpolitik“) lebte die DDR über ihre Verhältnisse und brauchte 1983/84 Milliardenkredite der BRD."
+      },
+      {
+        tag: "05 • DDR & Honecker",
+        q: "Wodurch wurde die uneingeschränkte Herrschaft der SED im Inneren der DDR abgesichert?",
+        options: [
+          "Durch das Ministerium für Staatssicherheit (Stasi/MfS), eine SED-hörige Justiz und die NVA.",
+          "Durch freie Wahlen zwischen unabhängigen Oppositionsparteien.",
+          "Durch ein unabhängiges Bundesverfassungsgericht in Ost-Berlin."
+        ],
+        correct: 0,
+        explanation: "Neben sowjetischen Truppen sicherten Stasi (Überwachung/IMs), NVA und politische Justiz das Machtmonopol der SED."
+      },
+      {
+        tag: "06 • UNO",
+        q: "Welche Staaten besitzen im UN-Sicherheitsrat ein Vetorecht?",
+        options: [
+          "USA, Russland, China, Frankreich und Großbritannien.",
+          "USA, Deutschland, Japan, Indien und Brasilien.",
+          "Alle 15 aktuellen Mitglieder des Sicherheitsrats."
+        ],
+        correct: 0,
+        explanation: "Nur die 5 ständigen Mitglieder (Siegermächte von 1945) können jeden Beschluss des Sicherheitsrats durch ein Veto blockieren."
+      },
+      {
+        tag: "06 • UNO",
+        q: "Welcher zentrale Kritikpunkt führt dazu, dass die UNO oft als „Papiertiger“ bezeichnet wird?",
+        options: [
+          "Die ständigen Mitglieder blockieren sich im Sicherheitsrat gegenseitig per Veto und die UNO hat keine eigenen Truppen.",
+          "Die Generalversammlung darf keine Empfehlungen aussprechen.",
+          "Die UNO hat weltweit nur 15 Mitgliedstaaten."
+        ],
+        correct: 0,
+        explanation: "Durch das Vetorecht der Großmächte war die UNO in vielen Konflikten (z. B. Ruanda 1994, Srebrenica 1995) handlungsunfähig."
+      }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let answered = false;
+
+    function renderQuestion() {
+      answered = false;
+      const item = quizData[currentQ];
+      document.getElementById('quiz-progress').textContent = `Frage ${currentQ + 1} von ${quizData.length}`;
+      document.getElementById('quiz-score-badge').textContent = `${score} ${score === 1 ? 'Punkt' : 'Punkte'}`;
+      document.getElementById('quiz-tag').textContent = item.tag;
+      document.getElementById('quiz-question').textContent = item.q;
+
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      const optionsContainer = document.getElementById('quiz-options');
+      optionsContainer.innerHTML = '';
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-4 rounded-2xl border border-[#E5E5EA] bg-[#FAFAFC] hover:bg-[#F2F2F7] text-xs sm:text-sm font-medium text-[#1D1D1F] transition flex items-start gap-3';
+        btn.innerHTML = `<span class="w-6 h-6 rounded-full bg-white border border-[#E5E5EA] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span><span>${opt}</span>`;
+        btn.onclick = () => selectAnswer(idx, btn);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedIdx, clickedBtn) {
+      if (answered) return;
+      answered = true;
+
+      const item = quizData[currentQ];
+      const buttons = document.getElementById('quiz-options').querySelectorAll('button');
+      const feedbackEl = document.getElementById('quiz-feedback');
+
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-[#F2F2F7]');
+        if (i === item.correct) {
+          b.className = 'w-full text-left p-4 rounded-2xl border border-[#34C759] bg-[#F5FBF7] text-xs sm:text-sm font-semibold text-[#1E7E34] flex items-start gap-3';
+        } else if (i === selectedIdx && selectedIdx !== item.correct) {
+          b.className = 'w-full text-left p-4 rounded-2xl border border-[#FF3B30] bg-[#FFF8F8] text-xs sm:text-sm font-semibold text-[#D70015] flex items-start gap-3';
+        } else {
+          b.classList.add('opacity-55');
+        }
+      });
+
+      if (selectedIdx === item.correct) {
+        score++;
+        document.getElementById('quiz-score-badge').textContent = `${score} ${score === 1 ? 'Punkt' : 'Punkte'}`;
+        feedbackEl.className = 'rounded-2xl p-4 text-xs sm:text-sm leading-relaxed bg-[#F5FBF7] border border-[#CBEED6] text-[#1D1D1F]';
+        feedbackEl.innerHTML = `<strong class="text-[#1E7E34]">Richtig!</strong> ${item.explanation}`;
+      } else {
+        feedbackEl.className = 'rounded-2xl p-4 text-xs sm:text-sm leading-relaxed bg-[#FFF8F8] border border-[#FFD6D4] text-[#1D1D1F]';
+        feedbackEl.innerHTML = `<strong class="text-[#D70015]">Nicht ganz.</strong> ${item.explanation}`;
+      }
+
+      feedbackEl.classList.remove('hidden');
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = currentQ < quizData.length - 1 ? 'Nächste Frage →' : 'Ergebnis anzeigen';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (currentQ < quizData.length - 1) {
+        currentQ++;
+        renderQuestion();
+      } else {
+        document.getElementById('quiz-body').classList.add('hidden');
+        const resultEl = document.getElementById('quiz-result');
+        resultEl.classList.remove('hidden');
+        document.getElementById('result-title').textContent = `${score} von ${quizData.length} Punkten`;
+        document.getElementById('result-text').textContent =
+          score >= 8
+            ? 'Top vorbereitet! Du beherrschst alle 6 Themen und die Details aus den Arbeitsblättern.'
+            : score >= 5
+            ? 'Gute Basis! Schau dir die falsch beantworteten Themen oben noch einmal kurz an.'
+            : 'Am besten gehst du die Karteikarten oben noch einmal durch und startest den Check erneut.';
+      }
+    }
+
+    function resetQuiz() {
+      currentQ = 0;
+      score = 0;
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-body').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    // Initialisieren
+    renderCard();
+    renderQuestion();
+  </script>
+</body>
+</html>
