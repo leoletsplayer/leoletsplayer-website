@@ -63,7 +63,10 @@ button.link:hover{color:var(--fg);background:none}
 .chk input{accent-color:var(--accent);width:16px;height:16px}
 .grid2{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
-textarea{width:100%;min-height:200px;resize:vertical;font:15px/1.55 var(--font);color:var(--fg);background:var(--cell);border:0;border-radius:14px;padding:14px}
+.textwrap{position:relative}
+.clear{position:absolute;right:10px;bottom:12px;padding:8px 12px;font-size:13px;background:var(--surface);box-shadow:0 1px 3px rgba(16,24,40,.14)}
+.clear.undo{background:var(--accent);color:var(--accent-fg)}
+textarea{width:100%;padding-bottom:52px;min-height:200px;resize:vertical;font:15px/1.55 var(--font);color:var(--fg);background:var(--cell);border:0;border-radius:14px;padding:14px}
 label.f{display:grid;grid-template-columns:1fr auto;gap:6px 8px;font-size:14px}
 label.f input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
 label.f output{font-variant-numeric:tabular-nums;color:var(--muted)}
@@ -140,7 +143,10 @@ select{font:500 14px var(--font);color:var(--fg);background:var(--cell);border:0
     <div class="grid2">
       <div class="stack">
         <div class="card">
-          <textarea id="text" spellcheck="false" placeholder="Dein Text" aria-label="Text, der in Handschrift umgewandelt wird"></textarea>
+          <div class="textwrap">
+            <textarea id="text" spellcheck="false" placeholder="Dein Text" aria-label="Text, der in Handschrift umgewandelt wird"></textarea>
+            <button id="clear-text" class="clear" type="button">Text löschen</button>
+          </div>
           <div class="bar">
             <div class="inks" id="inks"></div>
             <span class="grow"></span>
@@ -154,6 +160,7 @@ select{font:500 14px var(--font);color:var(--fg);background:var(--cell);border:0
               <label class="f">Stiftdicke <output id="o-pen"></output><input type="range" id="s-pen" data-k="pen" min="0.4" max="2.6" step="0.1"></label>
               <label class="f">Buchstabenabstand <output id="o-ls"></output><input type="range" id="s-ls" data-k="ls" min="-0.05" max="0.3" step="0.01"></label>
               <label class="f">Wortabstand <output id="o-ws"></output><input type="range" id="s-ws" data-k="ws" min="0.15" max="0.9" step="0.01"></label>
+              <label class="chk"><input type="checkbox" id="s-indent"> Zeilenanfang leicht versetzt</label>
               <label class="f">Natürlichkeit <output id="o-nat"></output><input type="range" id="s-nat" data-k="nat" min="0" max="100" step="1"></label>
               <div class="bar"><button id="reroll">Neu würfeln</button><span class="hint">Mischt die Varianten neu.</span></div>
               <p class="hint">Eine Zeile, die mit „# “ beginnt, wird als Überschrift größer geschrieben.</p>
@@ -212,7 +219,7 @@ let profile=store.get('hs.profile',null);
 if(!validProfile(profile))profile={v:2,rounds:[{}]};
 if(migrate(profile))store.set('hs.profile',profile);
 let moves=store.get('hs.moves',{});if(!moves||typeof moves!=='object'||Array.isArray(moves))moves={};
-let S=Object.assign({size:17,lh:28,pen:1,ls:.06,ws:.4,nat:50,ink:INKS[0],paper:'gn',withPaper:true,seed:7,fingerScroll:false,tab:'learn'},store.get('hs.settings',{}));
+let S=Object.assign({size:17,lh:28,pen:1,ls:.06,ws:.4,nat:50,ink:INKS[0],paper:'gn',withPaper:true,indent:true,seed:7,fingerScroll:false,tab:'learn'},store.get('hs.settings',{}));
 function validProfile(p){return p&&Array.isArray(p.rounds)&&p.rounds.length>0&&p.rounds.every(r=>r&&typeof r==='object'&&!Array.isArray(r)&&Object.values(r).every(st=>Array.isArray(st)&&st.every(a=>Array.isArray(a)&&a.every(n=>typeof n==='number'))))}
 function smooth(pts,passes){
   for(let k=0;k<(passes||2);k++){const o=pts.map(p=>p.slice());
@@ -450,8 +457,10 @@ function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.im
 function compose(text){
   const V=variants(),R=rng(S.seed*7919+13),nat=S.nat/100,missing=new Set(),pages=[[]],glyphs=[];
   const LH=S.paper==='gn'?25:S.lh,TOP=S.paper==='gn'?25:MT;
-  let page=pages[0],base=TOP+LH,x=ML,slope=0,walk=0,chars=0;const last={};
-  const newLine=()=>{base+=LH;x=ML;slope=(R()-.5)*.004*nat;if(base>PH-MB){page=[];pages.push(page);base=TOP+LH}};
+  // Jede Zeile beginnt ein Stück anders weit links, wie beim echten Schreiben
+  const lineStart=()=>S.indent===false?ML:ML+(R()-.65)*.9*S.size;
+  let page=pages[0],base=TOP+LH,lx=lineStart(),x=lx,slope=0,walk=0,chars=0;const last={};
+  const newLine=()=>{base+=LH;lx=lineStart();x=lx;slope=(R()-.5)*.004*nat;if(base>PH-MB){page=[];pages.push(page);base=TOP+LH}};
   slope=(R()-.5)*.004*nat;
   const lines=[...text].map(c=>MAP[c]!==undefined?MAP[c]:c).join('').split('\n');
   for(let raw of lines){
@@ -466,13 +475,13 @@ function compose(text){
         gl.push({g:vs[k],c});
       }
       gl.forEach((it,k)=>{if(!it.g)return;const nx=gl[k+1];it.adv=(nx&&nx.g?pairAdv(it.g,nx.g,gap):it.g.w+gap)+(R()-.5)*.025*nat;ww+=it.adv*E});
-      if(x>ML&&x+ww>maxX)newLine();
+      if(x>lx&&x+ww>maxX)newLine();
       for(const it of gl){
-        if(x>ML&&x+it.adv*E>maxX)newLine();
+        if(x>lx&&x+it.adv*E>maxX)newLine();
         if(it.g){
           const rot=(R()-.5)*.2*nat,sc=1+(R()-.5)*.28*nat,cs=Math.cos(rot),sn=Math.sin(rot),cx=it.g.w/2;
           walk=walk*.8+(R()-.5)*.12*nat;
-          const by=base+(walk+(R()-.5)*.2*nat)*E+slope*(x-ML),w=S.pen*(scale>1?1.25:1)*(1+(R()-.5)*.1*nat);
+          const by=base+(walk+(R()-.5)*.2*nat)*E+slope*(x-lx),w=S.pen*(scale>1?1.25:1)*(1+(R()-.5)*.1*nat);
           const m=moves[chars],on=m&&m.c===it.c,ox=on?m.x:0,oy=on?m.y:0;let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;
           for(const a of it.g.s){const p=new Array(a.length);
             for(let i=0;i<a.length;i+=2){const dx=a[i]-cx,dy=a[i+1],X=ox+x+(cx+dx*cs-dy*sn)*E*sc,Y=oy+by+(dx*sn+dy*cs)*E*sc;p[i]=X;p[i+1]=Y;if(X<bx0)bx0=X;if(X>bx1)bx1=X;if(Y<by0)by0=Y;if(Y>by1)by1=Y}
@@ -569,10 +578,22 @@ function renderInks(){
 }
 renderInks();
 $('#s-paper').value=S.paper;$('#s-paper').onchange=e=>{S.paper=e.target.value;saveSettings();scheduleRender()};
+$('#s-indent').checked=S.indent!==false;$('#s-indent').onchange=e=>{S.indent=e.target.checked;saveSettings();renderPreview()};
 $('#s-withpaper').checked=S.withPaper;$('#s-withpaper').onchange=e=>{S.withPaper=e.target.checked;saveSettings()};
 $('#reroll').onclick=()=>{S.seed=(S.seed%9973)+1;saveSettings();renderPreview()};
 const ta=$('#text');ta.value=store.get('hs.text',DEFAULT_TEXT);
-ta.addEventListener('input',()=>{store.set('hs.text',ta.value);scheduleRender()});
+ta.addEventListener('input',()=>{store.set('hs.text',ta.value);resetClear();scheduleRender()});
+/* Text löschen: sofort leer, 6 Sekunden lang lässt sich das rückgängig machen */
+let cleared=null,clearT=0;
+function resetClear(){clearTimeout(clearT);cleared=null;const b=$('#clear-text');b.textContent='Text löschen';b.classList.remove('undo');b.hidden=!ta.value}
+$('#clear-text').onclick=()=>{
+  const b=$('#clear-text');
+  if(cleared){ta.value=cleared.text;moves=cleared.moves;store.set('hs.moves',moves);store.set('hs.text',ta.value);resetClear();updateMoveUi();renderPreview();ta.focus();return}
+  cleared={text:ta.value,moves};ta.value='';moves={};store.set('hs.moves',moves);store.set('hs.text','');
+  b.textContent='Rückgängig';b.classList.add('undo');updateMoveUi();renderPreview();ta.focus();
+  clearTimeout(clearT);clearT=setTimeout(resetClear,6000);
+};
+resetClear();
 
 /* ---------- Export ---------- */
 const MIME={png:'image/png',pdf:'application/pdf',svg:'image/svg+xml',zip:'application/zip',json:'application/json',goodnotes:'application/octet-stream'};
