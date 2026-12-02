@@ -65,6 +65,7 @@ button.link:hover{color:var(--fg);background:none}
 @media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .textwrap{position:relative}
 .clear{position:absolute;right:10px;bottom:12px;padding:8px 12px;font-size:13px;background:var(--surface);box-shadow:0 1px 3px rgba(16,24,40,.14)}
+.steps{margin:0;padding-left:20px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:4px}
 .clear.undo{background:var(--accent);color:var(--accent-fg)}
 textarea.ai-in,#ai-prompt{min-height:110px;padding-bottom:14px;font-size:14px}
 textarea{width:100%;padding-bottom:52px;min-height:200px;resize:vertical;font:15px/1.55 var(--font);color:var(--fg);background:var(--cell);border:0;border-radius:14px;padding:14px}
@@ -183,13 +184,19 @@ select{font:500 14px var(--font);color:var(--fg);background:var(--cell);border:0
         </div>
         <div class="card" id="ai-card">
           <h3>Mit KI ausfüllen</h3>
-          <p class="hint">Lad dein Arbeitsblatt hier hoch und schick es zusammen mit der Vorlage an eine KI. Die KI sucht die Stellen, an die etwas hingeschrieben werden soll, und schreibt die Antworten. Ihre Antwort fügst du unten ein: Die Felder werden angelegt und gefüllt, danach kannst du sie verschieben.</p>
+          <ol class="steps">
+            <li>Arbeitsblatt oben mit „Eigenes Blatt hochladen“ öffnen.</li>
+            <li>Die Raster-Fassung speichern. Auf ihr kann die KI die Positionen genau ablesen, statt zu schätzen.</li>
+            <li>Vorlage kopieren und zusammen mit der Raster-PDF an die KI schicken.</li>
+            <li>Die Antwort unten einfügen. Die Felder werden angelegt, danach kannst du sie verschieben.</li>
+          </ol>
           <div class="bar">
-            <button id="ai-copy">Vorlage für die KI kopieren</button>
+            <button id="ai-grid" disabled>Blatt mit Raster speichern</button>
+            <button id="ai-copy">Vorlage kopieren</button>
             <button id="ai-copy-fill" class="link" hidden>Nur meine Felder ausfüllen lassen</button>
           </div>
           <textarea id="ai-prompt" readonly hidden aria-label="Vorlage für die KI"></textarea>
-          <textarea id="ai-in" class="ai-in" placeholder="Feld 1 [10, 20, 80, 12]: …&#10;Feld 2 [10, 45, 80, 10]: …" aria-label="Antwort der KI"></textarea>
+          <textarea id="ai-in" class="ai-in" placeholder="Feld 1 [1, 10, 20, 80, 12]: …&#10;Feld 2 [1, 10, 45, 80, 10]: …" aria-label="Antwort der KI"></textarea>
           <button class="primary" id="ai-apply">Felder anlegen und ausfüllen</button>
         </div>
         <div class="card">
@@ -582,6 +589,7 @@ function setSheets(list,persist){
   if(persist)idbSet('sheets',list.length?list:undefined).catch(()=>toast('Das Blatt lässt sich in diesem Browser nicht merken. Es bleibt nur bis zum Neuladen der Seite.'));
 }
 function updateSheetUi(){const n=sheets.length;$('#sheet-remove').hidden=!n;$('#sheet-upload').textContent=n?'Anderes Blatt hochladen':'Eigenes Blatt hochladen';
+  $('#ai-grid').disabled=!n;
   $('#sheet-info').textContent=n?`${n} ${n===1?'Seite':'Seiten'}`:''}
 function canvasToSheet(src,w,h){
   const k=Math.min(1,1654/Math.min(w,h)*(w>h?1.414:1),2339/Math.max(w,h)*(w>h?1:1.414)),cv=document.createElement('canvas');
@@ -705,15 +713,28 @@ function fieldRoom(f){
 function noChars(){const V=variants(),miss=ALL.filter(c=>!V[c]&&c.trim());return miss.length?`\n- Verwende diese Zeichen nicht: ${miss.join(' ')}`:''}
 /* Vorlage, bei der die KI selbst die Stellen auf dem Blatt findet */
 function aiPromptFind(){
-  const E=S.size,perLine=Math.round((PW-ML-MR)/(E*.5)/5)*5,lineCm=(Math.max(S.lh,E*1.25)/28.35).toFixed(1).replace('.',',');
-  const n=useSheet()?sheets.length:0,many=n>1;
-  return `Ich schicke dir mein Arbeitsblatt${many?` mit ${n} Seiten`:''}. Ich will die Antworten später in meiner Handschrift darauf schreiben lassen.
+  const E=S.size,LH=Math.max(S.lh,E*1.25),perLine=Math.round((PW-ML-MR)/(E*.5)/5)*5;
+  const port=(LH/PH*100).toFixed(1).replace('.',','),land=(LH/(PW*PW/PH)*100).toFixed(1).replace('.',',');
+  const n=sheets.length,many=n>1,grid=n>0;
+  const land_n=sheets.filter(sh=>sh.w>sh.h).length;
+  return `Ich schicke dir mein Arbeitsblatt${many?` mit ${n} Seiten`:''}${grid?' als PDF mit einem blauen Raster':''}. Ich will die Antworten später in meiner Handschrift darauf schreiben lassen.
 
-1. Finde ${many?'auf allen Seiten ':''}alle Stellen, an die eine Antwort geschrieben werden soll, zum Beispiel leere Kästen, Linien oder Lücken.
+Aufgabe:
+1. Finde ${many?'auf allen Seiten ':''}alle Stellen, an die eine Antwort geschrieben werden soll, zum Beispiel leere Kästen, Linien, Lücken oder leere Tabellenzellen.
 2. Beantworte jede Aufgabe passend.
-3. Gib zu jeder Antwort an, wo sie hin soll: die Seitennummer und ein Rechteck in Prozent der Seitenbreite und Seitenhöhe, gemessen von der oberen linken Ecke der Seite, in der Reihenfolge [Seite, links, oben, Breite, Höhe].
+3. Gib zu jeder Antwort an, wo sie hin soll: die Seitennummer und ein Rechteck in Prozent der Seite, in der Reihenfolge [Seite, links, oben, Breite, Höhe].
 
-Antworte ausschließlich in diesem Format, ohne Einleitung und ohne Schlusssatz, eine Antwort pro Feld, durchgehend nummeriert${many?' über alle Seiten':''}, von oben nach unten:
+So bestimmst du die Prozentwerte:
+${grid?`- Auf jeder Seite ist ein Raster eingezeichnet. Die Zahlen am oberen und unteren Rand sagen, wie weit etwas von der linken Kante entfernt ist, die Zahlen am linken und rechten Rand, wie weit von der oberen Kante. Die kräftigen Linien liegen alle 10 Prozent, die dünnen dazwischen bei 5 Prozent. Lies die Werte am Raster ab, statt zu schätzen.
+- Oben links auf jeder Seite steht „Seite X von ${n}“. Nimm diese Zahl als Seitennummer.
+`:''}- Die Prozente beziehen sich immer auf die jeweilige Seite selbst: 0 ist die linke bzw. obere Kante, 100 die rechte bzw. untere Kante. Das gilt genauso für Seiten im Querformat.
+
+Querformat:
+- Ich lege jede Seite bei mir auf ein A4-Blatt im Hochformat. Eine Seite im Querformat wird dafür verkleinert, bis sie in die Breite passt, und bekommt oben und unten einen weißen Rand. Deine Prozentangaben bleiben trotzdem auf die Querformat-Seite selbst bezogen, den Rand rechne ich selbst heraus.
+- Weil die Seite verkleinert wird, ist meine Schrift dort im Verhältnis größer: Eine Zeile braucht auf einer Hochformat-Seite etwa ${port} % der Seitenhöhe, auf einer Querformat-Seite etwa ${land} %. Über die ganze Seitenbreite passen in beiden Fällen etwa ${perLine} Zeichen in eine Zeile.
+- Plane Felder auf Querformat-Seiten deshalb höher oder schreib dort kürzer.${grid?(land_n?` Bei diesem Blatt ${land_n===1?'ist 1 Seite':`sind ${land_n} Seiten`} im Querformat.`:' Bei diesem Blatt sind alle Seiten im Hochformat.'):''}
+
+Antworte ausschließlich in diesem Format, ohne Einleitung, ohne Überschriften und ohne Schlusssatz, eine Antwort pro Feld, durchgehend nummeriert${many?' über alle Seiten':''}, von oben nach unten:
 
 Feld 1 [Seite, links, oben, Breite, Höhe]: <Antwort>
 Feld 2 [Seite, links, oben, Breite, Höhe]: <Antwort>
@@ -721,8 +742,8 @@ Feld 2 [Seite, links, oben, Breite, Höhe]: <Antwort>
 Beispiel: Feld 1 [1, 8, 22, 84, 14]: Physikalismus heißt, dass alles physisch ist.${many?'\nBeispiel für Seite 3: Feld 9 [3, 10, 40, 80, 8]: Ein Gedanke ist ein Zustand im Gehirn.':''}
 
 Regeln:
-- ${many?`Bearbeite alle ${n} Seiten vollständig, auch wenn die Antwort dadurch lang wird.\n- `:''}Das Rechteck liegt nur auf freier Fläche und überdeckt keinen gedruckten Text.
-- Schreib nur so viel, wie in das Rechteck passt. Eine Zeile meiner Schrift ist etwa ${lineCm} cm hoch, und über die ganze Seitenbreite passen etwa ${perLine} Zeichen in eine Zeile.
+- ${many?`Bearbeite alle ${n} Seiten vollständig und gib bei jedem Feld die richtige Seitennummer an.\n- `:''}Ein Feld pro Antwortstelle. Felder dürfen sich nicht überlappen und keinen gedruckten Text überdecken. In Tabellen ist jede Zelle, in die geschrieben werden soll, ein eigenes Feld, das genau in der Zelle liegt.
+- Ein Feld ist mindestens eine Zeile meiner Schrift hoch. Schreib nur so viel, wie in das Feld passt.
 - Schreib nur normalen Text, ohne Markdown, ohne Sternchen, ohne Aufzählungszeichen und ohne Emojis.
 - Schreib so, wie ein Schüler es von Hand schreiben würde: kurze, klare Sätze.
 - Innerhalb einer Antwort darf keine Zeile mit „Feld“ beginnen.${noChars()}`;
@@ -780,12 +801,43 @@ function applyAi(text){
   toast(`${n} ${n===1?'Feld':'Felder'} ausgefüllt.`+(unknown.length?` Feld ${[...new Set(unknown)].join(', ')} gibt es auf dem Blatt nicht.`:''));
   return true;
 }
-function updateAiUi(){$('#ai-copy-fill').hidden=!fields.length}
+function updateAiUi(){$('#ai-copy-fill').hidden=!fields.length;$('#ai-grid').disabled=!sheets.length}
 async function copyPrompt(t,b,label){
   try{await navigator.clipboard.writeText(t);b.textContent='Kopiert';setTimeout(()=>b.textContent=label,1800);$('#ai-prompt').hidden=true}
   catch(e){const a=$('#ai-prompt');a.value=t;a.hidden=false;a.focus();a.select();toast('Kopieren ging nicht automatisch. Die Vorlage ist markiert, kopier sie von Hand.')}
 }
-$('#ai-copy').onclick=()=>copyPrompt(aiPromptFind(),$('#ai-copy'),'Vorlage für die KI kopieren');
+$('#ai-copy').onclick=()=>copyPrompt(aiPromptFind(),$('#ai-copy'),'Vorlage kopieren');
+/* Jede Seite mit einem Prozent-Raster, damit die KI Positionen ablesen kann. Die PDF-Seite hat das Format der Vorlage, auch im Querformat. */
+async function gridPdf(){
+  const objs=[enc.encode('<< /Type /Catalog /Pages 2 0 R >>'),null],kids=[];
+  for(let i=0;i<sheets.length;i++){
+    const sh=sheets[i],im=sheetImgs[i],cv=document.createElement('canvas');cv.width=sh.w;cv.height=sh.h;
+    const c=cv.getContext('2d'),u=Math.min(sh.w,sh.h)/100;c.drawImage(im,0,0,sh.w,sh.h);
+    for(let q=5;q<100;q+=5){const big=q%10===0;c.strokeStyle=big?'rgba(45,91,255,.55)':'rgba(45,91,255,.25)';c.lineWidth=big?u*.18:u*.1;
+      c.beginPath();c.moveTo(q/100*sh.w,0);c.lineTo(q/100*sh.w,sh.h);c.moveTo(0,q/100*sh.h);c.lineTo(sh.w,q/100*sh.h);c.stroke()}
+    c.font=`700 ${Math.round(u*1.7)}px Inter, Arial, sans-serif`;c.textAlign='center';c.textBaseline='middle';
+    const tag=(t,x,y)=>{const w=c.measureText(t).width+u*.8,h=u*2.2;c.fillStyle='rgba(255,255,255,.92)';c.fillRect(x-w/2,y-h/2,w,h);c.fillStyle='#1d3fd1';c.fillText(t,x,y)};
+    for(let q=10;q<100;q+=10){const X=q/100*sh.w,Y=q/100*sh.h;tag(String(q),X,u*1.4);tag(String(q),X,sh.h-u*1.4);tag(String(q),u*2,Y);tag(String(q),sh.w-u*2,Y)}
+    c.textAlign='left';const lab=`Seite ${i+1} von ${sheets.length}`;c.font=`700 ${Math.round(u*2)}px Inter, Arial, sans-serif`;
+    const lw=c.measureText(lab).width+u*1.2;c.fillStyle='#1d3fd1';c.fillRect(u*5,u*3.2,lw,u*3);c.fillStyle='#fff';c.fillText(lab,u*5.6,u*4.75);
+    const jpg=jpegBytes(cv.toDataURL('image/jpeg',.82)),pw=sh.w>=sh.h?841.89:595.28,ph=f2(pw*sh.h/sh.w);
+    const pIdx=objs.length+1;kids.push(pIdx+' 0 R');
+    objs.push(enc.encode(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${pIdx+2} 0 R >> >> /Contents ${pIdx+1} 0 R >>`));
+    const cs=enc.encode(`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`);
+    objs.push(new Uint8Array([...enc.encode(`<< /Length ${cs.length} >>\nstream\n`),...cs,...enc.encode('\nendstream')]));
+    const head=enc.encode(`<< /Type /XObject /Subtype /Image /Width ${sh.w} /Height ${sh.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`),tail=enc.encode('\nendstream');
+    const b=new Uint8Array(head.length+jpg.length+tail.length);b.set(head);b.set(jpg,head.length);b.set(tail,head.length+jpg.length);objs.push(b);
+  }
+  objs[1]=enc.encode(`<< /Type /Pages /Count ${kids.length} /Kids [${kids.join(' ')}] >>`);
+  const chunks=[enc.encode('%PDF-1.4\n')],offs=[];let pos=chunks[0].length;
+  objs.forEach((b,i)=>{offs.push(pos);const a=enc.encode(`${i+1} 0 obj\n`),z=enc.encode('\nendobj\n');chunks.push(a,b,z);pos+=a.length+b.length+z.length});
+  let x=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;for(const o of offs)x+=String(o).padStart(10,'0')+' 00000 n \n';
+  x+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${pos}\n%%EOF\n`;chunks.push(enc.encode(x));
+  return new Blob(chunks);
+}
+$('#ai-grid').onclick=async()=>{if(!sheets.length){toast('Lad zuerst dein Arbeitsblatt hoch.');return}
+  if(!sheetImgs.every(im=>im.complete&&im.naturalWidth)){toast('Das Blatt lädt noch. Versuch es gleich noch einmal.');return}
+  save('arbeitsblatt-mit-raster.pdf',await gridPdf())};
 $('#ai-copy-fill').onclick=()=>copyPrompt(aiPrompt(),$('#ai-copy-fill'),'Nur meine Felder ausfüllen lassen');
 $('#ai-apply').onclick=()=>{if(applyAi($('#ai-in').value))$('#ai-in').value=''};
 // Wer die KI-Antwort direkt ins normale Textfeld einfügt, bekommt sie ebenfalls auf die Felder verteilt
