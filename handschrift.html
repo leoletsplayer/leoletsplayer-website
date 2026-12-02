@@ -624,7 +624,7 @@ async function loadSheetFile(file){
       await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
       list=[canvasToSheet(img,img.naturalWidth,img.naturalHeight)];URL.revokeObjectURL(url);
     }
-    S.paper='sheet';$('#s-paper').value='sheet';saveSettings();setSheets(list,true);
+    S.paper='sheet';$('#s-paper').value='sheet';S.sheetName=file.name.replace(/\.[a-z0-9]+$/i,'').replace(/[_]+/g,' ').trim().slice(0,60);saveSettings();setSheets(list,true);
     toast(`${list.length===1?'Blatt':list.length+' Seiten'} geladen. Mit „Felder zeichnen“ oder der KI-Vorlage legst du fest, wo geschrieben wird.`);
   }catch(e){toast('Die Datei ließ sich nicht öffnen. Nimm ein Bild (JPG, PNG) oder eine PDF.')}
 }
@@ -1089,13 +1089,42 @@ function gnPatchSize(ev,size){
     out.push(...vw(nr.length),...nr)}
   return new Uint8Array(out);
 }
-function gnDocument(strokes,thumb,attPdf){
-  let ev=gnB64(GN_T.ev);const map={};const pdf=attPdf||gnB64(GN_T.pdf);if(attPdf)ev=gnPatchSize(ev,attPdf.length);
+/* Kleine Protobuf-Helfer für den Dokumentindex */
+function pbFields(u){const out=[];let i=0;const vr=()=>{let r=0,m=1,c;do{c=u[i++];r+=(c&127)*m;m*=128}while(c&128);return r};
+  while(i<u.length){const st=i,k=vr(),ks=i,f=Math.floor(k/8),w=k&7;let ps=i,pe=i;
+    if(w===0)vr();else if(w===1)i+=8;else if(w===5)i+=4;else if(w===2){const l=vr();ps=i;i+=l;pe=i}else throw new Error('pb');
+    out.push({f,w,st,ks,ps,pe,end:i})}return out}
+function pbRecords(ev){const out=[];let i=0;while(i<ev.length){let l=0,m=1,c;do{c=ev[i++];l+=(c&127)*m;m*=128}while(c&128);out.push(ev.slice(i,i+l));i+=l}return out}
+function pbJoin(recs){const out=[];for(const r of recs){gnVar(r.length,out);for(const b of r)out.push(b)}return new Uint8Array(out)}
+/* Ersetzt das Feld am Pfad (z. B. [30,2,1]) durch neue Bytes und passt alle Längen an */
+function pbReplace(u,path,val){const out=[];
+  for(const x of pbFields(u)){
+    if(x.f===path[0]&&x.w===2){const inner=path.length===1?val:pbReplace(u.subarray(x.ps,x.pe),path.slice(1),val);
+      for(const b of u.subarray(x.st,x.ks))out.push(b);gnVar(inner.length,out);for(const b of inner)out.push(b)}
+    else for(const b of u.subarray(x.st,x.end))out.push(b)}
+  return new Uint8Array(out)}
+/* Titel und Zeitstempel je Dokument, damit GoodNotes die Seiten nach Name und nach Datum richtig ordnet */
+function gnStamp(ev,title,ms){
+  // Alle Ereignisse gemeinsam verschieben, ihre Abstände untereinander bleiben wie in der Vorlage
+  const recs=pbRecords(ev).map(r=>r.slice()),spots=[];
+  for(const u of recs){const dv=new DataView(u.buffer);
+    for(const x of pbFields(u)){if(x.w!==2)continue;let ys;try{ys=pbFields(u.subarray(x.ps,x.pe))}catch(e){continue}   // Texte sind keine Nachrichten
+      for(const y of ys)if(y.f===10&&y.w===1)spots.push([dv,x.ps+y.ks])}}
+  const last=Math.max(...spots.map(([dv,o])=>dv.getFloat64(o,true))),shift=ms-last;
+  for(const [dv,o] of spots)dv.setFloat64(o,dv.getFloat64(o,true)+shift,true);
+  return pbJoin(recs.map(u=>{
+    const doc=pbFields(u).find(x=>x.f===30&&x.w===2);
+    return doc?pbReplace(u,[30,2,1],enc.encode(title)):u;
+  }));
+}
+function gnDocument(strokes,thumb,attPdf,title,ms){
+  let ev=gnB64(GN_T.ev);const map={};const pdf=attPdf||gnB64(GN_T.pdf);
+  ev=gnStamp(ev,title||'Handschrift',ms||Date.now());
+  if(attPdf)ev=gnPatchSize(ev,attPdf.length);
   const nb=gnUuid().slice(0,35);map[GN_T.layer]=nb+'4';map[GN_T.note]=nb+'5';
   for(const id of GN_T.ids)if(!map[id])map[id]=gnUuid();
-  let s='';for(let i=0;i<ev.length;i++)s+=String.fromCharCode(ev[i]);
+  let s='';for(let i=0;i<ev.length;i++)s+=String.fromCharCode(ev[i]);   // Bytes 1:1 als Zeichen, IDs sind reines ASCII
   for(const id in map)s=s.split(id).join(map[id]);
-  s=s.replace('Unbenannt (Entwurf)','Handschrift-Entwurf');
   ev=new Uint8Array(s.length);for(let i=0;i<s.length;i++)ev[i]=s.charCodeAt(i);
   const idx=(id,dir,extra)=>{const p=dir+'/'+id,o=[0x0a,36];gnStr(id,o);o.push(0x12,p.length);gnStr(p,o);if(extra)o.push(...extra);return new Uint8Array([o.length,...o])};
   const att=map[GN_T.att],note=map[GN_T.note],e=new Uint8Array(0);
@@ -1109,14 +1138,18 @@ function gnDocument(strokes,thumb,attPdf){
 $('#ex-gn').onclick=async()=>{
   const own=useSheet();
   if(!own&&S.paper!=='gn'){S.paper='gn';$('#s-paper').value='gn';saveSettings();renderPreview();toast('Papier auf GoodNotes-Linien umgestellt, damit die Schrift auf den Linien sitzt.')}
-  if(!ready())return;const files=[];
+  if(!ready())return;const files=[],stamp=Date.now();
+  const docBase=(own&&S.sheetName)||'Handschrift',fileBase=docBase.toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'')||'handschrift';
   for(let i=0;i<composed.pages.length;i++){const pg=composed.pages[i];if(!pg.length)continue;
     const cv=document.createElement('canvas');cv.width=596;cv.height=842;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,596,842);c.setTransform(596/PW,0,0,842/PH,0,0);
     const ink=S.ink;S.ink='#111111';paintPage(c,pg,true,i);S.ink=ink;
     const att=own?new Uint8Array(await (await buildPdf([[]],false,true,i)).arrayBuffer()):null;
     const th=await new Promise(r=>cv.toBlob(r,'image/jpeg',.8));
-    const doc=gnDocument(pg,new Uint8Array(await th.arrayBuffer()),att);
-    files.push({name:composed.pages.length>1?`handschrift-seite-${i+1}.goodnotes`:'handschrift.goodnotes',data:new Uint8Array(await doc.arrayBuffer())});}
+    // Seite 1 bekommt den jüngsten Zeitstempel: In „neueste zuerst“ steht sie oben, nach Name sortiert ebenfalls
+    const multi=composed.pages.length>1,nr=String(i+1).padStart(String(composed.pages.length).length<2?2:String(composed.pages.length).length,'0');
+    const title=multi?`${docBase} Seite ${nr}`:docBase;
+    const doc=gnDocument(pg,new Uint8Array(await th.arrayBuffer()),att,title,stamp-i*60000);
+    files.push({name:(multi?`${fileBase}-seite-${nr}`:fileBase)+'.goodnotes',data:new Uint8Array(await doc.arrayBuffer())});}
   const direct=!(window.claude&&window.claude.use);
   if(direct&&files.length===1)save(files[0].name,files[0].data);else save('handschrift-goodnotes.zip',zip(files));
 };
