@@ -66,6 +66,7 @@ button.link:hover{color:var(--fg);background:none}
 .textwrap{position:relative}
 .clear{position:absolute;right:10px;bottom:12px;padding:8px 12px;font-size:13px;background:var(--surface);box-shadow:0 1px 3px rgba(16,24,40,.14)}
 .clear.undo{background:var(--accent);color:var(--accent-fg)}
+textarea.ai-in,#ai-prompt{min-height:110px;padding-bottom:14px;font-size:14px}
 textarea{width:100%;padding-bottom:52px;min-height:200px;resize:vertical;font:15px/1.55 var(--font);color:var(--fg);background:var(--cell);border:0;border-radius:14px;padding:14px}
 label.f{display:grid;grid-template-columns:1fr auto;gap:6px 8px;font-size:14px}
 label.f input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
@@ -179,6 +180,14 @@ select{font:500 14px var(--font);color:var(--fg);background:var(--cell);border:0
               <p class="hint">Eine Zeile, die mit „# “ beginnt, wird als Überschrift größer geschrieben.</p>
             </div>
           </details>
+        </div>
+        <div class="card" id="ai-card">
+          <h3>Mit KI ausfüllen</h3>
+          <p class="hint" id="ai-intro">Kopier die Vorlage und gib sie zusammen mit deinem Arbeitsblatt einer KI. Ihre Antwort fügst du hier ein: Alles nach „Feld 1:“ landet in Feld 1, alles nach „Feld 2:“ in Feld 2 und so weiter.</p>
+          <button id="ai-copy">Vorlage für die KI kopieren</button>
+          <textarea id="ai-prompt" readonly hidden aria-label="Vorlage für die KI"></textarea>
+          <textarea id="ai-in" class="ai-in" placeholder="Feld 1: …&#10;Feld 2: …" aria-label="Antwort der KI"></textarea>
+          <button class="primary" id="ai-apply">In die Felder schreiben</button>
         </div>
         <div class="card">
           <h3>Nach GoodNotes</h3>
@@ -619,6 +628,7 @@ function renderFieldUi(){
   const ch=$('#field-chips');ch.textContent='';
   fields.forEach((f,i)=>{const b=document.createElement('button');b.textContent='Feld '+(i+1);b.setAttribute('aria-pressed',i===sel);b.onclick=()=>selectField(i);ch.appendChild(b)});
   $('#text').placeholder=has&&sel>=0?`Text für Feld ${sel+1}`:'Dein Text';
+  updateAiUi();
 }
 function fieldAt(x,y){for(let i=fields.length-1;i>=0;i--){const f=fields[i];if(x>=f.x0-4&&x<=f.x1+4&&y>=f.y0-4&&y<=f.y1+4)return i}return -1}
 function drawFields(c){
@@ -657,6 +667,69 @@ let fArmed=0;
 $('#fields-clear').onclick=()=>{const b=$('#fields-clear');
   if(Date.now()-fArmed>3500){fArmed=Date.now();b.textContent='Wirklich alle löschen?';setTimeout(()=>{b.textContent='Alle Felder löschen'},3500);return}
   fArmed=0;b.textContent='Alle Felder löschen';fields=[];saveFields();selectField(-1)};
+
+
+/* ---------- Mit KI ausfüllen ---------- */
+function fieldPlace(f){
+  const cy=(f.y0+f.y1)/2/PH,cx=(f.x0+f.x1)/2/PW,wide=(f.x1-f.x0)/PW>.6;
+  const v=cy<.34?'oben':cy<.67?'in der Mitte':'unten',h=wide?'über die ganze Breite':cx<.4?'links':cx>.6?'rechts':'mittig';
+  return `${v}, ${h}`;
+}
+function fieldRoom(f){
+  const E=S.size,LH=Math.max(S.lh,E*1.25),lines=Math.max(1,Math.floor((f.y1-f.y0-E*1.35)/LH)+1),perLine=Math.max(4,Math.floor((f.x1-f.x0-6)/(E*.5)));
+  return Math.max(10,Math.round(lines*perLine/10)*10);
+}
+function aiPrompt(){
+  const V=variants(),miss=ALL.filter(c=>!V[c]&&c.trim());
+  const list=fields.map((f,i)=>`- Feld ${i+1}: ${fieldPlace(f)}, Platz für etwa ${fieldRoom(f)} Zeichen`).join('\n');
+  const fmt=fields.map((f,i)=>`Feld ${i+1}: <Text für Feld ${i+1}>`).join('\n');
+  return `Ich schicke dir mein Arbeitsblatt. Darauf gibt es ${fields.length} ${fields.length===1?'Antwortfeld':'Antwortfelder'}, in die ich von Hand schreiben will:
+${list}
+
+Fülle jedes Feld passend zur Aufgabe aus. Antworte ausschließlich in diesem Format, ohne Einleitung und ohne Schlusssatz:
+
+${fmt}
+
+Regeln:
+- Schreib nur normalen Text, ohne Markdown, ohne Sternchen, ohne Aufzählungszeichen und ohne Emojis.
+- Halte dich an den Platz im jeweiligen Feld.
+- Schreib so, wie ein Schüler es von Hand schreiben würde: kurze, klare Sätze.
+- Jede Antwort beginnt mit „Feld“ und der Nummer, danach ein Doppelpunkt. Innerhalb einer Antwort darf keine Zeile mit „Feld“ beginnen.${miss.length?`\n- Verwende diese Zeichen nicht: ${miss.join(' ')}`:''}`;
+}
+/* Zerlegt „Feld 1: … Feld 2: …“ in die einzelnen Texte. Verträgt auch Fettdruck, Listenzeichen und „Feld1 -“. */
+const FELD_RE=/^[ \t>*_#\-•]*(?:Feld|Field|Kasten|Box)[ \t]*(\d{1,2})[ \t]*[*_]*[ \t]*[:.)\-–][ \t]*[*_]*[ \t]*/gim;
+function parseAi(text){
+  const marks=[];let m;FELD_RE.lastIndex=0;
+  while((m=FELD_RE.exec(text)))marks.push({n:+m[1],start:m.index,end:m.index+m[0].length});
+  return marks.map((k,i)=>({n:k.n,text:text.slice(k.end,i+1<marks.length?marks[i+1].start:text.length).replace(/\*\*|__/g,'').replace(/^[ \t]*[-•][ \t]+/gm,'').replace(/[ \t]+\n/g,'\n').trim()}));
+}
+function applyAi(text){
+  if(!fields.length){toast('Leg zuerst mit „Felder zeichnen“ Felder auf dem Blatt an.');return false}
+  const parts=parseAi(text);
+  if(!parts.length){toast('Keine Angabe wie „Feld 1:“ gefunden. Prüf, ob die Antwort das Format der Vorlage hat.');return false}
+  const unknown=[],done=[];
+  for(const pt of parts){const f=fields[pt.n-1];if(!f){unknown.push(pt.n);continue}f.text=done.includes(pt.n)?f.text+'\n'+pt.text:pt.text;done.push(pt.n)}
+  saveFields();selectField(sel>=0&&sel<fields.length?sel:0);
+  const n=new Set(done).size;
+  toast(`${n} ${n===1?'Feld':'Felder'} ausgefüllt.`+(unknown.length?` Feld ${[...new Set(unknown)].join(', ')} gibt es auf dem Blatt nicht.`:''));
+  return true;
+}
+function updateAiUi(){
+  const has=fields.length>0;$('#ai-copy').disabled=!has;$('#ai-apply').disabled=!has;$('#ai-in').disabled=!has;
+  $('#ai-intro').textContent=has?'Kopier die Vorlage und gib sie zusammen mit deinem Arbeitsblatt einer KI. Ihre Antwort fügst du hier ein: Alles nach „Feld 1:“ landet in Feld 1, alles nach „Feld 2:“ in Feld 2 und so weiter.'
+    :'Leg zuerst mit „Felder zeichnen“ Felder auf dem Blatt an. Danach bekommst du hier eine Vorlage für eine KI, deren Antwort direkt in die Felder geschrieben wird.';
+}
+$('#ai-copy').onclick=async()=>{
+  const t=aiPrompt(),b=$('#ai-copy');
+  try{await navigator.clipboard.writeText(t);b.textContent='Kopiert';setTimeout(()=>b.textContent='Vorlage für die KI kopieren',1800);$('#ai-prompt').hidden=true}
+  catch(e){const a=$('#ai-prompt');a.value=t;a.hidden=false;a.focus();a.select();toast('Kopieren ging nicht automatisch. Die Vorlage ist markiert, kopier sie von Hand.')}
+};
+$('#ai-apply').onclick=()=>{if(applyAi($('#ai-in').value))$('#ai-in').value=''};
+// Wer die KI-Antwort direkt ins normale Textfeld einfügt, bekommt sie ebenfalls auf die Felder verteilt
+$('#text').addEventListener('paste',e=>{
+  const t=(e.clipboardData||window.clipboardData).getData('text');
+  if(fields.length&&parseAi(t).length){e.preventDefault();applyAi(t)}
+});
 
 let composed={pages:[[]],missing:new Set(),chars:0,glyphs:[],over:[]},rt=0;
 function scheduleRender(){clearTimeout(rt);rt=setTimeout(renderPreview,120)}
