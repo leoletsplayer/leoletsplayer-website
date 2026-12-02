@@ -161,7 +161,7 @@ select{font:500 14px var(--font);color:var(--fg);background:var(--cell);border:0
           </div>
           <div class="bar">
             <button id="sheet-upload">Eigenes Blatt hochladen</button>
-            <select id="sheet-page" aria-label="Seite der PDF" hidden></select>
+            <span class="hint" id="sheet-info"></span>
             <span class="grow"></span>
             <button id="sheet-remove" class="link" hidden>Blatt entfernen</button>
             <input type="file" id="sheet-file" accept="image/*,application/pdf,.pdf" hidden>
@@ -531,7 +531,7 @@ function compose(text){
   const V=variants(),missing=new Set();
   if(fields.length){
     // Jedes Feld bekommt nur seinen eigenen Text. Passt er nicht, wird die Schrift im Feld schrittweise kleiner.
-    const strokes=[],glyphs=[],over=[];let chars=0;
+    const nP=pageCount(),pages=Array.from({length:nP},()=>[]),glyphs=[],over=[];let chars=0;
     fields.forEach((fd,i)=>{
       let res=null;
       for(const f of [1,.9,.8,.7,.6,.5]){
@@ -540,12 +540,13 @@ function compose(text){
         if(!res.over)break;
       }
       if(res.over)over.push(i+1);
-      for(const st of res.pages[0])strokes.push(st);for(const g of res.glyphs)glyphs.push(g);chars+=res.n;
+      for(const st of res.pages[0])pages[fd.pg].push(st);for(const g of res.glyphs){g.pg=fd.pg;glyphs.push(g)}chars+=res.n;
     });
-    return{pages:[strokes],missing,chars,glyphs,over};
+    return{pages,missing,chars,glyphs,over};
   }
   const LH=S.paper==='gn'?25:S.lh,TOP=S.paper==='gn'?25:MT;
   const res=flow(text,{x0:ML,x1:PW-MR,top:TOP+LH,bottom:PH-MB,LH,multi:true,ind:true},1,S.seed*7919+13,0,V,missing);
+  if(useSheet())while(res.pages.length<sheets.length)res.pages.push([]);
   return{pages:res.pages,missing,chars:res.n,glyphs:res.glyphs,over:[]};
 }
 function paperLines(){
@@ -557,30 +558,36 @@ function paperLines(){
     else for(let y=y0;y<PH;y+=g)for(let x=x0;x<PW;x+=g)D.push([x,y]);}
   return{L,D};
 }
-function paintPage(c,strokes,withPaper){
-  if(withPaper&&useSheet()){const r=sheetFit();c.drawImage(sheetImg,r.x,r.y,r.w,r.h)}
+function paintPage(c,strokes,withPaper,pg){
+  if(withPaper&&useSheet()){const r=sheetFit(pg||0);c.drawImage(sheetImgs[sheetIdx(pg||0)],r.x,r.y,r.w,r.h)}
   else if(withPaper){const {L,D}=paperLines();c.strokeStyle='#c3cbe0';c.lineWidth=.5;c.lineCap='butt';c.beginPath();
     for(const l of L){c.moveTo(l[0],l[1]);c.lineTo(l[2],l[3])}c.stroke();
     c.fillStyle='#aab4cc';for(const d of D){c.beginPath();c.arc(d[0],d[1],.7,0,6.3);c.fill()}}
   c.strokeStyle=S.ink;c.lineCap='round';c.lineJoin='round';
   drawInk(c,strokes);
 }
-/* ---------- Eigenes Blatt ---------- */
-let sheet=store.get('hs.sheet',null);if(!sheet||typeof sheet.src!=='string'||!/^data:image\/jpeg;base64,/.test(sheet.src))sheet=null;
-const sheetImg=new Image();let sheetOk=false,pdfDoc=null;
-function useSheet(){return S.paper==='sheet'&&sheet&&sheetOk}
-function sheetFit(){const k=Math.min(PW/sheet.w,PH/sheet.h),w=sheet.w*k,h=sheet.h*k;return{x:(PW-w)/2,y:(PH-h)/2,w,h}}
-function setSheetImg(){sheetOk=false;if(!sheet){updateSheetUi();scheduleRender();return}
-  sheetImg.onload=()=>{sheetOk=true;scheduleRender()};sheetImg.onerror=()=>{sheet=null;updateSheetUi()};sheetImg.src=sheet.src;updateSheetUi()}
-function updateSheetUi(){$('#sheet-remove').hidden=!sheet;$('#sheet-upload').textContent=sheet?'Anderes Blatt hochladen':'Eigenes Blatt hochladen';
-  $('#sheet-page').hidden=!(pdfDoc&&pdfDoc.numPages>1)}
-function useCanvasAsSheet(src,w,h){
+/* ---------- Eigenes Blatt (eine oder mehrere Seiten) ---------- */
+let sheets=[],sheetImgs=[];
+function useSheet(){return S.paper==='sheet'&&sheets.length>0&&sheetImgs.every(im=>im.complete&&im.naturalWidth>0)}
+function sheetIdx(pg){return Math.max(0,Math.min(pg,sheets.length-1))}
+function sheetFit(pg){const sh=sheets[sheetIdx(pg||0)],k=Math.min(PW/sh.w,PH/sh.h),w=sh.w*k,h=sh.h*k;return{x:(PW-w)/2,y:(PH-h)/2,w,h}}
+const validSheet=sh=>sh&&typeof sh.src==='string'&&/^data:image\/jpeg;base64,/.test(sh.src)&&sh.w>0&&sh.h>0;
+// Die Seiten liegen in IndexedDB, weil mehrere Seiten für den normalen Browserspeicher zu groß sind
+function idbOpen(){return new Promise((ok,no)=>{try{const r=indexedDB.open('handschrift',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function idbGet(k){const db=await idbOpen();return new Promise((ok,no)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function idbSet(k,v){const db=await idbOpen();return new Promise((ok,no)=>{const tx=db.transaction('kv','readwrite'),st=tx.objectStore('kv');if(v===undefined)st.delete(k);else st.put(v,k);tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error)})}
+function setSheets(list,persist){
+  sheets=list;sheetImgs=list.map(sh=>{const im=new Image();im.onload=()=>scheduleRender();im.src=sh.src;return im});
+  updateSheetUi();renderFieldUi();scheduleRender();
+  if(persist)idbSet('sheets',list.length?list:undefined).catch(()=>toast('Das Blatt lässt sich in diesem Browser nicht merken. Es bleibt nur bis zum Neuladen der Seite.'));
+}
+function updateSheetUi(){const n=sheets.length;$('#sheet-remove').hidden=!n;$('#sheet-upload').textContent=n?'Anderes Blatt hochladen':'Eigenes Blatt hochladen';
+  $('#sheet-info').textContent=n?`${n} ${n===1?'Seite':'Seiten'}`:''}
+function canvasToSheet(src,w,h){
   const k=Math.min(1,1654/Math.min(w,h)*(w>h?1.414:1),2339/Math.max(w,h)*(w>h?1:1.414)),cv=document.createElement('canvas');
   cv.width=Math.max(1,Math.round(w*k));cv.height=Math.max(1,Math.round(h*k));
   const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(src,0,0,cv.width,cv.height);
-  sheet={src:cv.toDataURL('image/jpeg',.85),w:cv.width,h:cv.height};
-  try{localStorage.setItem('hs.sheet',JSON.stringify(sheet))}catch(e){toast('Das Blatt ist zu groß zum Merken. Es bleibt nur bis zum Neuladen der Seite.')}
-  S.paper='sheet';$('#s-paper').value='sheet';saveSettings();setSheetImg();
+  return{src:cv.toDataURL('image/jpeg',.82),w:cv.width,h:cv.height};
 }
 function loadScript(src){return new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)})}
 async function loadPdfJs(){
@@ -589,37 +596,47 @@ async function loadPdfJs(){
   await loadScript(b+'pdf.worker.min.js');await loadScript(b+'pdf.min.js');   // läuft ohne eigenen Worker im Hauptthread
   window.pdfjsLib.GlobalWorkerOptions.workerSrc=b+'pdf.worker.min.js';return window.pdfjsLib;
 }
-async function renderPdfPage(n){
-  const page=await pdfDoc.getPage(n),vp1=page.getViewport({scale:1}),scale=Math.min(4,1654/Math.min(vp1.width,vp1.height)),vp=page.getViewport({scale});
+async function renderPdfPage(doc,n){
+  const page=await doc.getPage(n),vp1=page.getViewport({scale:1}),scale=Math.min(4,1654/Math.min(vp1.width,vp1.height)),vp=page.getViewport({scale});
   const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
   const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
-  await page.render({canvasContext:c,viewport:vp}).promise;useCanvasAsSheet(cv,cv.width,cv.height);
+  await page.render({canvasContext:c,viewport:vp}).promise;return canvasToSheet(cv,cv.width,cv.height);
 }
+const MAX_PAGES=40;
 async function loadSheetFile(file){
   toast('Blatt wird geladen …');
   try{
+    let list=[];
     if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){
-      const lib=await loadPdfJs();pdfDoc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-      const sel=$('#sheet-page');sel.textContent='';
-      for(let i=1;i<=pdfDoc.numPages;i++){const o=document.createElement('option');o.value=i;o.textContent=`Seite ${i} von ${pdfDoc.numPages}`;sel.appendChild(o)}
-      await renderPdfPage(1);
+      const lib=await loadPdfJs(),doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,n=Math.min(doc.numPages,MAX_PAGES);
+      for(let i=1;i<=n;i++){toast(`Seite ${i} von ${n} wird geladen …`);list.push(await renderPdfPage(doc,i))}
+      if(doc.numPages>MAX_PAGES)toast(`Die PDF hat ${doc.numPages} Seiten. Geladen wurden die ersten ${MAX_PAGES}.`);
     }else{
       const url=URL.createObjectURL(file),img=new Image();
       await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
-      pdfDoc=null;useCanvasAsSheet(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(url);
+      list=[canvasToSheet(img,img.naturalWidth,img.naturalHeight)];URL.revokeObjectURL(url);
     }
-    toast('Blatt geladen. Mit „Felder zeichnen“ legst du fest, wo geschrieben wird.');
+    S.paper='sheet';$('#s-paper').value='sheet';saveSettings();setSheets(list,true);
+    toast(`${list.length===1?'Blatt':list.length+' Seiten'} geladen. Mit „Felder zeichnen“ oder der KI-Vorlage legst du fest, wo geschrieben wird.`);
   }catch(e){toast('Die Datei ließ sich nicht öffnen. Nimm ein Bild (JPG, PNG) oder eine PDF.')}
 }
 $('#sheet-upload').onclick=()=>$('#sheet-file').click();
 $('#sheet-file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadSheetFile(f)};
-$('#sheet-page').onchange=e=>{if(pdfDoc)renderPdfPage(+e.target.value).catch(()=>toast('Diese Seite ließ sich nicht laden.'))};
-$('#sheet-remove').onclick=()=>{sheet=null;pdfDoc=null;try{localStorage.removeItem('hs.sheet')}catch(e){}
-  if(S.paper==='sheet'){S.paper='gn';$('#s-paper').value='gn';saveSettings()}setSheetImg()};
+$('#sheet-remove').onclick=()=>{if(S.paper==='sheet'){S.paper='gn';$('#s-paper').value='gn';saveSettings()}setSheets([],true)};
+// Gespeicherte Seiten laden; ältere Fassungen hatten ein einzelnes Blatt im normalen Browserspeicher
+(function(){
+  const old=store.get('hs.sheet',null);
+  idbGet('sheets').then(v=>{
+    if(Array.isArray(v)&&v.filter(validSheet).length)setSheets(v.filter(validSheet),false);
+    else if(validSheet(old)){setSheets([old],true)}
+    if(validSheet(old))try{localStorage.removeItem('hs.sheet')}catch(e){}
+  }).catch(()=>{if(validSheet(old))setSheets([old],false)});
+})();
 
 /* ---------- Felder: Bereiche, in die geschrieben wird ---------- */
 let fields=store.get('hs.fields',[]);if(!Array.isArray(fields))fields=[];
-fields=fields.filter(f=>f&&[f.x0,f.y0,f.x1,f.y1].every(v=>typeof v==='number')).map(f=>({x0:f.x0,y0:f.y0,x1:f.x1,y1:f.y1,text:typeof f.text==='string'?f.text:''}));
+fields=fields.filter(f=>f&&[f.x0,f.y0,f.x1,f.y1].every(v=>typeof v==='number')).map(f=>({pg:Number.isInteger(f.pg)&&f.pg>=0?f.pg:0,x0:f.x0,y0:f.y0,x1:f.x1,y1:f.y1,text:typeof f.text==='string'?f.text:''}));
+function pageCount(){return Math.max(useSheet()?sheets.length:1,...fields.map(f=>f.pg+1))}
 let sel=fields.length?0:-1,fieldMode=false,fdrag=null;
 function saveFields(){store.set('hs.fields',fields)}
 function storeText(v){if(fields.length&&sel>=0){fields[sel].text=v;saveFields()}else store.set('hs.text',v)}
@@ -629,25 +646,27 @@ function renderFieldUi(){
   $('#field-toggle').classList.toggle('on',fieldMode);$('#field-toggle').textContent=fieldMode?'Fertig':'Felder zeichnen';
   $('#field-hint').hidden=!fieldMode;$('#pages').classList.toggle('fielding',fieldMode);
   const ch=$('#field-chips');ch.textContent='';
-  fields.forEach((f,i)=>{const b=document.createElement('button');b.textContent='Feld '+(i+1);b.setAttribute('aria-pressed',i===sel);b.onclick=()=>selectField(i);ch.appendChild(b)});
+  const multi=pageCount()>1;
+  fields.forEach((f,i)=>{const b=document.createElement('button');b.textContent='Feld '+(i+1)+(multi?` · S. ${f.pg+1}`:'');b.setAttribute('aria-pressed',i===sel);
+    b.onclick=()=>{selectField(i);const cv=$('#pages').children[f.pg];if(cv&&cv.scrollIntoView)cv.scrollIntoView({behavior:'smooth',block:'nearest'})};ch.appendChild(b)});
   $('#text').placeholder=has&&sel>=0?`Text für Feld ${sel+1}`:'Dein Text';
   updateAiUi();
 }
-function fieldAt(x,y){for(let i=fields.length-1;i>=0;i--){const f=fields[i];if(x>=f.x0-4&&x<=f.x1+4&&y>=f.y0-4&&y<=f.y1+4)return i}return -1}
-function drawFields(c){
+function fieldAt(pg,x,y){for(let i=fields.length-1;i>=0;i--){const f=fields[i];if(f.pg===pg&&x>=f.x0-4&&x<=f.x1+4&&y>=f.y0-4&&y<=f.y1+4)return i}return -1}
+function drawFields(c,pg){
   const acc='#2d5bff';c.save();c.font='600 9px Inter, system-ui, sans-serif';c.textBaseline='middle';c.textAlign='center';
-  fields.forEach((f,i)=>{const on=i===sel;c.strokeStyle=acc;c.globalAlpha=on?.9:.45;c.lineWidth=on?1.2:.8;c.setLineDash(on?[]:[4,3]);
+  fields.forEach((f,i)=>{if(f.pg!==pg)return;const on=i===sel;c.strokeStyle=acc;c.globalAlpha=on?.9:.45;c.lineWidth=on?1.2:.8;c.setLineDash(on?[]:[4,3]);
     c.strokeRect(f.x0,f.y0,f.x1-f.x0,f.y1-f.y0);c.setLineDash([]);c.globalAlpha=on?1:.6;
     c.fillStyle=acc;c.beginPath();c.arc(f.x0,f.y0,7,0,6.3);c.fill();c.fillStyle='#fff';c.fillText(String(i+1),f.x0,f.y0+.5);
     if(on&&fieldMode){c.fillStyle=acc;c.fillRect(f.x1-5,f.y1-5,10,10)}});
-  if(fdrag&&fdrag.kind==='new'){const r=fdrag.rect;c.globalAlpha=.9;c.strokeStyle=acc;c.lineWidth=1;c.setLineDash([4,3]);c.strokeRect(r.x0,r.y0,r.x1-r.x0,r.y1-r.y0)}
+  if(fdrag&&fdrag.kind==='new'&&fdrag.pg===pg){const r=fdrag.rect;c.globalAlpha=.9;c.strokeStyle=acc;c.lineWidth=1;c.setLineDash([4,3]);c.strokeRect(r.x0,r.y0,r.x1-r.x0,r.y1-r.y0)}
   c.restore();
 }
 function fieldDown(cv,pg,e){
-  if(pg!==0)return;const [x,y]=ptOf(cv,e);e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  const i=fieldAt(x,y);
+  const [x,y]=ptOf(cv,e);e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  const i=fieldAt(pg,x,y);
   if(i>=0){if(i!==sel)selectField(i);const f=fields[i];fdrag={id:e.pointerId,kind:Math.hypot(x-f.x1,y-f.y1)<14?'resize':'move',i,sx:x,sy:y,o:{...f}}}
-  else fdrag={id:e.pointerId,kind:'new',sx:x,sy:y,rect:{x0:x,y0:y,x1:x,y1:y}};
+  else fdrag={id:e.pointerId,kind:'new',pg,sx:x,sy:y,rect:{x0:x,y0:y,x1:x,y1:y}};
 }
 function fieldMove(cv,e){
   if(!fdrag||e.pointerId!==fdrag.id)return;const [x,y]=ptOf(cv,e),dx=x-fdrag.sx,dy=y-fdrag.sy;
@@ -660,7 +679,7 @@ function fieldMove(cv,e){
 function fieldUp(e){
   if(!fdrag||e.pointerId!==fdrag.id)return;const d=fdrag;fdrag=null;
   if(d.kind==='new'){const r=d.rect;if(r.x1-r.x0>18&&r.y1-r.y0>14){
-    const first=!fields.length;fields.push({x0:r.x0,y0:r.y0,x1:r.x1,y1:r.y1,text:''});saveFields();selectField(fields.length-1);
+    const first=!fields.length;fields.push({pg:d.pg,x0:r.x0,y0:r.y0,x1:r.x1,y1:r.y1,text:''});saveFields();selectField(fields.length-1);
     if(first)toast('Feld angelegt. Der Text im Textfeld gehört jetzt zu diesem Feld.');return}}
   saveFields();renderFieldUi();renderPreview();
 }
@@ -674,9 +693,10 @@ $('#fields-clear').onclick=()=>{const b=$('#fields-clear');
 
 /* ---------- Mit KI ausfüllen ---------- */
 function fieldPlace(f){
+  const pre=pageCount()>1?`Seite ${f.pg+1}, `:'';
   const cy=(f.y0+f.y1)/2/PH,cx=(f.x0+f.x1)/2/PW,wide=(f.x1-f.x0)/PW>.6;
   const v=cy<.34?'oben':cy<.67?'in der Mitte':'unten',h=wide?'über die ganze Breite':cx<.4?'links':cx>.6?'rechts':'mittig';
-  return `${v}, ${h}`;
+  return `${pre}${v}, ${h}`;
 }
 function fieldRoom(f){
   const E=S.size,LH=Math.max(S.lh,E*1.25),lines=Math.max(1,Math.floor((f.y1-f.y0-E*1.35)/LH)+1),perLine=Math.max(4,Math.floor((f.x1-f.x0-6)/(E*.5)));
@@ -686,22 +706,23 @@ function noChars(){const V=variants(),miss=ALL.filter(c=>!V[c]&&c.trim());return
 /* Vorlage, bei der die KI selbst die Stellen auf dem Blatt findet */
 function aiPromptFind(){
   const E=S.size,perLine=Math.round((PW-ML-MR)/(E*.5)/5)*5,lineCm=(Math.max(S.lh,E*1.25)/28.35).toFixed(1).replace('.',',');
-  return `Ich schicke dir mein Arbeitsblatt. Ich will die Antworten später in meiner Handschrift darauf schreiben lassen.
+  const n=useSheet()?sheets.length:0,many=n>1;
+  return `Ich schicke dir mein Arbeitsblatt${many?` mit ${n} Seiten`:''}. Ich will die Antworten später in meiner Handschrift darauf schreiben lassen.
 
-1. Finde alle Stellen auf dem Blatt, an die eine Antwort geschrieben werden soll, zum Beispiel leere Kästen, Linien oder Lücken.
+1. Finde ${many?'auf allen Seiten ':''}alle Stellen, an die eine Antwort geschrieben werden soll, zum Beispiel leere Kästen, Linien oder Lücken.
 2. Beantworte jede Aufgabe passend.
-3. Gib zu jeder Antwort an, wo sie auf dem Blatt hin soll: als Rechteck in Prozent der Blattbreite und Blatthöhe, gemessen von der oberen linken Ecke des Blatts, in der Reihenfolge [links, oben, Breite, Höhe].
+3. Gib zu jeder Antwort an, wo sie hin soll: die Seitennummer und ein Rechteck in Prozent der Seitenbreite und Seitenhöhe, gemessen von der oberen linken Ecke der Seite, in der Reihenfolge [Seite, links, oben, Breite, Höhe].
 
-Antworte ausschließlich in diesem Format, ohne Einleitung und ohne Schlusssatz, eine Antwort pro Feld, von oben nach unten nummeriert:
+Antworte ausschließlich in diesem Format, ohne Einleitung und ohne Schlusssatz, eine Antwort pro Feld, durchgehend nummeriert${many?' über alle Seiten':''}, von oben nach unten:
 
-Feld 1 [links, oben, Breite, Höhe]: <Antwort>
-Feld 2 [links, oben, Breite, Höhe]: <Antwort>
+Feld 1 [Seite, links, oben, Breite, Höhe]: <Antwort>
+Feld 2 [Seite, links, oben, Breite, Höhe]: <Antwort>
 
-Beispiel: Feld 1 [8, 22, 84, 14]: Physikalismus heißt, dass alles physisch ist.
+Beispiel: Feld 1 [1, 8, 22, 84, 14]: Physikalismus heißt, dass alles physisch ist.${many?'\nBeispiel für Seite 3: Feld 9 [3, 10, 40, 80, 8]: Ein Gedanke ist ein Zustand im Gehirn.':''}
 
 Regeln:
-- Das Rechteck liegt nur auf freier Fläche und überdeckt keinen gedruckten Text.
-- Schreib nur so viel, wie in das Rechteck passt. Eine Zeile meiner Schrift ist etwa ${lineCm} cm hoch, und über die ganze Blattbreite passen etwa ${perLine} Zeichen in eine Zeile.
+- ${many?`Bearbeite alle ${n} Seiten vollständig, auch wenn die Antwort dadurch lang wird.\n- `:''}Das Rechteck liegt nur auf freier Fläche und überdeckt keinen gedruckten Text.
+- Schreib nur so viel, wie in das Rechteck passt. Eine Zeile meiner Schrift ist etwa ${lineCm} cm hoch, und über die ganze Seitenbreite passen etwa ${perLine} Zeichen in eine Zeile.
 - Schreib nur normalen Text, ohne Markdown, ohne Sternchen, ohne Aufzählungszeichen und ohne Emojis.
 - Schreib so, wie ein Schüler es von Hand schreiben würde: kurze, klare Sätze.
 - Innerhalb einer Antwort darf keine Zeile mit „Feld“ beginnen.${noChars()}`;
@@ -727,25 +748,27 @@ Regeln:
 const FELD_RE=/^[ \t>*_#\-•]*(?:Feld|Field|Kasten|Box)[ \t]*(\d{1,2})[ \t]*[*_]*[ \t]*(?:[\[(]([^\])\n]*)[\])])?[ \t]*[*_]*[ \t]*[:.)\-–][ \t]*[*_]*[ \t]*/gim;
 function parseAi(text){
   const marks=[];let m;FELD_RE.lastIndex=0;
-  while((m=FELD_RE.exec(text))){const nums=(m[2]||'').match(/\d+(?:\.\d+)?/g);marks.push({n:+m[1],box:nums&&nums.length>=4?nums.slice(0,4).map(Number):null,start:m.index,end:m.index+m[0].length})}
-  return marks.map((k,i)=>({n:k.n,box:k.box,text:text.slice(k.end,i+1<marks.length?marks[i+1].start:text.length).replace(/\*\*|__/g,'').replace(/^[ \t]*[-•][ \t]+/gm,'').replace(/[ \t]+\n/g,'\n').trim()}));
+  while((m=FELD_RE.exec(text))){const nums=(m[2]||'').match(/\d+(?:\.\d+)?/g);marks.push({n:+m[1],box:nums&&nums.length>=5?nums.slice(1,5).map(Number):nums&&nums.length>=4?nums.slice(0,4).map(Number):null,pg:nums&&nums.length>=5?Math.max(0,Math.round(+nums[0])-1):0,start:m.index,end:m.index+m[0].length})}
+  return marks.map((k,i)=>({n:k.n,box:k.box,pg:k.pg,text:text.slice(k.end,i+1<marks.length?marks[i+1].start:text.length).replace(/\*\*|__/g,'').replace(/^[ \t]*[-•][ \t]+/gm,'').replace(/[ \t]+\n/g,'\n').trim()}));
 }
 /* Rechnet [links, oben, Breite, Höhe] in Prozent des Blatts in Seitenkoordinaten um */
-function boxToField(b){
+function boxToField(b,pg){
+  pg=useSheet()?Math.min(pg||0,sheets.length-1):(pg||0);
   let [l,t,w,h]=b;if(Math.max(l,t,w,h)<=1){l*=100;t*=100;w*=100;h*=100}
-  const r=useSheet()?sheetFit():{x:0,y:0,w:PW,h:PH};
+  const r=useSheet()?sheetFit(pg):{x:0,y:0,w:PW,h:PH};
   const x0=clamp(r.x+l/100*r.w,0,PW-20),y0=clamp(r.y+t/100*r.h,0,PH-16);
-  return{x0,y0,x1:clamp(x0+Math.max(w/100*r.w,20),x0+20,PW),y1:clamp(y0+Math.max(h/100*r.h,16),y0+16,PH)};
+  return{pg,x0,y0,x1:clamp(x0+Math.max(w/100*r.w,20),x0+20,PW),y1:clamp(y0+Math.max(h/100*r.h,16),y0+16,PH)};
 }
 function applyAi(text){
   const parts=parseAi(text);
   if(!parts.length){toast('Keine Angabe wie „Feld 1:“ gefunden. Prüf, ob die Antwort das Format der Vorlage hat.');return false}
   if(parts.some(pt=>pt.box)){
     // Die KI hat die Stellen selbst bestimmt: Felder neu anlegen
-    const byN=new Map();for(const pt of parts)if(pt.box){const o=byN.get(pt.n);if(o)o.text+='\n'+pt.text;else byN.set(pt.n,{...boxToField(pt.box),text:pt.text})}
+    const byN=new Map();for(const pt of parts)if(pt.box){const o=byN.get(pt.n);if(o)o.text+='\n'+pt.text;else byN.set(pt.n,{...boxToField(pt.box,pt.pg),text:pt.text})}
     fields=[...byN.keys()].sort((a,b)=>a-b).map(n=>byN.get(n));moves={};store.set('hs.moves',moves);saveFields();
     fieldMode=true;if(moveMode){moveMode=false;updateMoveUi()}selectField(0);
-    toast(`${fields.length} ${fields.length===1?'Feld':'Felder'} angelegt und ausgefüllt. Zieh sie an die richtige Stelle, falls sie nicht genau sitzen.`);
+    const np=new Set(fields.map(f=>f.pg)).size;
+    toast(`${fields.length} ${fields.length===1?'Feld':'Felder'}${np>1?` auf ${np} Seiten`:''} angelegt und ausgefüllt. Zieh sie an die richtige Stelle, falls sie nicht genau sitzen.`);
     const pg=$('#pages');if(pg.scrollIntoView)pg.scrollIntoView({behavior:'smooth',block:'start'});
     return true;
   }
@@ -783,10 +806,10 @@ function renderPreview(){
   composed.pages.forEach((pg,i)=>{
     let cv=host.children[i];if(!cv){cv=document.createElement('canvas');cv.setAttribute('aria-label','Seite '+(i+1));host.appendChild(cv);wireCanvas(cv,i)}
     cv.width=Math.round(PW*k);cv.height=Math.round(PH*k);
-    const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);c.fillStyle='#fff';c.fillRect(0,0,PW,PH);paintPage(c,pg,true);if(i===0&&(fields.length||fdrag))drawFields(c);
+    const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);c.fillStyle='#fff';c.fillRect(0,0,PW,PH);paintPage(c,pg,true,i);if(fields.length||fdrag)drawFields(c,i);
     if(drag){const g=composed.glyphs.find(q=>q.i===drag.i);if(g&&g.pg===i){c.strokeStyle='#2d5bff';c.lineWidth=.8;c.setLineDash([3,3]);c.strokeRect(g.x0-3,g.y0-3,g.x1-g.x0+6,g.y1-g.y0+6);c.setLineDash([])}}
   });
-  $('#stats').textContent=has?(fields.length?`${fields.length} ${fields.length===1?'Feld':'Felder'}, ${composed.chars} Zeichen`:`${composed.pages.length} ${composed.pages.length===1?'Seite':'Seiten'} A4, ${composed.chars} Zeichen`):'';
+  $('#stats').textContent=has?(fields.length?`${fields.length} ${fields.length===1?'Feld':'Felder'} auf ${composed.pages.length} ${composed.pages.length===1?'Seite':'Seiten'}, ${composed.chars} Zeichen`:`${composed.pages.length} ${composed.pages.length===1?'Seite':'Seiten'} A4, ${composed.chars} Zeichen`):'';
   $('#over').hidden=!composed.over.length;if(composed.over.length)$('#over').textContent=`Der Text passt auch verkleinert nicht ganz in ${composed.over.length===1?'Feld':'die Felder'} ${composed.over.join(', ')}. Zieh das Feld größer oder kürze den Text.`;
   const m=[...composed.missing].filter(c=>c.trim());
   $('#missing').hidden=!has||!m.length;
@@ -854,7 +877,7 @@ $('#clear-text').onclick=()=>{
 };
 resetClear();
 if(fields.length)ta.value=fields[sel].text;
-renderFieldUi();setSheetImg();
+renderFieldUi();updateSheetUi();
 
 /* ---------- Export ---------- */
 const MIME={png:'image/png',pdf:'application/pdf',svg:'image/svg+xml',zip:'application/zip',json:'application/json',goodnotes:'application/octet-stream'};
@@ -927,21 +950,24 @@ function pdfStream(pg,lines){
     o.push(d+' S')}
   return enc.encode(o.join('\n'));
 }
-function jpegBytes(){const b=atob(sheet.src.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function jpegBytes(src){const b=atob(src.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 /* Baut eine PDF. ink=false ergibt nur den Hintergrund (für GoodNotes). */
-async function buildPdf(pages,ink,withBg){
-  const bg=withBg&&useSheet(),n=pages.length,objs=[],img=3+2*n;
+async function buildPdf(pages,ink,withBg,first){
+  first=first||0;
+  const bg=withBg&&useSheet(),n=pages.length,objs=[],used=bg?[...new Set(pages.map((_,i)=>sheetIdx(first+i)))]:[],imgObj={};
+  used.forEach((si,j)=>imgObj[si]=3+2*n+j);
   objs.push(enc.encode('<< /Type /Catalog /Pages 2 0 R >>'));
   objs.push(enc.encode(`<< /Type /Pages /Count ${n} /Kids [${pages.map((_,i)=>(3+2*i)+' 0 R').join(' ')}] >>`));
   for(let i=0;i<n;i++){
-    objs.push(enc.encode(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << ${bg?`/XObject << /Im0 ${img} 0 R >> `:''}>> /Contents ${4+2*i} 0 R >>`));
+    const si=sheetIdx(first+i);
+    objs.push(enc.encode(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << ${bg?`/XObject << /Im0 ${imgObj[si]} 0 R >> `:''}>> /Contents ${4+2*i} 0 R >>`));
     let raw=ink?pdfStream(pages[i],!bg&&withBg):enc.encode('');
-    if(bg){const r=sheetFit(),pre=enc.encode(`q ${f2(r.w)} 0 0 ${f2(r.h)} ${f2(r.x)} ${f2(PH-r.y-r.h)} cm /Im0 Do Q\n`),u=new Uint8Array(pre.length+raw.length);u.set(pre);u.set(raw,pre.length);raw=u}
+    if(bg){const r=sheetFit(first+i),pre=enc.encode(`q ${f2(r.w)} 0 0 ${f2(r.h)} ${f2(r.x)} ${f2(PH-r.y-r.h)} cm /Im0 Do Q\n`),u=new Uint8Array(pre.length+raw.length);u.set(pre);u.set(raw,pre.length);raw=u}
     const z=await deflate(raw),body=z||raw;
     const head=enc.encode(`<< /Length ${body.length}${z?' /Filter /FlateDecode':''} >>\nstream\n`),tail=enc.encode('\nendstream');
     const u=new Uint8Array(head.length+body.length+tail.length);u.set(head);u.set(body,head.length);u.set(tail,head.length+body.length);objs.push(u);
   }
-  if(bg){const j=jpegBytes(),head=enc.encode(`<< /Type /XObject /Subtype /Image /Width ${sheet.w} /Height ${sheet.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`),tail=enc.encode('\nendstream');
+  for(const si of used){const sh=sheets[si],j=jpegBytes(sh.src),head=enc.encode(`<< /Type /XObject /Subtype /Image /Width ${sh.w} /Height ${sh.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`),tail=enc.encode('\nendstream');
     const u=new Uint8Array(head.length+j.length+tail.length);u.set(head);u.set(j,head.length);u.set(tail,head.length+j.length);objs.push(u)}
   const chunks=[enc.encode('%PDF-1.4\n%âãÏÓ\n')],offs=[];let pos=chunks[0].length;
   objs.forEach((b,i)=>{offs.push(pos);const a=enc.encode(`${i+1} 0 obj\n`),z=enc.encode('\nendobj\n');chunks.push(a,b,z);pos+=a.length+b.length+z.length});
@@ -1032,10 +1058,10 @@ $('#ex-gn').onclick=async()=>{
   const own=useSheet();
   if(!own&&S.paper!=='gn'){S.paper='gn';$('#s-paper').value='gn';saveSettings();renderPreview();toast('Papier auf GoodNotes-Linien umgestellt, damit die Schrift auf den Linien sitzt.')}
   if(!ready())return;const files=[];
-  const att=own?new Uint8Array(await (await buildPdf([[]],false,true)).arrayBuffer()):null;
   for(let i=0;i<composed.pages.length;i++){const pg=composed.pages[i];if(!pg.length)continue;
     const cv=document.createElement('canvas');cv.width=596;cv.height=842;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,596,842);c.setTransform(596/PW,0,0,842/PH,0,0);
-    const ink=S.ink;S.ink='#111111';paintPage(c,pg,true);S.ink=ink;
+    const ink=S.ink;S.ink='#111111';paintPage(c,pg,true,i);S.ink=ink;
+    const att=own?new Uint8Array(await (await buildPdf([[]],false,true,i)).arrayBuffer()):null;
     const th=await new Promise(r=>cv.toBlob(r,'image/jpeg',.8));
     const doc=gnDocument(pg,new Uint8Array(await th.arrayBuffer()),att);
     files.push({name:composed.pages.length>1?`handschrift-seite-${i+1}.goodnotes`:'handschrift.goodnotes',data:new Uint8Array(await doc.arrayBuffer())});}
