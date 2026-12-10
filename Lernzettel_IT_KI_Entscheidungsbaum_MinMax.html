@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="site.js?v=3"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernzettel IT: Entscheidungsbaum, Gini, Min-Max, Alpha-Beta</title>
+<style>
+:root{
+  --bg:#f5f6f8;--surface:#fff;--cell:#f1f3f7;--fg:#0e1116;--muted:#687182;--line:#e4e7ee;
+  --accent:#2d5bff;--accent-soft:#e6ecff;--max:#2d5bff;--min:#e2761b;--ok:#17924f;--ok-soft:#e3f6ec;
+  --bad:#d6334a;--bad-soft:#fde8eb;--warn:#a86b00;--warn-soft:#fff4db;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font:16px/1.6 var(--font);color:var(--fg);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1100px;margin:auto;padding:10px 18px;display:flex;gap:14px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.topbar .in::-webkit-scrollbar{display:none}
+.topbar a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;padding:6px 10px;border-radius:999px}
+.topbar a:hover{background:var(--cell);color:var(--fg)}
+.topbar a.home{color:var(--fg);font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:28px 18px 80px;display:flex;flex-direction:column;gap:26px}
+header.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-.03em}
+header.hero p{color:var(--muted);margin-top:8px;max-width:70ch}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:24px;min-width:0}
+section>h2{font-size:24px;letter-spacing:-.02em;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+section>h2 .num{background:var(--accent);color:#fff;border-radius:10px;width:32px;height:32px;display:grid;place-items:center;font-size:16px;flex:none}
+h3{font-size:18px;margin:22px 0 8px;letter-spacing:-.01em}
+h3:first-child{margin-top:0}
+p,li{max-width:80ch}
+p+p{margin-top:8px}
+ul,ol{padding-left:22px}
+li{margin:3px 0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.box{border-radius:14px;padding:14px 16px;background:var(--cell)}
+.box.key{background:var(--accent-soft);border-left:4px solid var(--accent)}
+.box.ok{background:var(--ok-soft);border-left:4px solid var(--ok)}
+.box.bad{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.box.warn{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.box h4{font-size:15px;margin-bottom:4px}
+.formula{font:600 19px/1.5 var(--mono);text-align:center;padding:14px;background:#fff;border-radius:12px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+code{font-family:var(--mono);font-size:.9em;background:var(--cell);padding:1px 6px;border-radius:6px}
+pre{font:13.5px/1.6 var(--mono);background:#0f172a;color:#e2e8f0;border-radius:14px;padding:16px 18px;overflow-x:auto;margin:8px 0}
+pre .k{color:#7dd3fc;font-weight:700}
+pre .c{color:#94a3b8;font-style:italic}
+pre .f{color:#fbbf24}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}
+.tw{overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;white-space:nowrap}
+th{background:var(--cell);font-weight:600}
+tr.best td{background:var(--ok-soft);font-weight:600}
+details{background:var(--cell);border-radius:12px;padding:10px 14px;margin:10px 0}
+details>summary{cursor:pointer;font-weight:600}
+details[open]>summary{margin-bottom:8px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);vertical-align:middle}
+.pill.max{background:#e6ecff;color:var(--max)}.pill.min{background:#fdeedd;color:var(--min)}
+button,select,input,textarea{font:inherit}
+button{border:0;border-radius:999px;padding:9px 16px;background:var(--cell);cursor:pointer;font-weight:500;font-size:14.5px}
+button:hover{background:var(--line)}
+button.primary{background:var(--accent);color:#fff;font-weight:600}
+button.primary:hover{opacity:.9;background:var(--accent)}
+select,input[type=text],input[type=number]{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:13.5px/1.5 var(--mono);background:#fff;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tool{border:2px dashed var(--accent);background:#fbfcff}
+.out{margin-top:14px}
+.step{border-left:3px solid var(--line);padding:6px 0 6px 14px;margin:10px 0}
+.step.depth1{margin-left:18px}.step.depth2{margin-left:36px}.step.depth3{margin-left:54px}.step.depth4{margin-left:72px}
+.leaf{color:var(--ok);font-weight:700}
+.treeview ul{list-style:none;padding-left:22px;border-left:2px solid var(--line);margin-left:6px}
+.treeview>ul{border:0;padding-left:0;margin-left:0}
+.treeview li{margin:4px 0;max-width:none}
+.treeview .q{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;padding:2px 10px;border-radius:8px}
+.treeview .lf{display:inline-block;background:var(--ok-soft);color:var(--ok);font-weight:700;padding:2px 10px;border-radius:8px}
+.treeview .br{color:var(--muted);font-size:14px;margin-right:6px}
+.svgwrap{overflow-x:auto;background:#fff;border-radius:14px;border:1px solid var(--line);margin-top:12px}
+#abLog{font:13.5px/1.6 var(--mono);background:var(--cell);border-radius:12px;padding:10px 14px;max-height:260px;overflow:auto;margin-top:10px}
+#abLog div.cur{background:#fff3c4;border-radius:6px}
+.check li{list-style:none;position:relative;padding-left:4px}
+.check li::before{content:"\2713";position:absolute;left:-20px;color:var(--ok);font-weight:700}
+.kbd{font-family:var(--mono);font-size:13px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.quiz{display:flex;flex-direction:column;gap:8px}
+@media print{.topbar,.tool{display:none}body{background:#fff}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}details{display:block}details>*{display:block}}
+</style>
+</head>
+<body>
+<nav class="topbar"><div class="in">
+  <a class="home" href="lernzettel-uebersicht.html">&larr; Lernzettel</a>
+  <a href="#check">Checkliste</a>
+  <a href="#ebaum">Entscheidungsbaum</a>
+  <a href="#gini">Gini</a>
+  <a href="#beispiel">Rechenbeispiel</a>
+  <a href="#pseudo-gini">Pseudocode Gini</a>
+  <a href="#rechner">Gini-Rechner</a>
+  <a href="#minimax">Min-Max</a>
+  <a href="#alphabeta">Alpha-Beta</a>
+  <a href="#trainer">AB-Trainer</a>
+  <a href="#uebungen">Übungen</a>
+  <a href="#fehler">Fehler</a>
+</div></nav>
+
+<main>
+<header class="hero">
+  <h1>KI-Klausur: Entscheidungsbaum, Gini, Min-Max &amp; Alpha-Beta</h1>
+  <p>Alles aus den Ordnern 23 bis 26 auf einer Seite. Schwerpunkt: <b>Gini rechnen</b> und <b>Pseudocode schreiben</b>. Unten gibt es einen Rechner, der dir jeden Gini-Schritt zeigt, und einen Alpha-Beta-Trainer mit Schritt-für-Schritt-Modus zum Selbstkontrollieren.</p>
+</header>
+
+<!-- ================= CHECKLISTE ================= -->
+<section id="check" class="card">
+  <h2><span class="num">0</span>Was du morgen können musst</h2>
+  <div class="grid2">
+    <div>
+      <h3>Entscheidungsbaum + Gini (sehr wahrscheinlich)</h3>
+      <ul class="check">
+        <li>Begriffe: Wurzel, Knoten, Kante, Blatt, Merkmal, Ausprägung, Klasse</li>
+        <li>Gini einer Gruppe: <code>1 &minus; &Sigma; p&sup2;</code></li>
+        <li>Gewichteter Gini eines Merkmals: <code>&Sigma; |D<sub>v</sub>|/|D| &middot; Gini(D<sub>v</sub>)</code></li>
+        <li>Kleinster gewichteter Gini = beste Frage = Wurzel</li>
+        <li>Im unreinen Zweig <b>nur mit dessen Daten</b> neu rechnen</li>
+        <li>Neue Datensätze mit dem Baum klassifizieren</li>
+        <li>Pseudocode: giniGruppe, giniMerkmal, bestesMerkmal, baueBaum</li>
+        <li>Trainings-/Testdaten (ca. 80/20), Vor- und Nachteile</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Min-Max + Alpha-Beta</h3>
+      <ul class="check">
+        <li>Spielbaum, MAX (&Delta;) und MIN (&nabla;) abwechselnd</li>
+        <li>Blätter bewerten (+1 / 0 / &minus;1 bei Tic Tac Toe)</li>
+        <li>Werte von unten nach oben hochreichen</li>
+        <li>Besten Zug an der Wurzel ablesen</li>
+        <li>&alpha; und &beta; per Hand durch den Baum tragen</li>
+        <li>Cutoff sobald <b>&alpha; &ge; &beta;</b>, abgeschnittene Äste streichen</li>
+        <li>Pseudocode für minimax und alphabeta</li>
+        <li>Tiefenbeschränkung + Bewertungsfunktion erklären</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ENTSCHEIDUNGSBAUM ================= -->
+<section id="ebaum" class="card">
+  <h2><span class="num">1</span>Entscheidungsbaum: Grundlagen</h2>
+  <p>Ein Entscheidungsbaum ist ein Verfahren des <b>überwachten maschinellen Lernens</b> zur <b>Klassifikation</b>. Aus Trainingsdaten (Datensätze mit bekannter Klasse) wird ein Baum aus Ja/Nein-Fragen gebaut. Ein neuer Datensatz läuft von der Wurzel bis zu einem Blatt, das Blatt sagt die Klasse vorher.</p>
+  <div class="grid2" style="margin-top:12px">
+    <div class="box">
+      <h4>Begriffe</h4>
+      <ul class="small">
+        <li><b>Wurzel</b>: oberster Knoten, erste Frage</li>
+        <li><b>Innerer Knoten</b>: eine Frage zu einem Merkmal</li>
+        <li><b>Kante / Zweig</b>: eine Antwort (Ausprägung), z. B. Ja / Nein</li>
+        <li><b>Blatt</b>: Endknoten mit der vorhergesagten Klasse</li>
+        <li><b>Merkmal (Feature)</b>: Spalte, z. B. &bdquo;Dienst ausgefallen?&ldquo;</li>
+        <li><b>Ausprägung</b>: konkreter Wert, z. B. Ja</li>
+        <li><b>Klasse / Zielvariable</b>: das, was vorhergesagt wird (Hoch/Normal)</li>
+        <li><b>Datensatz</b>: eine Zeile der Tabelle</li>
+        <li><b>Rein</b>: Gruppe enthält nur eine Klasse (Gini = 0) &rarr; Blatt</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Trainings- und Testdaten</h4>
+      <p class="small">Vorher ca. <b>20 %</b> der Datensätze zur Seite legen (z. B. 3 von 15). Der Baum wird nur mit den übrigen 80 % gebaut, danach mit den Testdaten geprüft, ob er auch <b>unbekannte</b> Daten richtig klassifiziert (Test-Train-Split). Ein Baum, der die Trainingsdaten perfekt kann, aber neue Daten schlecht, ist <b>überangepasst (Overfitting)</b>.</p>
+      <h4 style="margin-top:10px">Flacher Baum</h4>
+      <p class="small">Ziel (Blätter-Aufgabe A bis H): mit möglichst wenigen Fragen klassifizieren. Bei 8 Klassen und Ja/Nein-Fragen braucht man mindestens 3 Ebenen (2&sup3; = 8).</p>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="box ok"><h4>Vorteile</h4><ul class="small"><li>Hierarchisch, leicht zu visualisieren und zu interpretieren (&bdquo;White Box&ldquo;)</li><li>Beliebig viele Ebenen möglich</li><li>Schnelle Klassifikation neuer Daten</li></ul></div>
+    <div class="box bad"><h4>Nachteile</h4><ul class="small"><li>Instabil: kleine Änderungen der Trainingsdaten können einen ganz anderen Baum ergeben</li><li>Hohe Trainingszeit bei vielen Daten / Merkmalen</li><li>Neigt zu Overfitting</li><li>Widersprüchliche Daten (gleiche Merkmale, andere Klasse) lassen sich nie rein trennen &rarr; Blatt per Mehrheit</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= GINI ================= -->
+<section id="gini" class="card">
+  <h2><span class="num">2</span>Gini-Unreinheit</h2>
+  <p>Die Trefferquote (Mehrheit je Zweig zählen) unterscheidet oft nicht zwischen zwei Fragen (Giraffen: beide 7/8). Gini misst dagegen, <b>wie gemischt</b> eine Gruppe ist, und erkennt so die bessere Aufteilung.</p>
+
+  <h3>Formel 1: Gini einer Gruppe D</h3>
+  <div class="formula">Gini(D) = 1 &minus; &Sigma; p<sub>i</sub>&sup2;&nbsp;&nbsp;&nbsp; mit p<sub>i</sub> = Anzahl Klasse i / Anzahl in D</div>
+  <p class="small muted">Bei 2 Klassen mit a und b Elementen: Gini = 1 &minus; (a/n)&sup2; &minus; (b/n)&sup2;, n = a + b. Trick: Gini = <b>2ab / n&sup2;</b> (geht schneller im Kopf).</p>
+
+  <h3>Formel 2: gewichteter Gini eines Merkmals F</h3>
+  <div class="formula">Gini(F) = &Sigma; ( |D<sub>v</sub>| / |D| ) &middot; Gini(D<sub>v</sub>)</div>
+  <p class="small muted">D<sub>v</sub> = Teilgruppe mit Ausprägung v (z. B. alle &bdquo;Ja&ldquo;), |D<sub>v</sub>|/|D| = Anteil der Datensätze in diesem Zweig. Nie einfach den Mittelwert nehmen! Ein großer Zweig muss stärker zählen.</p>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="box key">
+      <h4>Werte zum Merken (2 Klassen)</h4>
+      <table class="small"><tr><th>Verhältnis</th><th>Gini</th></tr>
+        <tr><td>3 : 0 (rein)</td><td>0</td></tr>
+        <tr><td>1 : 1 (max. gemischt)</td><td>0,5</td></tr>
+        <tr><td>2 : 1</td><td>4/9 &asymp; 0,444</td></tr>
+        <tr><td>3 : 1</td><td>6/16 = 0,375</td></tr>
+        <tr><td>4 : 1</td><td>8/25 = 0,32</td></tr>
+        <tr><td>5 : 1</td><td>10/36 &asymp; 0,278</td></tr>
+        <tr><td>4 : 3</td><td>24/49 &asymp; 0,490</td></tr>
+        <tr><td>3 : 2</td><td>12/25 = 0,48</td></tr>
+      </table>
+      <p class="small">Bereich bei 2 Klassen: 0 bis 0,5. Bei k Klassen max. 1 &minus; 1/k.</p>
+    </div>
+    <div class="box">
+      <h4>Das 4-Schritte-Rezept (an jedem unreinen Knoten)</h4>
+      <ol class="small">
+        <li><b>Gruppen bilden:</b> für jedes Merkmal die Daten nach Ausprägung aufteilen und Klassen zählen.</li>
+        <li><b>Gini berechnen + gewichten:</b> Gini jeder Teilgruppe, mit Anteil multiplizieren, addieren.</li>
+        <li><b>Beste Frage wählen:</b> kleinster gewichteter Gini gewinnt.</li>
+        <li><b>Im Zweig neu anfangen:</b> reine Zweige (Gini 0) werden Blätter. Unreine Zweige: nur noch DEREN Datensätze, nur noch die übrigen Merkmale, wieder ab Schritt 1.</li>
+      </ol>
+      <p class="small"><b>Stopp</b>, wenn Gruppe rein ist oder keine Merkmale mehr übrig sind (dann Blatt = Mehrheitsklasse). Bei Gleichstand: eines frei wählen (meist das erste), kurz begründen.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RECHENBEISPIEL ================= -->
+<section id="beispiel" class="card">
+  <h2><span class="num">3</span>Komplettes Rechenbeispiel (Helpdesk-Tickets)</h2>
+  <p>Genau so sieht die typische Klausuraufgabe aus. Ziel: Priorität Hoch / Normal vorhersagen.</p>
+  <div class="tw"><table>
+    <tr><th>Ticket</th><th>Dienst ausgefallen?</th><th>Viele Nutzer betroffen?</th><th>Update kurz zuvor?</th><th>Priorität</th></tr>
+    <tr><td>T01</td><td>Ja</td><td>Ja</td><td>Ja</td><td><b>Hoch</b></td></tr>
+    <tr><td>T02</td><td>Ja</td><td>Ja</td><td>Nein</td><td><b>Hoch</b></td></tr>
+    <tr><td>T03</td><td>Ja</td><td>Ja</td><td>Ja</td><td><b>Hoch</b></td></tr>
+    <tr><td>T04</td><td>Ja</td><td>Ja</td><td>Nein</td><td><b>Hoch</b></td></tr>
+    <tr><td>T05</td><td>Ja</td><td>Nein</td><td>Ja</td><td>Normal</td></tr>
+    <tr><td>T06</td><td>Ja</td><td>Nein</td><td>Nein</td><td>Normal</td></tr>
+    <tr><td>T07</td><td>Nein</td><td>Ja</td><td>Ja</td><td>Normal</td></tr>
+    <tr><td>T08</td><td>Nein</td><td>Ja</td><td>Nein</td><td>Normal</td></tr>
+    <tr><td>T09</td><td>Nein</td><td>Ja</td><td>Ja</td><td>Normal</td></tr>
+    <tr><td>T10</td><td>Nein</td><td>Nein</td><td>Ja</td><td>Normal</td></tr>
+    <tr><td>T11</td><td>Nein</td><td>Nein</td><td>Nein</td><td>Normal</td></tr>
+    <tr><td>T12</td><td>Nein</td><td>Nein</td><td>Nein</td><td>Normal</td></tr>
+  </table></div>
+
+  <h3>Schritt 1: Ausgangsgruppe</h3>
+  <p>12 Tickets = 4 &times; Hoch + 8 &times; Normal.</p>
+  <div class="formula">Gini(D) = 1 &minus; (4/12)&sup2; &minus; (8/12)&sup2; = 1 &minus; 1/9 &minus; 4/9 = 4/9 &asymp; 0,4444</div>
+
+  <h3>Schritt 2: jedes Merkmal testen</h3>
+  <div class="tw"><table>
+    <tr><th>Merkmal</th><th>Zweig</th><th>Anzahl</th><th>Hoch</th><th>Normal</th><th>Gini Gruppe</th></tr>
+    <tr><td rowspan="2">Dienst ausgefallen?</td><td>Ja</td><td>6</td><td>4</td><td>2</td><td>1 &minus; (4/6)&sup2; &minus; (2/6)&sup2; = 4/9</td></tr>
+    <tr><td>Nein</td><td>6</td><td>0</td><td>6</td><td>0</td></tr>
+    <tr><td rowspan="2">Viele Nutzer betroffen?</td><td>Ja</td><td>7</td><td>4</td><td>3</td><td>1 &minus; (4/7)&sup2; &minus; (3/7)&sup2; = 24/49</td></tr>
+    <tr><td>Nein</td><td>5</td><td>0</td><td>5</td><td>0</td></tr>
+    <tr><td rowspan="2">Update kurz zuvor?</td><td>Ja</td><td>6</td><td>2</td><td>4</td><td>4/9</td></tr>
+    <tr><td>Nein</td><td>6</td><td>2</td><td>4</td><td>4/9</td></tr>
+  </table></div>
+  <div class="tw"><table>
+    <tr><th>Merkmal</th><th>Gewichteter Gini</th><th>Ergebnis</th></tr>
+    <tr class="best"><td>Dienst ausgefallen?</td><td>6/12 &middot; 4/9 + 6/12 &middot; 0 = 2/9</td><td>&asymp; 0,2222 &larr; kleinster</td></tr>
+    <tr><td>Viele Nutzer betroffen?</td><td>7/12 &middot; 24/49 + 5/12 &middot; 0 = 2/7</td><td>&asymp; 0,2857</td></tr>
+    <tr><td>Update kurz zuvor?</td><td>6/12 &middot; 4/9 + 6/12 &middot; 4/9 = 4/9</td><td>&asymp; 0,4444 (keine Verbesserung)</td></tr>
+  </table></div>
+  <p><b>Wurzel = &bdquo;Dienst ausgefallen?&ldquo;</b>, weil kleinster gewichteter Gini (0,2222). Nein-Zweig (T07 bis T12) ist rein &rarr; Blatt <b>Normal</b>.</p>
+
+  <h3>Schritt 3: unreiner Ja-Zweig (nur T01 bis T06: 4 Hoch, 2 Normal)</h3>
+  <div class="tw"><table>
+    <tr><th>Verbleibendes Merkmal</th><th>Ja: Hoch/Normal</th><th>Nein: Hoch/Normal</th><th>Gewichteter Gini</th></tr>
+    <tr class="best"><td>Viele Nutzer betroffen?</td><td>4/0 &rarr; 0</td><td>0/2 &rarr; 0</td><td>4/6 &middot; 0 + 2/6 &middot; 0 = 0</td></tr>
+    <tr><td>Update kurz zuvor?</td><td>2/1 &rarr; 4/9</td><td>2/1 &rarr; 4/9</td><td>3/6 &middot; 4/9 + 3/6 &middot; 4/9 = 4/9</td></tr>
+  </table></div>
+  <p class="small muted">Achtung: Gewichte jetzt mit 6 (nicht 12), weil nur noch 6 Tickets im Zweig sind!</p>
+
+  <h3>Fertiger Baum</h3>
+  <div class="treeview"><ul><li><span class="q">Dienst ausgefallen?</span>
+    <ul>
+      <li><span class="br">Ja &rarr;</span><span class="q">Viele Nutzer betroffen?</span>
+        <ul><li><span class="br">Ja &rarr;</span><span class="lf">Hoch</span> <span class="muted small">(T01 bis T04)</span></li>
+            <li><span class="br">Nein &rarr;</span><span class="lf">Normal</span> <span class="muted small">(T05, T06)</span></li></ul></li>
+      <li><span class="br">Nein &rarr;</span><span class="lf">Normal</span> <span class="muted small">(T07 bis T12)</span></li>
+    </ul></li></ul></div>
+  <p>Klassifiziert alle 12 Trainingsdaten richtig. &bdquo;Update kurz zuvor?&ldquo; wird nicht gebraucht. Neues Ticket <i>Ja / Ja / Nein</i>: Dienst Ja &rarr; Nutzer Ja &rarr; <b>Hoch</b>.</p>
+
+  <details><summary>Zweites Beispiel: Giraffen (tritt / tritt nicht), kurz</summary>
+    <p>8 Giraffen, 2 treten: Gini(D) = 1 &minus; (2/8)&sup2; &minus; (6/8)&sup2; = 24/64 = 0,375.</p>
+    <table class="small">
+      <tr><th>Merkmal</th><th>Ja</th><th>Nein</th><th>Gewichtet</th><th>Treffer</th></tr>
+      <tr class="best"><td>Lange Beine?</td><td>2:1 &rarr; 4/9</td><td>0:5 &rarr; 0</td><td>3/8 &middot; 4/9 = 1/6 &asymp; 0,167</td><td>7/8</td></tr>
+      <tr><td>Graue Füße?</td><td>1:0 &rarr; 0</td><td>1:6 &rarr; 12/49</td><td>7/8 &middot; 12/49 = 3/14 &asymp; 0,214</td><td>7/8</td></tr>
+      <tr><td>Irokese?</td><td>1:3 &rarr; 0,375</td><td>1:3 &rarr; 0,375</td><td>0,375</td><td>6/8</td></tr>
+    </table>
+    <p>Trefferquote gleich (7/8), aber Gini zeigt: &bdquo;Lange Beine?&ldquo; ist besser. Danach im Ja-Zweig (Giraffen 1, 2, 3): Graue Füße und Irokese beide 1/3 (Gleichstand, man wählt z. B. Graue Füße), dann bei Giraffe 2 und 3 Irokese &rarr; alles rein.</p>
+  </details>
+</section>
+
+<!-- ================= PSEUDOCODE GINI ================= -->
+<section id="pseudo-gini" class="card">
+  <h2><span class="num">4</span>Pseudocode: Gini &amp; Entscheidungsbaum</h2>
+  <p>In der Klausur zählt, dass die Logik stimmt: Schleifen, Zählen, Anteile, Quadrat, Summe, Gewichtung, Minimum suchen. Schreib sauber eingerückt, benenne Parameter und Rückgabe.</p>
+
+  <h3>Variante A: kurz mit Zählern (2 Klassen, sehr klausurtypisch)</h3>
+<pre><span class="k">FUNKTION</span> <span class="f">giniGruppe</span>(a, b)          <span class="c">// a = Anzahl Klasse 1, b = Anzahl Klasse 2</span>
+    n &larr; a + b
+    <span class="k">WENN</span> n = 0 <span class="k">DANN</span>
+        <span class="k">RÜCKGABE</span> 0
+    <span class="k">ENDE WENN</span>
+    pA &larr; a / n
+    pB &larr; b / n
+    <span class="k">RÜCKGABE</span> 1 - (pA * pA + pB * pB)
+<span class="k">ENDE FUNKTION</span>
+
+<span class="k">FUNKTION</span> <span class="f">giniGewichtet</span>(aJa, bJa, aNein, bNein)
+    nJa   &larr; aJa + bJa
+    nNein &larr; aNein + bNein
+    n     &larr; nJa + nNein
+    <span class="k">RÜCKGABE</span> nJa / n * giniGruppe(aJa, bJa) + nNein / n * giniGruppe(aNein, bNein)
+<span class="k">ENDE FUNKTION</span></pre>
+
+  <h3>Variante B: beliebig viele Klassen (Array mit Anzahlen)</h3>
+<pre><span class="k">FUNKTION</span> <span class="f">giniGruppe</span>(anzahl[])        <span class="c">// z.B. anzahl = [4, 8]</span>
+    n &larr; 0
+    <span class="k">FÜR</span> i &larr; 0 <span class="k">BIS</span> länge(anzahl) - 1
+        n &larr; n + anzahl[i]
+    <span class="k">ENDE FÜR</span>
+    <span class="k">WENN</span> n = 0 <span class="k">DANN RÜCKGABE</span> 0
+    summe &larr; 0
+    <span class="k">FÜR</span> i &larr; 0 <span class="k">BIS</span> länge(anzahl) - 1
+        p &larr; anzahl[i] / n
+        summe &larr; summe + p * p
+    <span class="k">ENDE FÜR</span>
+    <span class="k">RÜCKGABE</span> 1 - summe
+<span class="k">ENDE FUNKTION</span></pre>
+
+  <h3>Variante C: auf der Datentabelle (kompletter Algorithmus)</h3>
+<pre><span class="k">FUNKTION</span> <span class="f">giniGruppe</span>(daten)
+    n &larr; ANZAHL(daten)
+    <span class="k">WENN</span> n = 0 <span class="k">DANN RÜCKGABE</span> 0
+    summe &larr; 0
+    <span class="k">FÜR JEDE</span> klasse k <span class="k">IN</span> klassen(daten)
+        p &larr; ANZAHL(Zeilen in daten mit Klasse = k) / n
+        summe &larr; summe + p²
+    <span class="k">ENDE FÜR</span>
+    <span class="k">RÜCKGABE</span> 1 - summe
+<span class="k">ENDE FUNKTION</span>
+
+<span class="k">FUNKTION</span> <span class="f">giniMerkmal</span>(daten, merkmal)
+    ergebnis &larr; 0
+    <span class="k">FÜR JEDE</span> ausprägung v <span class="k">VON</span> merkmal          <span class="c">// z.B. Ja, Nein</span>
+        teil &larr; Zeilen aus daten mit merkmal = v
+        ergebnis &larr; ergebnis + ANZAHL(teil) / ANZAHL(daten) * giniGruppe(teil)
+    <span class="k">ENDE FÜR</span>
+    <span class="k">RÜCKGABE</span> ergebnis
+<span class="k">ENDE FUNKTION</span>
+
+<span class="k">FUNKTION</span> <span class="f">bestesMerkmal</span>(daten, merkmale)
+    bestes &larr; NICHTS
+    besterWert &larr; +∞
+    <span class="k">FÜR JEDES</span> m <span class="k">IN</span> merkmale
+        g &larr; giniMerkmal(daten, m)
+        <span class="k">WENN</span> g &lt; besterWert <span class="k">DANN</span>
+            besterWert &larr; g
+            bestes &larr; m
+        <span class="k">ENDE WENN</span>
+    <span class="k">ENDE FÜR</span>
+    <span class="k">RÜCKGABE</span> bestes
+<span class="k">ENDE FUNKTION</span>
+
+<span class="k">FUNKTION</span> <span class="f">baueBaum</span>(daten, merkmale)              <span class="c">// rekursiv</span>
+    <span class="k">WENN</span> giniGruppe(daten) = 0 <span class="k">DANN</span>                <span class="c">// rein</span>
+        <span class="k">RÜCKGABE</span> neues Blatt(Klasse der daten)
+    <span class="k">ENDE WENN</span>
+    <span class="k">WENN</span> merkmale ist leer <span class="k">DANN</span>
+        <span class="k">RÜCKGABE</span> neues Blatt(häufigste Klasse in daten)
+    <span class="k">ENDE WENN</span>
+    m &larr; bestesMerkmal(daten, merkmale)
+    knoten &larr; neuer Knoten mit Frage m
+    <span class="k">FÜR JEDE</span> ausprägung v <span class="k">VON</span> m
+        teil &larr; Zeilen aus daten mit m = v
+        knoten.kind[v] &larr; baueBaum(teil, merkmale ohne m)
+    <span class="k">ENDE FÜR</span>
+    <span class="k">RÜCKGABE</span> knoten
+<span class="k">ENDE FUNKTION</span>
+
+<span class="k">FUNKTION</span> <span class="f">klassifiziere</span>(knoten, datensatz)
+    <span class="k">SOLANGE</span> knoten ist kein Blatt
+        antwort &larr; datensatz[knoten.merkmal]
+        knoten  &larr; knoten.kind[antwort]
+    <span class="k">ENDE SOLANGE</span>
+    <span class="k">RÜCKGABE</span> knoten.klasse
+<span class="k">ENDE FUNKTION</span></pre>
+
+  <details><summary>Dasselbe als Python (falls ihr &bdquo;echten&ldquo; Code schreiben sollt)</summary>
+<pre><span class="k">def</span> <span class="f">gini_gruppe</span>(anzahl):           <span class="c"># anzahl = [4, 8]</span>
+    n = sum(anzahl)
+    <span class="k">if</span> n == 0:
+        <span class="k">return</span> 0
+    summe = 0
+    <span class="k">for</span> a <span class="k">in</span> anzahl:
+        p = a / n
+        summe += p * p
+    <span class="k">return</span> 1 - summe
+
+<span class="k">def</span> <span class="f">gini_gewichtet</span>(gruppen):       <span class="c"># gruppen = [[4, 2], [0, 6]]  (Ja-Zweig, Nein-Zweig)</span>
+    n = sum(sum(g) <span class="k">for</span> g <span class="k">in</span> gruppen)
+    ergebnis = 0
+    <span class="k">for</span> g <span class="k">in</span> gruppen:
+        ergebnis += sum(g) / n * gini_gruppe(g)
+    <span class="k">return</span> ergebnis
+
+print(gini_gruppe([4, 8]))                <span class="c"># 0.444...</span>
+print(gini_gewichtet([[4, 2], [0, 6]]))   <span class="c"># 0.222...  -> Dienst ausgefallen?</span></pre>
+  </details>
+</section>
+
+<!-- ================= GINI-RECHNER ================= -->
+<section id="rechner" class="card tool">
+  <h2><span class="num">5</span>Gini-Rechner zum Selbstkontrollieren</h2>
+  <h3>a) Schnell: Gini einer Gruppe / eines Merkmals</h3>
+  <p class="small muted">Eine Zeile pro Zweig, Anzahlen je Klasse mit Leerzeichen. Beispiel &bdquo;Dienst ausgefallen?&ldquo;: Zeile 1 <span class="kbd">4 2</span>, Zeile 2 <span class="kbd">0 6</span>.</p>
+  <div class="grid2">
+    <textarea id="quickIn" rows="3">4 2
+0 6</textarea>
+    <div id="quickOut" class="box small"></div>
+  </div>
+
+  <h3>b) Ganzen Baum aus einer Tabelle berechnen (mit allen Schritten)</h3>
+  <p class="small muted">Erste Zeile = Überschriften, letzte Spalte = Klasse. Trennzeichen: Semikolon, Komma oder Tab. Du kannst eigene Tabellen aus der Klausur-Übung eintippen.</p>
+  <div class="row" style="margin-bottom:8px">
+    <select id="dsSel">
+      <option value="helpdesk">Helpdesk-Tickets (12)</option>
+      <option value="fussball">Fußball: Spieler trainiert (8)</option>
+      <option value="giraffen">Giraffen (8)</option>
+      <option value="zebras">Zebras (8)</option>
+      <option value="affen">Affen: beißt (12)</option>
+    </select>
+    <button class="primary" id="dsRun">Baum berechnen</button>
+  </div>
+  <textarea id="dsIn" rows="10"></textarea>
+  <div id="dsOut" class="out"></div>
+</section>
+
+<!-- ================= MINIMAX ================= -->
+<section id="minimax" class="card">
+  <h2><span class="num">6</span>Min-Max-Algorithmus</h2>
+  <p>Für <b>Zwei-Personen-Nullsummenspiele</b> mit vollständiger Information (Tic Tac Toe, Schach, Hexapawn). Man baut den <b>Spielbaum</b>: Wurzel = aktuelle Stellung, jede Ebene ist abwechselnd ein Spieler am Zug.</p>
+  <div class="grid2" style="margin-top:10px">
+    <div class="box">
+      <h4><span class="pill max">MAX &Delta;</span> und <span class="pill min">MIN &nabla;</span></h4>
+      <ul class="small">
+        <li><b>MAX</b> (z. B. X) will den Wert <b>maximieren</b>, nimmt das größte Kind.</li>
+        <li><b>MIN</b> (z. B. O) will ihn <b>minimieren</b>, nimmt das kleinste Kind.</li>
+        <li>Beide spielen <b>optimal</b> (Annahme).</li>
+        <li>Blätter bekommen eine Bewertung, die Werte wandern <b>von unten nach oben</b>.</li>
+        <li>Der Wert der Wurzel ist das Spielergebnis bei optimalem Spiel, der beste Zug ist das Kind mit genau diesem Wert.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Bewertung Tic Tac Toe</h4>
+      <table class="small"><tr><td>X hat gewonnen</td><td><b>+1</b></td></tr><tr><td>Unentschieden</td><td><b>0</b></td></tr><tr><td>O hat gewonnen</td><td><b>&minus;1</b></td></tr></table>
+      <p class="small">Hat jemand gewonnen, werden keine Nachfolger mehr gezeichnet (Blatt). Spielbaum von Anfang an: höchstens 9! = 362 880 Zugfolgen &rarr; bei großen Spielen (Schach) unmöglich komplett.</p>
+    </div>
+  </div>
+  <h3>Tiefenbeschränkung</h3>
+  <p>Ist der Baum zu groß, rechnet man nur bis zu einer festen <b>Tiefe</b>. Die Stellungen dort sind keine Endstellungen, deshalb braucht man eine <b>heuristische Bewertungsfunktion</b> (z. B. Schach: Materialwert; Tic Tac Toe: Anzahl offener Dreierreihen für X minus für O). Nachteil: Ergebnis ist nur so gut wie die Bewertungsfunktion, Gefahren hinter dem Horizont werden nicht gesehen (Horizonteffekt).</p>
+
+  <h3>Mini-Beispiel</h3>
+  <div class="box small">
+    MAX an der Wurzel, drei Züge (links, Mitte, rechts) zu MIN-Knoten mit Blättern<br>
+    links: 3, 12, 8 &rarr; MIN nimmt <b>3</b> &nbsp;|&nbsp; Mitte: 2, 4, 6 &rarr; <b>2</b> &nbsp;|&nbsp; rechts: 14, 5, 2 &rarr; <b>2</b><br>
+    Wurzel MAX = max(3, 2, 2) = <b>3</b> &rarr; MAX spielt <b>links</b>.
+  </div>
+
+  <h3>Pseudocode Min-Max</h3>
+<pre><span class="k">FUNKTION</span> <span class="f">minimax</span>(knoten, tiefe, istMax)
+    <span class="k">WENN</span> tiefe = 0 <span class="k">ODER</span> knoten ist Endstellung <span class="k">DANN</span>
+        <span class="k">RÜCKGABE</span> bewerte(knoten)              <span class="c">// z.B. +1, 0, -1</span>
+    <span class="k">ENDE WENN</span>
+    <span class="k">WENN</span> istMax <span class="k">DANN</span>
+        besterWert &larr; -∞
+        <span class="k">FÜR JEDES</span> kind <span class="k">VON</span> knoten
+            wert &larr; minimax(kind, tiefe - 1, FALSCH)
+            besterWert &larr; max(besterWert, wert)
+        <span class="k">ENDE FÜR</span>
+    <span class="k">SONST</span>
+        besterWert &larr; +∞
+        <span class="k">FÜR JEDES</span> kind <span class="k">VON</span> knoten
+            wert &larr; minimax(kind, tiefe - 1, WAHR)
+            besterWert &larr; min(besterWert, wert)
+        <span class="k">ENDE FÜR</span>
+    <span class="k">ENDE WENN</span>
+    <span class="k">RÜCKGABE</span> besterWert
+<span class="k">ENDE FUNKTION</span>
+
+<span class="c">// Besten Zug für MAX (X) bei Tic Tac Toe finden</span>
+<span class="k">FUNKTION</span> <span class="f">besterZug</span>(spielfeld)
+    besterWert &larr; -∞
+    besterZug  &larr; NICHTS
+    <span class="k">FÜR JEDES</span> freie Feld f <span class="k">IN</span> spielfeld
+        setze X auf f
+        wert &larr; minimax(spielfeld, 9, FALSCH)    <span class="c">// danach ist O (MIN) dran</span>
+        entferne X von f                           <span class="c">// Zug zurücknehmen!</span>
+        <span class="k">WENN</span> wert &gt; besterWert <span class="k">DANN</span>
+            besterWert &larr; wert
+            besterZug  &larr; f
+        <span class="k">ENDE WENN</span>
+    <span class="k">ENDE FÜR</span>
+    <span class="k">RÜCKGABE</span> besterZug
+<span class="k">ENDE FUNKTION</span></pre>
+</section>
+
+<!-- ================= ALPHA BETA ================= -->
+<section id="alphabeta" class="card">
+  <h2><span class="num">7</span>Alpha-Beta-Pruning</h2>
+  <p>Optimierung von Min-Max: Äste, die das Ergebnis <b>sicher nicht mehr ändern</b> können, werden <b>abgeschnitten</b> (pruning = Beschneiden). Das Ergebnis an der Wurzel ist <b>exakt gleich</b> wie bei Min-Max, es werden nur weniger Knoten besucht.</p>
+  <div class="grid2" style="margin-top:10px">
+    <div class="box key">
+      <h4>&alpha; und &beta;</h4>
+      <ul class="small">
+        <li><b>&alpha;</b> = Wert, den <b>MAX</b> sicher schon hat (untere Schranke). Start: <b>&minus;&infin;</b></li>
+        <li><b>&beta;</b> = Wert, den <b>MIN</b> sicher schon hat (obere Schranke). Start: <b>+&infin;</b></li>
+        <li>&alpha; wird nur in <b>MAX</b>-Knoten erhöht, &beta; nur in <b>MIN</b>-Knoten gesenkt.</li>
+        <li>&alpha;, &beta; werden <b>nach unten</b> an die Kinder weitergegeben (Kopie), die Werte gehen <b>nach oben</b>.</li>
+        <li><b>Cutoff sobald &alpha; &ge; &beta;</b>: restliche Kinder des aktuellen Knotens werden nicht mehr untersucht.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Warum darf man abschneiden?</h4>
+      <p class="small"><b>&beta;-Cutoff (in MAX-Knoten):</b> MAX hat hier schon &ge; &beta;. Der MIN-Elternknoten hat aber schon eine Alternative mit &beta; und wird diesen Ast deshalb nie wählen.</p>
+      <p class="small"><b>&alpha;-Cutoff (in MIN-Knoten):</b> MIN drückt hier auf &le; &alpha;. Der MAX-Elternknoten hat schon &alpha; sicher und wählt diesen Ast deshalb nie.</p>
+      <p class="small"><b>Reihenfolge</b> ist wichtig: Werden gute Züge zuerst untersucht, wird mehr abgeschnitten. Bestfall ca. b<sup>d/2</sup> statt b<sup>d</sup> Knoten (doppelte Suchtiefe in gleicher Zeit).</p>
+    </div>
+  </div>
+
+  <h3>Vorgehen per Hand (Klausur)</h3>
+  <ol>
+    <li>Wurzel mit &alpha; = &minus;&infin;, &beta; = +&infin; starten. Immer <b>von links nach rechts</b>, zuerst in die Tiefe.</li>
+    <li>Beim Hinabsteigen &alpha; und &beta; des Elternknotens ans Kind übergeben.</li>
+    <li>Kommt ein Wert von einem Kind zurück:
+      <ul><li>MAX-Knoten: Wert = max(Wert, Kind), &alpha; = max(&alpha;, Wert)</li>
+          <li>MIN-Knoten: Wert = min(Wert, Kind), &beta; = min(&beta;, Wert)</li></ul></li>
+    <li>Prüfen: <b>&alpha; &ge; &beta;?</b> Ja &rarr; restliche Kinder durchstreichen, Wert sofort nach oben geben.</li>
+    <li>Am Ende: Wert der Wurzel und der Zug (links/Mitte/rechts), der ihn liefert.</li>
+  </ol>
+
+  <h3>Pseudocode Alpha-Beta</h3>
+<pre><span class="k">FUNKTION</span> <span class="f">alphabeta</span>(knoten, tiefe, α, β, istMax)
+    <span class="k">WENN</span> tiefe = 0 <span class="k">ODER</span> knoten ist Blatt <span class="k">DANN</span>
+        <span class="k">RÜCKGABE</span> bewerte(knoten)
+    <span class="k">ENDE WENN</span>
+    <span class="k">WENN</span> istMax <span class="k">DANN</span>
+        wert &larr; -∞
+        <span class="k">FÜR JEDES</span> kind <span class="k">VON</span> knoten
+            wert &larr; max(wert, alphabeta(kind, tiefe - 1, α, β, FALSCH))
+            α &larr; max(α, wert)
+            <span class="k">WENN</span> α &gt;= β <span class="k">DANN</span>
+                <span class="k">ABBRUCH</span>                         <span class="c">// β-Cutoff: Rest wird nicht untersucht</span>
+            <span class="k">ENDE WENN</span>
+        <span class="k">ENDE FÜR</span>
+        <span class="k">RÜCKGABE</span> wert
+    <span class="k">SONST</span>
+        wert &larr; +∞
+        <span class="k">FÜR JEDES</span> kind <span class="k">VON</span> knoten
+            wert &larr; min(wert, alphabeta(kind, tiefe - 1, α, β, WAHR))
+            β &larr; min(β, wert)
+            <span class="k">WENN</span> α &gt;= β <span class="k">DANN</span>
+                <span class="k">ABBRUCH</span>                         <span class="c">// α-Cutoff</span>
+            <span class="k">ENDE WENN</span>
+        <span class="k">ENDE FÜR</span>
+        <span class="k">RÜCKGABE</span> wert
+    <span class="k">ENDE WENN</span>
+<span class="k">ENDE FUNKTION</span>
+
+<span class="c">// Aufruf an der Wurzel:</span>
+ergebnis &larr; alphabeta(wurzel, maxTiefe, -∞, +∞, WAHR)</pre>
+  <p class="small muted">Merke den Unterschied zu Min-Max: nur zwei Parameter mehr (&alpha;, &beta;), je eine Zeile zum Aktualisieren und die Abbruch-Bedingung.</p>
+
+  <h3>Durchgerechnetes Beispiel (Aufgabe 1 vom Blatt)</h3>
+  <p class="small">Wurzel R = MAX, Ebenen abwechselnd, Blätter von links: <code>3 5 | 6 9 | 2 4 | 8 7 | 5 1 | 6 3 | 9 4 | 2 8</code></p>
+  <div class="tw"><table class="small">
+    <tr><th>Knoten</th><th>Art</th><th>Wert</th><th>letztes &alpha;</th><th>letztes &beta;</th><th>Verlauf</th></tr>
+    <tr><td>R</td><td>MAX</td><td><b>6</b></td><td>6</td><td>+&infin;</td><td>vollständig</td></tr>
+    <tr><td>L</td><td>MIN</td><td>6</td><td>&minus;&infin;</td><td>6</td><td>vollständig</td></tr>
+    <tr><td>L1</td><td>MAX</td><td>6</td><td>6</td><td>+&infin;</td><td>vollständig</td></tr>
+    <tr><td>L1a</td><td>MIN</td><td>3</td><td>&minus;&infin;</td><td>3</td><td>vollständig</td></tr>
+    <tr><td>L1b</td><td>MIN</td><td>6</td><td>3</td><td>6</td><td>vollständig</td></tr>
+    <tr><td>L2</td><td>MAX</td><td>7</td><td>7</td><td>6</td><td>&alpha; &ge; &beta; (letztes Kind)</td></tr>
+    <tr><td>L2a</td><td>MIN</td><td>2</td><td>&minus;&infin;</td><td>2</td><td>vollständig</td></tr>
+    <tr><td>L2b</td><td>MIN</td><td>7</td><td>2</td><td>6</td><td>vollständig</td></tr>
+    <tr><td>M</td><td>MIN</td><td>6</td><td>6</td><td>6</td><td><b>Cutoff</b>: M2 gestrichen</td></tr>
+    <tr><td>M1</td><td>MAX</td><td>6</td><td>6</td><td>+&infin;</td><td>vollständig</td></tr>
+    <tr><td>M1a</td><td>MIN</td><td>5</td><td>6</td><td>5</td><td><b>Cutoff</b>: Blatt 1 gestrichen</td></tr>
+    <tr><td>M1b</td><td>MIN</td><td>6</td><td>6</td><td>6</td><td><b>Cutoff</b>: Blatt 3 gestrichen</td></tr>
+    <tr><td>M2, M2a, M2b</td><td></td><td>-</td><td>-</td><td>-</td><td>nicht besucht</td></tr>
+  </table></div>
+  <p class="small">Ergebnis Wurzel: <b>6</b>. Im Trainer unten (Vorlage &bdquo;Aufgabe 1&ldquo;) kannst du jeden einzelnen Schritt ansehen.</p>
+</section>
+
+<!-- ================= AB TRAINER ================= -->
+<section id="trainer" class="card tool">
+  <h2><span class="num">8</span>Alpha-Beta-Trainer</h2>
+  <p class="small">Erst selbst auf Papier rechnen, dann Schritt für Schritt vergleichen. Baum in Klammerschreibweise: jede Klammer ist ein Knoten, Zahlen sind Blätter. Ungleichmäßige Bäume gehen auch, z. B. <span class="kbd">((3,12,8),(2,4,6),(14,5,2))</span>.</p>
+  <div class="row">
+    <select id="abPreset">
+      <option value="a1">Aufgabe 1 (Wurzel MAX)</option>
+      <option value="a2">Aufgabe 2 (Wurzel MIN)</option>
+      <option value="a3">Aufgabe 3 (Wurzel MAX)</option>
+      <option value="a4">Aufgabe 4 (Wurzel MIN)</option>
+      <option value="mini">Mini-Beispiel (3 Züge)</option>
+    </select>
+    <label class="small">Wurzel <select id="abRoot"><option value="max">MAX &Delta;</option><option value="min">MIN &nabla;</option></select></label>
+    <button id="abRand">Zufallsbaum</button>
+    <label class="small">Äste <input type="number" id="abB" value="2" min="2" max="4" style="width:60px"></label>
+    <label class="small">Tiefe <input type="number" id="abD" value="3" min="1" max="5" style="width:60px"></label>
+  </div>
+  <textarea id="abIn" rows="2" style="margin-top:8px"></textarea>
+  <div class="row" style="margin-top:8px">
+    <button class="primary" id="abLoad">Baum laden (ohne Lösung)</button>
+    <button id="abPrev">&larr; Schritt</button>
+    <button id="abNext">Schritt &rarr;</button>
+    <button id="abAll">Ganze Lösung</button>
+    <span id="abInfo" class="small muted"></span>
+  </div>
+  <div class="svgwrap"><svg id="abSvg"></svg></div>
+  <p class="small muted" style="margin-top:6px">Blau &Delta; = MAX, Orange &nabla; = MIN, unter jedem Knoten &alpha; / &beta;. Grau gestrichelt mit &times; = abgeschnitten. Gelb = aktueller Knoten.</p>
+  <div id="abLog"></div>
+</section>
+
+<!-- ================= ÜBUNGEN ================= -->
+<section id="uebungen" class="card">
+  <h2><span class="num">9</span>Übungen mit Lösungen</h2>
+
+  <h3>Übung 1: Fußball (Gini)</h3>
+  <div class="tw"><table class="small">
+    <tr><th>#</th><th>Spiel steht an</th><th>motiviert</th><th>gesund</th><th>trainiert</th></tr>
+    <tr><td>1</td><td>Ja</td><td>Ja</td><td>Nein</td><td>Nein</td></tr>
+    <tr><td>2</td><td>Ja</td><td>Nein</td><td>Ja</td><td>Ja</td></tr>
+    <tr><td>3</td><td>Nein</td><td>Ja</td><td>Nein</td><td>Nein</td></tr>
+    <tr><td>4</td><td>Ja</td><td>Nein</td><td>Ja</td><td>Ja</td></tr>
+    <tr><td>5</td><td>Nein</td><td>Nein</td><td>Ja</td><td>Ja</td></tr>
+    <tr><td>6</td><td>Nein</td><td>Ja</td><td>Ja</td><td>Ja</td></tr>
+    <tr><td>7</td><td>Ja</td><td>Nein</td><td>Ja</td><td>Nein</td></tr>
+    <tr><td>8</td><td>Ja</td><td>Nein</td><td>Ja</td><td>Ja</td></tr>
+  </table></div>
+  <details><summary>Lösung anzeigen</summary>
+    <p>Gesamt: 5 Ja, 3 Nein &rarr; Gini = 1 &minus; (5/8)&sup2; &minus; (3/8)&sup2; = 30/64 &asymp; 0,469</p>
+    <table class="small">
+      <tr><th>Merkmal</th><th>Ja (trainiert J:N)</th><th>Nein (J:N)</th><th>Gewichtet</th></tr>
+      <tr><td>Spiel steht an</td><td>3:2 &rarr; 0,48</td><td>2:1 &rarr; 0,444</td><td>5/8 &middot; 0,48 + 3/8 &middot; 0,444 &asymp; 0,467</td></tr>
+      <tr><td>motiviert</td><td>1:2 &rarr; 0,444</td><td>4:1 &rarr; 0,32</td><td>3/8 &middot; 0,444 + 5/8 &middot; 0,32 &asymp; 0,367</td></tr>
+      <tr class="best"><td>gesund</td><td>5:1 &rarr; 0,278</td><td>0:2 &rarr; 0</td><td>6/8 &middot; 0,278 &asymp; 0,208</td></tr>
+    </table>
+    <p><b>Wurzel: gesund.</b> Nein &rarr; Blatt &bdquo;trainiert nicht&ldquo;. Ja-Zweig (Spieler 2, 4, 5, 6, 7, 8; 5:1):</p>
+    <table class="small">
+      <tr class="best"><td>Spiel steht an</td><td>Ja: 3:1 &rarr; 0,375</td><td>Nein: 2:0 &rarr; 0</td><td>4/6 &middot; 0,375 = 0,25</td></tr>
+      <tr><td>motiviert</td><td>Ja: 1:0 &rarr; 0</td><td>Nein: 4:1 &rarr; 0,32</td><td>5/6 &middot; 0,32 &asymp; 0,267</td></tr>
+    </table>
+    <p>&rarr; &bdquo;Spiel steht an&ldquo;. Nein &rarr; trainiert. Ja (2, 4, 7, 8): alle &bdquo;motiviert = Nein&ldquo;, also nicht weiter trennbar (widersprüchliche Daten), Blatt per Mehrheit 3:1 &rarr; <b>trainiert</b>. Genau das ist das Blatt aus dem Arbeitsblatt, das nicht 100 % rein ist.</p>
+  </details>
+
+  <h3>Übung 2: Affen (beißt?)</h3>
+  <p class="small">12 Affen, 4 beißen. Mund lachend: Ja 3 (alle beißen), Nein 9 (1 beißt). X-Augen: Ja 2 (beide beißen), Nein 10 (2 beißen).</p>
+  <details><summary>Lösung anzeigen</summary>
+    <p>Mund = Ja: 0 &nbsp;|&nbsp; Mund = Nein: 1 &minus; (1/9)&sup2; &minus; (8/9)&sup2; = 16/81 &asymp; 0,198</p>
+    <p>X-Augen = Ja: 0 &nbsp;|&nbsp; X-Augen = Nein: 1 &minus; (2/10)&sup2; &minus; (8/10)&sup2; = 1 &minus; 0,04 &minus; 0,64 = <b>0,32</b></p>
+    <p>Gewichtet: Mund = 9/12 &middot; 0,198 &asymp; <b>0,148</b> &nbsp;|&nbsp; X-Augen = 10/12 &middot; 0,32 &asymp; <b>0,267</b> &rarr; Wurzel &bdquo;Mund lachend?&ldquo;</p>
+    <div class="box warn small">In der Lehrer-Lösung steht bei X-Augen = Nein 0,356. Richtig ist 1 &minus; 0,68 = 0,32 (gewichtet 0,267 statt 0,2966). An der Entscheidung ändert das nichts.</div>
+  </details>
+
+  <h3>Übung 3: Alpha-Beta Aufgaben 2 bis 4</h3>
+  <p class="small">Lade sie oben im Trainer, rechne auf Papier, vergleiche dann.</p>
+  <details><summary>Ergebnisse anzeigen</summary>
+    <ul class="small">
+      <li><b>Aufgabe 2</b> (Wurzel MIN, Blätter 8 2 7 3 6 1 5 4 9 2 8 3 7 1 6 4): Wurzel = <b>7</b>. Cutoffs bei L2 (L2b gestrichen), M (M2 gestrichen), M1a und M1b (je zweites Blatt).</li>
+      <li><b>Aufgabe 3</b> (Wurzel MAX, 4 9 2 8 7 3 6 1 5 8 3 9 2 7 4 6): Wurzel = <b>4</b>. Cutoffs bei L1b, L2b, M1b, M2a.</li>
+      <li><b>Aufgabe 4</b> (Wurzel MIN, 9 1 8 2 3 7 4 6 5 2 9 1 8 3 7 4): Wurzel = <b>7</b>, bester Zug rechts (M). Alle Cutoffs im Trainer.</li>
+    </ul>
+    <p class="small">Zum weiteren Üben: <a href="https://embee0.github.io/alphabetapruning/" target="_blank" rel="noopener">embee0.github.io/alphabetapruning</a> mit Random Seed 50, 53, 56, 79 (AB-Übung a bis d).</p>
+  </details>
+
+  <h3>Übung 4: Pseudocode schreiben (Klausurstil)</h3>
+  <p class="small">&bdquo;Schreiben Sie eine Funktion, die für ein Merkmal mit zwei Ausprägungen den gewichteten Gini-Wert berechnet. Gegeben sind die Anzahlen der Klassen in beiden Zweigen.&ldquo;</p>
+  <details><summary>Musterlösung</summary>
+<pre><span class="k">FUNKTION</span> <span class="f">giniGewichtet</span>(jaK1, jaK2, neinK1, neinK2)
+    nJa   &larr; jaK1 + jaK2
+    nNein &larr; neinK1 + neinK2
+    n     &larr; nJa + nNein
+    giniJa   &larr; 1 - (jaK1/nJa)² - (jaK2/nJa)²
+    giniNein &larr; 1 - (neinK1/nNein)² - (neinK2/nNein)²
+    <span class="k">RÜCKGABE</span> (nJa/n) * giniJa + (nNein/n) * giniNein
+<span class="k">ENDE FUNKTION</span>
+<span class="c">// Test: giniGewichtet(4,2, 0,6) = 6/12*4/9 + 6/12*0 = 0,2222</span></pre>
+    <p class="small">Bonuspunkte: Division durch 0 abfangen (leerer Zweig &rarr; Gini 0).</p>
+  </details>
+
+  <h3>Typische Verständnisfragen</h3>
+  <div class="quiz">
+    <details><summary>Warum wählt man den kleinsten und nicht den größten Gini?</summary><p>Gini misst Unreinheit. Klein = Gruppen sind nach der Frage möglichst rein = die Frage trennt die Klassen am besten.</p></details>
+    <details><summary>Warum gewichtet man mit der Gruppengröße?</summary><p>Damit jeder Datensatz gleich viel zählt. Ein reiner Zweig mit 1 Datensatz ist weniger wert als ein reiner Zweig mit 5 Datensätzen.</p></details>
+    <details><summary>Was bedeutet Gini = 0 bzw. Gini = 0,5?</summary><p>0: Gruppe rein (nur eine Klasse) &rarr; Blatt. 0,5: bei zwei Klassen maximal gemischt (50:50).</p></details>
+    <details><summary>Ändert Alpha-Beta das Ergebnis von Min-Max?</summary><p>Nein. Der Wert der Wurzel und der beste Zug sind identisch. Es werden nur Knoten gespart.</p></details>
+    <details><summary>Wann wird abgeschnitten?</summary><p>Sobald in einem Knoten &alpha; &ge; &beta; gilt. Dann werden die restlichen (rechten) Kinder dieses Knotens nicht mehr untersucht.</p></details>
+    <details><summary>Wovon hängt ab, wie viel abgeschnitten wird?</summary><p>Von der Reihenfolge der Züge. Gute Züge zuerst &rarr; viele Cutoffs. Schlechteste Reihenfolge &rarr; keine Ersparnis.</p></details>
+  </div>
+</section>
+
+<!-- ================= FEHLER ================= -->
+<section id="fehler" class="card">
+  <h2><span class="num">10</span>Typische Fehler (Punkteverlust vermeiden)</h2>
+  <div class="grid2">
+    <div class="box bad small"><h4>Gini</h4><ul>
+      <li>Quadrieren vergessen oder 1 &minus; vergessen</li>
+      <li>Einfacher Mittelwert statt Gewichtung</li>
+      <li>Im Unterzweig noch mit der Gesamtzahl (12) gewichten statt mit der Zweiggröße (6)</li>
+      <li>Größten statt kleinsten Gini wählen</li>
+      <li>Ein schon benutztes Merkmal noch einmal prüfen</li>
+      <li>Keine Begründung: immer &bdquo;weil kleinster gewichteter Gini (Zahl)&ldquo; schreiben</li>
+    </ul></div>
+    <div class="box bad small"><h4>Min-Max / Alpha-Beta</h4><ul>
+      <li>MAX und MIN Ebene vertauscht (wer ist an der Wurzel?)</li>
+      <li>&alpha; in MIN-Knoten verändern oder &beta; in MAX-Knoten</li>
+      <li>&alpha;/&beta; vom Kind zum Elternteil hochgeben (falsch: hoch geht nur der Wert)</li>
+      <li>Rechts nach links rechnen</li>
+      <li>Cutoff bei &alpha; &gt; &beta; statt &alpha; &ge; &beta;</li>
+      <li>Im Pseudocode den Zug nicht zurücknehmen (Tic Tac Toe)</li>
+    </ul></div>
+  </div>
+  <div class="box ok small" style="margin-top:14px"><b>Taschenrechner-Tipp:</b> Brüche stehen lassen (4/9, 24/49) und erst am Ende runden. 4 Nachkommastellen reichen.</div>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ---------- Bruchrechnung ---------- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
+function F(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+function add(x,y){return F(x.n*y.d+y.n*x.d,x.d*y.d);}
+function mul(x,y){return F(x.n*y.n,x.d*y.d);}
+function val(x){return x.n/x.d;}
+function dec(v){return v.toFixed(4).replace('.',',');}
+function fs(x){return x.n===0?'0':(x.d===1?String(x.n):x.n+'/'+x.d);}
+function both(x){var f=fs(x);var d=dec(val(x));return (f===String(val(x))?f:f+' ≈ '+d);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function giniCounts(arr){var n=arr.reduce(function(a,b){return a+b;},0);if(n===0)return F(0,1);var s=0;arr.forEach(function(a){s+=a*a;});return F(n*n-s,n*n);}
+function giniFormula(arr){var n=arr.reduce(function(a,b){return a+b;},0);if(n===0)return '0 (leer)';return '1 − '+arr.map(function(a){return '('+a+'/'+n+')²';}).join(' − ');}
+
+/* ---------- Schnellrechner ---------- */
+var qi=document.getElementById('quickIn'),qo=document.getElementById('quickOut');
+function quick(){
+  var rows=qi.value.split('\n').map(function(l){return l.trim().split(/[\s;,:\/]+/).filter(Boolean).map(Number);}).filter(function(r){return r.length&&r.every(function(x){return isFinite(x)&&x>=0;});});
+  if(!rows.length){qo.innerHTML='Gib Anzahlen ein.';return;}
+  var N=0;rows.forEach(function(r){N+=r.reduce(function(a,b){return a+b;},0);});
+  var h='',tot=F(0,1),parts=[];
+  rows.forEach(function(r,i){var n=r.reduce(function(a,b){return a+b;},0);var g=giniCounts(r);
+    h+='<div><b>Zweig '+(i+1)+'</b> ('+r.join(':')+'): '+giniFormula(r)+' = <b>'+esc(both(g))+'</b></div>';
+    if(N>0){tot=add(tot,mul(F(n,N),g));parts.push(n+'/'+N+' · '+fs(g));}
+  });
+  if(rows.length>1)h+='<div style="margin-top:8px"><b>Gewichtet:</b> '+parts.join(' + ')+' = <b>'+esc(both(tot))+'</b></div>';
+  if(rows.length>1){var all=[];rows.forEach(function(r){r.forEach(function(a,i){all[i]=(all[i]||0)+a;});});
+    h+='<div class="muted" style="margin-top:6px">Zum Vergleich ohne Aufteilung: Gini('+all.join(':')+') = '+esc(both(giniCounts(all)))+'</div>';}
+  qo.innerHTML=h;
+}
+qi.addEventListener('input',quick);quick();
+
+/* ---------- Datensätze ---------- */
+var DS={
+helpdesk:'Dienst ausgefallen?;Viele Nutzer betroffen?;Update kurz zuvor?;Priorität\nJa;Ja;Ja;Hoch\nJa;Ja;Nein;Hoch\nJa;Ja;Ja;Hoch\nJa;Ja;Nein;Hoch\nJa;Nein;Ja;Normal\nJa;Nein;Nein;Normal\nNein;Ja;Ja;Normal\nNein;Ja;Nein;Normal\nNein;Ja;Ja;Normal\nNein;Nein;Ja;Normal\nNein;Nein;Nein;Normal\nNein;Nein;Nein;Normal',
+fussball:'Spiel steht an;motiviert;gesund;trainiert\nJa;Ja;Nein;Nein\nJa;Nein;Ja;Ja\nNein;Ja;Nein;Nein\nJa;Nein;Ja;Ja\nNein;Nein;Ja;Ja\nNein;Ja;Ja;Ja\nJa;Nein;Ja;Nein\nJa;Nein;Ja;Ja',
+giraffen:'Lange Beine?;Graue Füße?;Irokese?;Klasse\nJa;Ja;Ja;tritt\nJa;Nein;Nein;tritt\nJa;Nein;Ja;tritt nicht\nNein;Nein;Ja;tritt nicht\nNein;Nein;Ja;tritt nicht\nNein;Nein;Nein;tritt nicht\nNein;Nein;Nein;tritt nicht\nNein;Nein;Nein;tritt nicht',
+zebras:'Ohren nach hinten?;Schwanz gehoben?;Fell schräg?;Klasse\nJa;Ja;Ja;tritt\nJa;Ja;Nein;tritt\nJa;Nein;Ja;tritt nicht\nNein;Nein;Ja;tritt nicht\nNein;Ja;Nein;tritt nicht\nNein;Nein;Nein;tritt nicht\nNein;Nein;Nein;tritt nicht\nJa;Nein;Nein;tritt nicht',
+affen:'Mund lachend?;X-Augen?;Klasse\nNein;Nein;beißt nicht\nNein;Nein;beißt nicht\nNein;Nein;beißt nicht\nJa;Nein;beißt\nJa;Ja;beißt\nJa;Nein;beißt\nNein;Nein;beißt nicht\nNein;Nein;beißt nicht\nNein;Nein;beißt nicht\nNein;Ja;beißt\nNein;Nein;beißt nicht\nNein;Nein;beißt nicht'
+};
+var dsSel=document.getElementById('dsSel'),dsIn=document.getElementById('dsIn'),dsOut=document.getElementById('dsOut');
+function loadDs(){dsIn.value=DS[dsSel.value];runDs();}
+dsSel.addEventListener('change',loadDs);
+document.getElementById('dsRun').addEventListener('click',runDs);
+
+function parseTable(txt){
+  var lines=txt.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+  if(lines.length<2)return null;
+  var sep=lines[0].indexOf(';')>=0?';':(lines[0].indexOf('\t')>=0?'\t':',');
+  var rows=lines.map(function(l){return l.split(sep).map(function(c){return c.trim();});});
+  var head=rows.shift();
+  rows=rows.filter(function(r){return r.length===head.length;});
+  return {head:head,rows:rows};
+}
+function uniq(a){var o=[];a.forEach(function(x){if(o.indexOf(x)<0)o.push(x);});return o;}
+function runDs(){
+  var t=parseTable(dsIn.value);
+  if(!t){dsOut.innerHTML='<div class="box bad">Tabelle konnte nicht gelesen werden.</div>';return;}
+  var ci=t.head.length-1,classes=uniq(t.rows.map(function(r){return r[ci];}));
+  var feats=t.head.slice(0,ci).map(function(_,i){return i;});
+  var html='';
+  function counts(rows){return classes.map(function(c){return rows.filter(function(r){return r[ci]===c;}).length;});}
+  function cstr(cn){return classes.map(function(c,i){return cn[i]+' '+esc(c);}).join(', ');}
+  function majority(cn){var b=0;cn.forEach(function(x,i){if(x>cn[b])b=i;});return classes[b];}
+  function build(rows,fs_,path,depth){
+    var cn=counts(rows),g=giniCounts(cn),n=rows.length;
+    var d=Math.min(depth,4);
+    html+='<div class="step depth'+d+'"><div><b>'+(path?esc(path):'Wurzel (alle Daten)')+'</b>: '+n+' Datensätze ('+cstr(cn)+')</div>';
+    html+='<div class="small">Gini(D) = '+giniFormula(cn.filter(function(x,i){return true;}))+' = <b>'+esc(both(g))+'</b></div>';
+    if(g.n===0){html+='<div class="leaf">Rein &rarr; Blatt: '+esc(classes[cn.findIndex(function(x){return x>0;})])+'</div></div>';return {leaf:classes[cn.findIndex(function(x){return x>0;})],n:n};}
+    if(!fs_.length){var m=majority(cn);html+='<div class="leaf">Keine Merkmale mehr &rarr; Blatt per Mehrheit: '+esc(m)+'</div></div>';return {leaf:m,n:n,mixed:true};}
+    var best=null,bestV=null,tab='<div class="tw"><table class="small"><tr><th>Merkmal</th><th>Zweige (Klassen)</th><th>Gini je Zweig</th><th>Gewichteter Gini</th></tr>',rowsHtml=[];
+    fs_.forEach(function(f){
+      var vals=uniq(rows.map(function(r){return r[f];}));
+      var tot=F(0,1),br=[],gs=[],parts=[];
+      vals.forEach(function(v){var sub=rows.filter(function(r){return r[f]===v;});var c=counts(sub),gg=giniCounts(c);
+        br.push(esc(v)+': '+c.join(':'));gs.push(esc(fs(gg)));parts.push(sub.length+'/'+n+'·'+fs(gg));tot=add(tot,mul(F(sub.length,n),gg));});
+      rowsHtml.push({f:f,html:'<td>'+esc(t.head[f])+(vals.length<2?' <span class="muted">(nur eine Ausprägung)</span>':'')+'</td><td>'+br.join(' | ')+'</td><td>'+gs.join(' | ')+'</td><td>'+esc(parts.join(' + '))+' = <b>'+esc(both(tot))+'</b></td>',v:tot,nv:vals.length});
+      if(vals.length>1&&(bestV===null||val(tot)<val(bestV)-1e-12)){bestV=tot;best=f;}
+    });
+    if(best===null){var mj=majority(cn);html+='<div class="leaf">Kein Merkmal trennt diese Daten (widersprüchlich) &rarr; Blatt per Mehrheit: '+esc(mj)+'</div></div>';return {leaf:mj,n:n,mixed:true};}
+    var ties=rowsHtml.filter(function(r){return r.nv>1&&Math.abs(val(r.v)-val(bestV))<1e-12;}).length;
+    rowsHtml.forEach(function(r){tab+='<tr'+(r.f===best?' class="best"':'')+'>'+r.html+'</tr>';});
+    tab+='</table></div>';
+    html+=tab+'<div>&rarr; Gewählt: <b>'+esc(t.head[best])+'</b> (kleinster gewichteter Gini'+(ties>1?', Gleichstand: erstes genommen':'')+')</div></div>';
+    var node={q:t.head[best],kids:[]};
+    var rest=fs_.filter(function(x){return x!==best;});
+    uniq(rows.map(function(r){return r[best];})).forEach(function(v){
+      var sub=rows.filter(function(r){return r[best]===v;});
+      node.kids.push({v:v,node:build(sub,rest,t.head[best]+' = '+v,depth+1)});
+    });
+    return node;
+  }
+  var tree=build(t.rows,feats,'',0);
+  function tv(nd){if(nd.leaf!==undefined)return '<span class="lf">'+esc(nd.leaf)+'</span> <span class="muted small">('+nd.n+(nd.mixed?', nicht rein':'')+')</span>';
+    return '<span class="q">'+esc(nd.q)+'</span><ul>'+nd.kids.map(function(k){return '<li><span class="br">'+esc(k.v)+' &rarr;</span>'+tv(k.node)+'</li>';}).join('')+'</ul>';}
+  dsOut.innerHTML='<h4>Fertiger Baum</h4><div class="treeview box" style="background:#fff"><ul><li>'+tv(tree)+'</li></ul></div><h4 style="margin-top:14px">Alle Rechenschritte</h4>'+html;
+}
+loadDs();
+
+/* ---------- Alpha-Beta-Trainer ---------- */
+var PRE={
+ a1:{root:'max',leaves:[3,5,6,9,2,4,8,7,5,1,6,3,9,4,2,8]},
+ a2:{root:'min',leaves:[8,2,7,3,6,1,5,4,9,2,8,3,7,1,6,4]},
+ a3:{root:'max',leaves:[4,9,2,8,7,3,6,1,5,8,3,9,2,7,4,6]},
+ a4:{root:'min',leaves:[9,1,8,2,3,7,4,6,5,2,9,1,8,3,7,4]},
+ mini:{root:'max',str:'((3,12,8),(2,4,6),(14,5,2))'}
+};
+function nest(leaves,b){var lv=leaves.map(String);while(lv.length>1){var nx=[];for(var i=0;i<lv.length;i+=b)nx.push('('+lv.slice(i,i+b).join(',')+')');lv=nx;}return lv[0];}
+var abIn=document.getElementById('abIn'),abRoot=document.getElementById('abRoot'),svg=document.getElementById('abSvg'),logEl=document.getElementById('abLog'),info=document.getElementById('abInfo');
+function setPreset(){var p=PRE[document.getElementById('abPreset').value];abRoot.value=p.root;abIn.value=p.str||nest(p.leaves,2);load();}
+document.getElementById('abPreset').addEventListener('change',setPreset);
+document.getElementById('abRand').addEventListener('click',function(){
+  var b=Math.max(2,Math.min(4,+document.getElementById('abB').value||2)),d=Math.max(1,Math.min(5,+document.getElementById('abD').value||3));
+  if(Math.pow(b,d)>81){d=Math.floor(Math.log(81)/Math.log(b));}
+  var n=Math.pow(b,d),l=[];for(var i=0;i<n;i++)l.push(Math.floor(Math.random()*10));
+  abRoot.value=Math.random()<.5?'max':'min';abIn.value=nest(l,b);load();
+});
+function parseTree(s){
+  var toks=s.replace(/\[/g,'(').replace(/\]/g,')').match(/\(|\)|-?\d+(?:\.\d+)?/g)||[],i=0;
+  function node(){var t=toks[i++];if(t==='('){var kids=[];while(toks[i]!==')'){if(i>=toks.length)throw 0;kids.push(node());}i++;if(!kids.length)throw 0;return {kids:kids};}
+    if(t===undefined||t===')')throw 0;return {v:parseFloat(t)};}
+  var r=node();if(i!==toks.length)throw 0;return r;
+}
+var nodes=[],steps=[],cur=0,rootNode=null;
+function nameTree(r){
+  r.name='R';r.depth=0;nodes=[r];
+  (function walk(n){if(!n.kids)return;n.kids.forEach(function(k,i){
+      if(n.depth===0)k.name=(n.kids.length===2?['L','M']:['A','B','C','D','E','F'])[i]||('K'+i);
+      else k.name=n.name+(n.depth%2===1?String(i+1):'abcdefgh'[i]);
+      k.depth=n.depth+1;k.parent=n;nodes.push(k);walk(k);});})(r);
+}
+function clone(o){var r={};for(var k in o)r[k]=Object.assign({},o[k]);return r;}
+function fmt(x){return x===Infinity?'+∞':(x===-Infinity?'−∞':String(x));}
+function solve(r,rootMax){
+  var st={};nodes.forEach(function(n){st[n.name]={val:null,a:null,b:null,s:'u'};});
+  steps=[{st:clone(st),msg:'Start: nichts besucht. Wurzel R bekommt α = −∞, β = +∞.',cur:null}];
+  function snap(msg,c){steps.push({st:clone(st),msg:msg,cur:c});}
+  function prune(n){st[n.name].s='p';if(n.kids)n.kids.forEach(prune);}
+  function ab(n,a,b,isMax){
+    var s=st[n.name];s.a=a;s.b=b;s.s='a';
+    if(!n.kids){s.val=n.v;s.s='d';snap('Blatt '+n.name+' = '+n.v,n.name);return n.v;}
+    snap('Betrete '+n.name+' ('+(isMax?'MAX':'MIN')+') mit α = '+fmt(a)+', β = '+fmt(b),n.name);
+    var v=isMax?-Infinity:Infinity;
+    for(var i=0;i<n.kids.length;i++){
+      var r=ab(n.kids[i],a,b,!isMax);
+      if(isMax){v=Math.max(v,r);a=Math.max(a,v);}else{v=Math.min(v,r);b=Math.min(b,v);}
+      s.val=v;s.a=a;s.b=b;s.s='a';
+      var m=n.name+': '+n.kids[i].name+' liefert '+r+' → Wert = '+v+', '+(isMax?'α = '+fmt(a):'β = '+fmt(b))+'  (α = '+fmt(a)+', β = '+fmt(b)+')';
+      if(a>=b&&i<n.kids.length-1){
+        var cut=n.kids.slice(i+1);cut.forEach(prune);s.cut=true;
+        snap(m+'  ⇒ α ≥ β → CUTOFF, '+cut.map(function(k){return k.name;}).join(', ')+' gestrichen ('+(isMax?'β':'α')+'-Cutoff)',n.name);
+        break;
+      }
+      snap(m,n.name);
+    }
+    s.s='d';snap(n.name+' fertig, gibt '+v+' nach oben',n.name);
+    return v;
+  }
+  var res=ab(r,-Infinity,Infinity,rootMax);
+  var best=r.kids?r.kids.filter(function(k){return st[k.name].s==='d'&&st[k.name].val===res;})[0]:null;
+  var pos=best?r.kids.indexOf(best):-1,lbl=r.kids&&r.kids.length===3?['links','Mitte','rechts'][pos]:(r.kids&&r.kids.length===2?['links','rechts'][pos]:'Kind '+(pos+1));
+  var cnt=nodes.filter(function(n){return !n.kids&&st[n.name].s==='p';}).length;
+  snap('ERGEBNIS: Wurzel = '+res+(best?'. Bester Zug: '+best.name+' ('+lbl+')':'')+'. Abgeschnittene Blätter: '+cnt,null);
+}
+function load(){
+  try{rootNode=parseTree(abIn.value);}catch(e){info.textContent='Baum nicht lesbar. Klammern prüfen.';return;}
+  nameTree(rootNode);solve(rootNode,abRoot.value==='max');cur=0;render();
+}
+abRoot.addEventListener('change',load);
+document.getElementById('abLoad').addEventListener('click',load);
+document.getElementById('abNext').addEventListener('click',function(){if(cur<steps.length-1)cur++;render();});
+document.getElementById('abPrev').addEventListener('click',function(){if(cur>0)cur--;render();});
+document.getElementById('abAll').addEventListener('click',function(){cur=steps.length-1;render();});
+function render(){
+  var S=steps[cur],st=S.st,rootMax=abRoot.value==='max';
+  var leaves=nodes.filter(function(n){return !n.kids;}),maxD=Math.max.apply(null,nodes.map(function(n){return n.depth;}));
+  var gap=Math.max(54,Math.min(80,900/leaves.length)),W=leaves.length*gap+40,LH=92,H=maxD*LH+70;
+  leaves.forEach(function(l,i){l.x=20+gap/2+i*gap;});
+  (function pos(n){if(n.kids){n.kids.forEach(pos);n.x=(n.kids[0].x+n.kids[n.kids.length-1].x)/2;}n.y=30+n.depth*LH;})(rootNode);
+  var h='';
+  nodes.forEach(function(n){if(!n.parent)return;var p=st[n.name].s==='p';
+    h+='<line x1="'+n.parent.x+'" y1="'+(n.parent.y+14)+'" x2="'+n.x+'" y2="'+(n.y-16)+'" stroke="'+(p?'#d6334a':'#9aa3b5')+'" stroke-width="'+(p?1.5:2)+'"'+(p?' stroke-dasharray="5 4" opacity=".55"':'')+'/>';
+    if(p&&st[n.parent.name].s!=='p')h+='<text x="'+((n.x+n.parent.x)/2)+'" y="'+((n.y+n.parent.y)/2+5)+'" text-anchor="middle" font-size="20" font-weight="700" fill="#d6334a">×</text>';
+  });
+  nodes.forEach(function(n){
+    var s=st[n.name],isMax=(n.depth%2===0)===rootMax,p=s.s==='p',isCur=S.cur===n.name,op=p?' opacity=".35"':'';
+    var vtxt=s.val===null?'':String(s.val);
+    if(isCur)h+='<circle cx="'+n.x+'" cy="'+n.y+'" r="25" fill="#fff3c4"/>';
+    if(!n.kids){h+='<rect x="'+(n.x-17)+'" y="'+(n.y-15)+'" width="34" height="30" rx="7" fill="'+(s.s==='d'?'#e3f6ec':'#fff')+'" stroke="#687182" stroke-width="1.5"'+op+'/>';
+      h+='<text x="'+n.x+'" y="'+(n.y+5)+'" text-anchor="middle" font-size="14" font-weight="700"'+op+'>'+n.v+'</text>';}
+    else{var c=isMax?'#2d5bff':'#e2761b';
+      var pts=isMax?[[n.x,n.y-18],[n.x-20,n.y+15],[n.x+20,n.y+15]]:[[n.x-20,n.y-15],[n.x+20,n.y-15],[n.x,n.y+18]];
+      h+='<polygon points="'+pts.map(function(q){return q.join(',');}).join(' ')+'" fill="'+(s.s==='u'||p?'#fff':(isMax?'#e6ecff':'#fdeedd'))+'" stroke="'+c+'" stroke-width="2"'+op+'/>';
+      h+='<text x="'+n.x+'" y="'+(n.y+(isMax?9:0))+'" text-anchor="middle" font-size="13" font-weight="700" fill="'+c+'"'+op+'>'+vtxt+'</text>';
+      if(s.a!==null&&!p)h+='<text x="'+n.x+'" y="'+(n.y+34)+'" text-anchor="middle" font-size="11" fill="#525b6b" stroke="#fff" stroke-width="3" paint-order="stroke">α='+fmt(s.a)+' β='+fmt(s.b)+'</text>';
+      h+='<text x="'+(n.x+(isMax?16:18))+'" y="'+(n.y-16)+'" font-size="10.5" fill="#0e1116" opacity=".6">'+n.name+'</text>';
+    }
+  });
+  svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=h;
+  info.textContent='Schritt '+cur+' / '+(steps.length-1);
+  logEl.innerHTML=steps.slice(0,cur+1).map(function(x,i){return '<div'+(i===cur?' class="cur"':'')+'>'+esc(x.msg)+'</div>';}).join('');
+  logEl.scrollTop=logEl.scrollHeight;
+}
+setPreset();
+})();
+</script>
+</body>
+</html>
