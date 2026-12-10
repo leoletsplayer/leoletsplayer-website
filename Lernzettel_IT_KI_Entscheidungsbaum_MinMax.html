@@ -138,7 +138,16 @@ pre .k{color:#7dd3fc;font-weight:700}pre .c{color:#8b9bb4;font-style:italic}pre 
 input[type=range]{width:100%;accent-color:var(--blue)}
 .kbd{font:13px var(--mono);background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 #abMsg,#mmMsg{min-height:52px}
-@media (max-width:600px){.nd{min-width:70px;padding:6px 8px}.nd.qn .qt{font-size:12.5px;max-width:120px}.otree li{padding-left:3px;padding-right:3px}.dots{max-width:110px}.card{padding:16px;border-radius:18px}.err{grid-template-columns:1fr}}
+.lead p{margin:0 0 8px;max-width:80ch;line-height:1.65}
+.stp{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:18px 0 6px;border-top:1px solid var(--line);margin-top:14px}
+.stp h4{font-size:17px;margin-bottom:6px}.stp p{margin-bottom:8px;max-width:80ch;line-height:1.6}
+.ex{background:var(--cell);border-radius:12px;padding:10px 14px;margin:8px 0;line-height:1.9}
+.write{background:#fffbe8;border:1px dashed #e5c34d;border-radius:12px;padding:10px 14px;font:14px/1.7 var(--mono);margin:8px 0;overflow-x:auto}
+.write .wl{display:block;font:700 12.5px var(--font);color:#8a6a00;margin-bottom:2px}
+.tw{overflow-x:auto}.tbl{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+.tbl th,.tbl td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.tbl th{background:var(--cell)}.tbl tr.best td{background:var(--grn-s)}
+ol.how{padding-left:22px}ol.how li{margin:6px 0;line-height:1.6;max-width:80ch}
+@media (max-width:600px){.stp{grid-template-columns:1fr;gap:6px}.nd{min-width:70px;padding:6px 8px}.nd.qn .qt{font-size:12.5px;max-width:120px}.otree li{padding-left:3px;padding-right:3px}.dots{max-width:110px}.card{padding:16px;border-radius:18px}.err{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -192,7 +201,11 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 <section class="panel" id="p-baum">
   <div class="card">
     <div class="ttl">🌳 So sieht ein Entscheidungsbaum aus</div>
-    <div class="sub">Neuer Datensatz läuft von oben nach unten. Das Blatt sagt die Klasse.</div>
+    <div class="lead" style="margin-top:10px">
+      <p>Ein Entscheidungsbaum ist wie ein <b>Fragespiel</b>: Er stellt nacheinander Ja/Nein-Fragen, bis klar ist, in welche <b>Klasse</b> etwas gehört.</p>
+      <p><b>Beispiel:</b> Ein neues Ticket kommt rein. Der Baum fragt „Ist der Dienst ausgefallen?“. Bei <b>Nein</b> ist die Antwort sofort Priorität <b>Normal</b>. Bei <b>Ja</b> fragt er weiter: „Sind viele Nutzer betroffen?“. Ja &rarr; <b>Hoch</b>, Nein &rarr; <b>Normal</b>.</p>
+      <p>Gebaut wird der Baum aus <b>alten Daten, bei denen man das Ergebnis schon kennt</b> (Trainingsdaten). Das nennt man <b>überwachtes Lernen</b>. Welche Frage oben steht, entscheidet der <b>Gini-Wert</b> (nächster Tab).</p>
+    </div>
     <div class="svgwrap" style="margin-top:14px;border:0">
     <svg viewBox="0 0 760 330" style="width:100%;min-width:560px;display:block" font-family="Inter,system-ui,sans-serif">
       <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#10131a"/></marker></defs>
@@ -255,22 +268,43 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 
 <section class="panel" id="p-gini">
   <div class="card">
-    <div class="ttl">⚖️ Gini = Wie gemischt ist eine Gruppe?</div>
-    <div class="formula" style="margin-top:14px">
-      <div class="p">Gini(D)</div><div class="p">=</div>
-      <div class="p c3">1<i>Start</i></div><div class="p">&minus;</div>
-      <div class="p c1">&Sigma;<i>für jede Klasse</i></div>
-      <div class="p c2">p&sup2;<i>Anteil hoch 2</i></div>
+    <div class="ttl">⚖️ Gini: Worum geht's überhaupt?</div>
+    <div class="lead" style="margin-top:12px">
+      <p>Du bekommst in der Klausur eine <b>Tabelle</b> (z. B. 12 Support-Tickets mit den Spalten „Dienst ausgefallen?“, „Viele Nutzer betroffen?“, „Update kurz zuvor?“ und am Ende die <b>Priorität</b> Hoch oder Normal). Daraus sollst du einen Entscheidungsbaum bauen.</p>
+      <p>Die große Frage dabei: <b>Welche Frage stellt der Baum zuerst?</b> Man nimmt die Frage, die die Daten am <b>saubersten trennt</b>. Sauber heißt: Nach der Frage sind in jeder Gruppe möglichst nur Tickets <b>einer</b> Sorte (nur Hoch oder nur Normal).</p>
+      <p>Und genau das misst der <b>Gini-Wert</b>: <b>Wie durcheinander ist eine Gruppe?</b></p>
     </div>
     <div class="g3" style="margin-top:14px">
-      <div class="tile grn"><div class="dots lg"><i class="dot k0"></i><i class="dot k0"></i><i class="dot k0"></i><i class="dot k0"></i></div><div class="big">0</div><div class="lb">rein &rarr; Blatt</div></div>
-      <div class="tile yel"><div class="dots lg"><i class="dot k0"></i><i class="dot k0"></i><i class="dot k1"></i></div><div class="big">0,444</div><div class="lb">gemischt (2:1)</div></div>
-      <div class="tile red"><div class="dots lg"><i class="dot k0"></i><i class="dot k0"></i><i class="dot k1"></i><i class="dot k1"></i></div><div class="big">0,5</div><div class="lb">max. gemischt (1:1)</div></div>
+      <div class="tile grn"><div class="dots lg"><i class="dot k0"></i><i class="dot k0"></i><i class="dot k0"></i><i class="dot k0"></i></div><div class="big">0</div><div class="small"><b>Alle gleich.</b><br>Perfekt sauber, hier ist der Baum fertig (Blatt).</div></div>
+      <div class="tile yel"><div class="dots lg"><i class="dot k0"></i><i class="dot k0"></i><i class="dot k1"></i></div><div class="big">0,444</div><div class="small"><b>Etwas gemischt.</b><br>Hier muss man noch weiterfragen.</div></div>
+      <div class="tile red"><div class="dots lg"><i class="dot k0"></i><i class="dot k0"></i><i class="dot k1"></i><i class="dot k1"></i></div><div class="big">0,5</div><div class="small"><b>Halb-halb.</b><br>Schlimmstmöglich gemischt (bei 2 Klassen).</div></div>
     </div>
+    <div class="note" style="margin-top:12px"><span>👉</span><span><b>Merksatz:</b> Gini ist eine „Durcheinander-Zahl“. <b>Kleiner = besser.</b> Die Frage mit dem kleinsten Gini gewinnt.</span></div>
   </div>
 
   <div class="card">
-    <h3>🎚️ Probier's aus</h3>
+    <h3>🧮 Gini einer Gruppe ausrechnen</h3>
+    <div class="formula">
+      <div class="p">Gini</div><div class="p">=</div>
+      <div class="p c3">1<i>Start</i></div><div class="p">&minus;</div>
+      <div class="p c1">&Sigma;<i>alles zusammenzählen</i></div>
+      <div class="p c2">p&sup2;<i>Anteil hoch 2</i></div>
+    </div>
+    <div class="lead" style="margin-top:12px"><p><b>p</b> ist einfach der <b>Anteil</b> einer Klasse in der Gruppe, also „wie viele davon“ geteilt durch „wie viele insgesamt“. Bei zwei Klassen gibt es zwei Anteile. Die Formel heißt also ausgeschrieben:</p></div>
+    <div class="formula" style="font-size:clamp(16px,2.6vw,22px)">Gini = 1 &minus; (Anteil Klasse 1)&sup2; &minus; (Anteil Klasse 2)&sup2;</div>
+    <h3 style="margin-top:18px">Beispiel: Gruppe mit 4 × Hoch und 2 × Normal</h3>
+    <div class="g4">
+      <div class="tile"><div class="nr" style="background:var(--blue)">1</div><b>Zählen</b><div class="small">4 Hoch + 2 Normal<br>= <b>6</b> insgesamt</div></div>
+      <div class="tile"><div class="nr" style="background:var(--org)">2</div><b>Anteile</b><div class="small">Hoch: <b>4/6</b><br>Normal: <b>2/6</b></div></div>
+      <div class="tile"><div class="nr" style="background:var(--pur)">3</div><b>Quadrieren</b><div class="small">(4/6)&sup2; = 16/36<br>(2/6)&sup2; = 4/36</div></div>
+      <div class="tile"><div class="nr" style="background:var(--grn)">4</div><b>Von 1 abziehen</b><div class="small">1 &minus; 16/36 &minus; 4/36<br>= 16/36 = <b>0,444</b></div></div>
+    </div>
+    <div class="write" style="margin-top:12px"><span class="wl">📝 So schreibst du es hin:</span>Gini(Ja) = 1 &minus; (4/6)&sup2; &minus; (2/6)&sup2; = 1 &minus; 0,444 &minus; 0,111 = 0,444</div>
+  </div>
+
+  <div class="card">
+    <h3>🎚️ Selbst ausprobieren</h3>
+    <div class="small muted" style="margin-bottom:8px">Schieb die Regler: Wie viele sind in der Gruppe von Klasse A (rot) und Klasse B (blau)? Rechts siehst du die Rechnung.</div>
     <div class="g2">
       <div>
         <div class="legend"><span><i class="dot k0"></i>Klasse A: <b id="gsA">4</b></span><span><i class="dot k1"></i>Klasse B: <b id="gsB">2</b></span></div>
@@ -279,43 +313,105 @@ input[type=range]{width:100%;accent-color:var(--blue)}
         <div style="text-align:center;margin-top:8px"><div class="dots lg" id="gsDots"></div></div>
       </div>
       <div>
-        <div class="calc" id="gsCalc" style="font-size:16px;line-height:1.8"></div>
+        <div class="calc" id="gsCalc" style="font-size:15px;line-height:1.8"></div>
         <div class="gauge"><i id="gsG"></i></div>
-        <div class="row tiny muted" style="justify-content:space-between"><span>0 rein</span><span>0,25</span><span>0,5 chaos</span></div>
+        <div class="row tiny muted" style="justify-content:space-between"><span>0 = sauber</span><span>0,25</span><span>0,5 = halb-halb</span></div>
       </div>
     </div>
   </div>
 
   <div class="card">
-    <h3>🔀 Gini einer Frage = gewichtet</h3>
-    <div class="formula">
-      <div class="p">Gini(F)</div><div class="p">=</div>
-      <div class="p c1">&Sigma;<i>alle Zweige</i></div>
-      <div class="p c4">n<sub>Zweig</sub>/n<i>Anteil der Daten</i></div><div class="p">&middot;</div>
-      <div class="p c2">Gini(Zweig)<i>Gini der Gruppe</i></div>
-    </div>
-    <div class="splits" style="margin-top:14px" id="giniDemo"></div>
-    <div class="note" style="margin-top:12px"><span>💡</span><span>Großer Zweig zählt mehr. <b>Nie</b> einfach den Mittelwert nehmen!</span></div>
+    <div class="ttl">📋 Klausur-Anleitung: Baum mit Gini bauen</div>
+    <div class="sub">Genau in dieser Reihenfolge. Beispiel ist die Helpdesk-Tabelle (4 × Hoch, 8 × Normal).</div>
+    <details style="margin-top:12px"><summary>📄 Helpdesk-Tabelle anzeigen</summary>
+      <div class="tw"><table class="tbl">
+        <tr><th>Ticket</th><th>Dienst ausgefallen?</th><th>Viele Nutzer betroffen?</th><th>Update kurz zuvor?</th><th>Priorität</th></tr>
+        <tr><td>T01</td><td>Ja</td><td>Ja</td><td>Ja</td><td><b class="red">Hoch</b></td></tr>
+        <tr><td>T02</td><td>Ja</td><td>Ja</td><td>Nein</td><td><b class="red">Hoch</b></td></tr>
+        <tr><td>T03</td><td>Ja</td><td>Ja</td><td>Ja</td><td><b class="red">Hoch</b></td></tr>
+        <tr><td>T04</td><td>Ja</td><td>Ja</td><td>Nein</td><td><b class="red">Hoch</b></td></tr>
+        <tr><td>T05</td><td>Ja</td><td>Nein</td><td>Ja</td><td><b class="blue">Normal</b></td></tr>
+        <tr><td>T06</td><td>Ja</td><td>Nein</td><td>Nein</td><td><b class="blue">Normal</b></td></tr>
+        <tr><td>T07</td><td>Nein</td><td>Ja</td><td>Ja</td><td><b class="blue">Normal</b></td></tr>
+        <tr><td>T08</td><td>Nein</td><td>Ja</td><td>Nein</td><td><b class="blue">Normal</b></td></tr>
+        <tr><td>T09</td><td>Nein</td><td>Ja</td><td>Ja</td><td><b class="blue">Normal</b></td></tr>
+        <tr><td>T10</td><td>Nein</td><td>Nein</td><td>Ja</td><td><b class="blue">Normal</b></td></tr>
+        <tr><td>T11</td><td>Nein</td><td>Nein</td><td>Nein</td><td><b class="blue">Normal</b></td></tr>
+        <tr><td>T12</td><td>Nein</td><td>Nein</td><td>Nein</td><td><b class="blue">Normal</b></td></tr>
+      </table></div>
+    </details>
+
+    <div class="stp"><div class="nr" style="background:var(--blue)">1</div><div>
+      <h4>Gini der ganzen Tabelle</h4>
+      <p>Zähle, wie oft jede Klasse vorkommt, und rechne den Gini wie oben. Das zeigt, wie gemischt die Daten am Anfang sind.</p>
+      <div class="ex">12 Tickets: 4 × Hoch, 8 × Normal &nbsp; <span class="dots"><i class="dot k0"></i><i class="dot k0"></i><i class="dot k0"></i><i class="dot k0"></i><i class="dot k1"></i><i class="dot k1"></i><i class="dot k1"></i><i class="dot k1"></i><i class="dot k1"></i><i class="dot k1"></i><i class="dot k1"></i><i class="dot k1"></i></span></div>
+      <div class="write"><span class="wl">📝</span>Gini(D) = 1 &minus; (4/12)&sup2; &minus; (8/12)&sup2; = 1 &minus; 0,111 &minus; 0,444 = 0,444</div>
+    </div></div>
+
+    <div class="stp"><div class="nr" style="background:var(--org)">2</div><div>
+      <h4>Erstes Merkmal nehmen und die Tabelle aufteilen</h4>
+      <p>Nimm die erste Spalte (z. B. „Dienst ausgefallen?“). Teile die Tickets in zwei Gruppen: alle mit <b>Ja</b> und alle mit <b>Nein</b>. Zähle in jeder Gruppe, wie viele Hoch und wie viele Normal es sind.</p>
+      <div class="ex">
+        <b>Ja-Gruppe:</b> T01 bis T06 = 6 Tickets &rarr; <b>4 Hoch, 2 Normal</b> <span class="dots"><i class="dot k0"></i><i class="dot k0"></i><i class="dot k0"></i><i class="dot k0"></i><i class="dot k1"></i><i class="dot k1"></i></span><br>
+        <b>Nein-Gruppe:</b> T07 bis T12 = 6 Tickets &rarr; <b>0 Hoch, 6 Normal</b> <span class="dots"><i class="dot k1"></i><i class="dot k1"></i><i class="dot k1"></i><i class="dot k1"></i><i class="dot k1"></i><i class="dot k1"></i></span>
+      </div>
+      <div class="note"><span>💡</span><span>Tipp: Mach dir eine kleine Tabelle mit den Spalten <b>Zweig | Anzahl | Hoch | Normal | Gini</b>. Genau so ist das Arbeitsblatt auch aufgebaut.</span></div>
+    </div></div>
+
+    <div class="stp"><div class="nr" style="background:var(--pur)">3</div><div>
+      <h4>Gini für jede der beiden Gruppen</h4>
+      <p>Jetzt rechnest du für die Ja-Gruppe und die Nein-Gruppe <b>jeweils einzeln</b> den Gini aus. Achtung: Die Anteile beziehen sich auf die <b>Größe der Gruppe</b> (hier 6), nicht auf 12.</p>
+      <div class="write"><span class="wl">📝</span>Gini(Ja) &nbsp;= 1 &minus; (4/6)&sup2; &minus; (2/6)&sup2; = 0,444<br>Gini(Nein) = 1 &minus; (0/6)&sup2; &minus; (6/6)&sup2; = 1 &minus; 0 &minus; 1 = 0 &nbsp;&larr; rein!</div>
+    </div></div>
+
+    <div class="stp"><div class="nr" style="background:var(--red)">4</div><div>
+      <h4>Beide Werte zu einem Wert zusammenfassen (gewichten)</h4>
+      <p>Ein Merkmal hat jetzt zwei Gini-Werte, wir brauchen aber <b>einen</b> Wert pro Merkmal. Dazu nimmt man jeden Gruppen-Gini <b>mal den Anteil der Tickets</b>, die in dieser Gruppe gelandet sind, und zählt zusammen. So zählt eine große Gruppe mehr als eine kleine.</p>
+      <div class="formula" style="font-size:clamp(15px,2.4vw,20px);margin:8px 0">Gini(Merkmal) = <span class="c4" style="margin:0 4px">Größe Ja / Gesamt</span> &middot; Gini(Ja) + <span class="c4" style="margin:0 4px">Größe Nein / Gesamt</span> &middot; Gini(Nein)</div>
+      <div class="write"><span class="wl">📝</span>Gini(Dienst ausgefallen) = 6/12 &middot; 0,444 + 6/12 &middot; 0 = 0,222</div>
+      <div class="note"><span>⚠️</span><span>Nicht einfach den Mittelwert (0,444 + 0) / 2 nehmen! Das ist nur zufällig gleich, wenn beide Gruppen gleich groß sind.</span></div>
+    </div></div>
+
+    <div class="stp"><div class="nr" style="background:var(--yel);color:#000">5</div><div>
+      <h4>Schritt 2 bis 4 für jedes andere Merkmal wiederholen</h4>
+      <p>Dasselbe machst du für jede Spalte. Am Ende hast du für jedes Merkmal genau einen gewichteten Gini.</p>
+      <div class="tw"><table class="tbl">
+        <tr><th>Merkmal</th><th>Ja-Gruppe</th><th>Nein-Gruppe</th><th>gewichtet</th></tr>
+        <tr class="best"><td>Dienst ausgefallen?</td><td>4 H, 2 N &rarr; 0,444</td><td>0 H, 6 N &rarr; 0</td><td><b>6/12·0,444 + 6/12·0 = 0,222</b> ✅</td></tr>
+        <tr><td>Viele Nutzer betroffen?</td><td>4 H, 3 N &rarr; 0,490</td><td>0 H, 5 N &rarr; 0</td><td>7/12·0,490 + 5/12·0 = 0,286</td></tr>
+        <tr><td>Update kurz zuvor?</td><td>2 H, 4 N &rarr; 0,444</td><td>2 H, 4 N &rarr; 0,444</td><td>6/12·0,444 + 6/12·0,444 = 0,444</td></tr>
+      </table></div>
+    </div></div>
+
+    <div class="stp"><div class="nr" style="background:var(--grn)">6</div><div>
+      <h4>Kleinsten Wert nehmen = erste Frage (Wurzel)</h4>
+      <p>Das Merkmal mit dem <b>kleinsten</b> gewichteten Gini trennt am saubersten. Es wird die Wurzel. Schreib immer eine Begründung dazu.</p>
+      <div class="write"><span class="wl">📝</span>„Dienst ausgefallen?“ wird die Wurzel, weil es mit 0,222 den kleinsten gewichteten Gini-Wert hat.</div>
+    </div></div>
+
+    <div class="stp"><div class="nr" style="background:var(--fg)">7</div><div>
+      <h4>Die Zweige anschauen: fertig oder weiterrechnen?</h4>
+      <p><b>Zweig mit Gini = 0</b> (nur eine Klasse): Das wird ein <b>Blatt</b>, fertig. Hier: Nein-Zweig &rarr; Blatt „Normal“.</p>
+      <p><b>Gemischter Zweig</b>: Nimm <b>nur die Zeilen dieses Zweigs</b> (hier T01 bis T06) und fang mit den <b>übrigen</b> Merkmalen wieder bei Schritt 2 an. Jetzt teilst du durch <b>6</b> statt durch 12!</p>
+      <div class="write"><span class="wl">📝</span>Nur T01 bis T06 (4 H, 2 N):<br>Viele Nutzer: Ja 4 H, 0 N &rarr; 0 | Nein 0 H, 2 N &rarr; 0 &rarr; 4/6·0 + 2/6·0 = <b>0</b> ✅<br>Update: Ja 2 H, 1 N &rarr; 0,444 | Nein 2 H, 1 N &rarr; 0,444 &rarr; 3/6·0,444 + 3/6·0,444 = 0,444</div>
+      <p style="margin-top:8px">&rarr; „Viele Nutzer betroffen?“ kommt in den Ja-Zweig. Beide neuen Gruppen sind rein, also ist der Baum fertig.</p>
+      <div class="note"><span>🛑</span><span><b>Wann ist Schluss?</b> Wenn alle Zweige rein sind (Gini 0). Oder wenn keine Merkmale mehr übrig sind: dann bekommt das Blatt die Klasse, die dort am häufigsten vorkommt.</span></div>
+    </div></div>
+
+    <h3 style="margin-top:18px">🌳 Ergebnis</h3>
+    <div class="otree"><ul><li><div class="nd qn"><span class="qt">Dienst ausgefallen?</span></div><ul>
+      <li><div class="nd qn"><span class="lab">Ja</span><span class="qt">Viele Nutzer betroffen?</span></div><ul>
+        <li><div class="nd lf"><span class="lab">Ja</span><span class="qt">🍃 Hoch</span></div></li>
+        <li><div class="nd lf"><span class="lab">Nein</span><span class="qt">🍃 Normal</span></div></li></ul></li>
+      <li><div class="nd lf"><span class="lab">Nein</span><span class="qt">🍃 Normal</span></div></li></ul></li></ul></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" data-go="rechnen">Das Ganze zum Durchklicken &rarr;</button></div>
   </div>
 
   <div class="card">
-    <h3>🔁 Das Rezept (an jedem gemischten Knoten)</h3>
-    <div class="g4">
-      <div class="tile blue"><div class="nr" style="background:var(--blue)">1</div><b>Aufteilen</b><div class="small muted">jedes Merkmal: Ja / Nein zählen</div></div>
-      <div class="tile org"><div class="nr" style="background:var(--org)">2</div><b>Gini je Zweig</b><div class="small muted">1 &minus; p₁&sup2; &minus; p₂&sup2;</div></div>
-      <div class="tile pur"><div class="nr" style="background:var(--pur)">3</div><b>Gewichten</b><div class="small muted">Anteil &middot; Gini, addieren</div></div>
-      <div class="tile grn"><div class="nr" style="background:var(--grn)">4</div><b>Kleinster gewinnt</b><div class="small muted">im unreinen Zweig wiederholen</div></div>
-    </div>
-    <div class="g2" style="margin-top:12px">
-      <div class="note"><span>🛑</span><span><b>Stopp:</b> Gini = 0 (rein) oder keine Merkmale mehr &rarr; Blatt mit Mehrheit</span></div>
-      <div class="note"><span>⚠️</span><span>Im Unterzweig durch <b>dessen</b> Anzahl teilen (6, nicht 12)!</span></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>🧠 Merk-Werte (2 Klassen)</h3>
+    <h3>🧠 Werte zum Merken (spart Zeit)</h3>
+    <div class="small muted" style="margin-bottom:10px">Diese Gruppen kommen ständig vor. Wenn du sie kennst, musst du nicht jedes Mal rechnen.</div>
     <div class="g4" id="merk"></div>
-    <div class="note" style="margin-top:12px"><span>⚡</span><span>Kopf-Trick: Gini = <b>2&middot;a&middot;b / n&sup2;</b> &nbsp; z. B. 4:2 &rarr; 2&middot;4&middot;2/36 = 16/36 = 4/9</span></div>
+    <div class="note" style="margin-top:12px"><span>⚡</span><span><b>Abkürzung bei 2 Klassen:</b> Gini = 2 &middot; a &middot; b / n&sup2;. Beispiel 4 Hoch, 2 Normal: 2 &middot; 4 &middot; 2 / 6&sup2; = 16/36 = 0,444. Gibt dasselbe wie die lange Formel.</span></div>
   </div>
 </section>
 
@@ -368,6 +464,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
   </div>
 
   <div class="card codeb" id="c1">
+    <p class="lead" style="margin-bottom:12px"><b>Was macht das?</b> <code>giniGruppe</code> bekommt die zwei Anzahlen einer Gruppe (z. B. 4 Hoch, 2 Normal) und gibt den Gini zurück. <code>giniGewichtet</code> bekommt die Anzahlen vom Ja-Zweig und vom Nein-Zweig, ruft dafür zweimal <code>giniGruppe</code> auf und gewichtet die Ergebnisse. Genau die Rechnung aus dem Gini-Tab, nur als Code.</p>
     <div class="codegrid">
 <pre><span class="k">FUNKTION</span> <span class="f">giniGruppe</span>(a, b)
     n &larr; a + b
@@ -396,6 +493,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
   </div>
 
   <div class="card codeb" id="c2" hidden>
+    <p class="lead" style="margin-bottom:12px"><b>Was macht das?</b> Gleiche Idee, aber für beliebig viele Klassen. Die Anzahlen stehen in einem Array. Erste Schleife: alles zusammenzählen (n). Zweite Schleife: für jede Klasse den Anteil quadrieren und aufsummieren.</p>
 <pre><span class="k">FUNKTION</span> <span class="f">giniGruppe</span>(anzahl[])          <span class="c">// z.B. [4, 8]</span>
     n &larr; 0
     <span class="k">FÜR</span> i &larr; 0 <span class="k">BIS</span> länge(anzahl) - 1
@@ -421,6 +519,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
   </div>
 
   <div class="card codeb" id="c3" hidden>
+    <p class="lead" style="margin-bottom:12px"><b>Was macht das?</b> <code>giniMerkmal</code> = Schritt 2 bis 4 der Anleitung für ein Merkmal. <code>bestesMerkmal</code> probiert alle Merkmale und merkt sich das mit dem kleinsten Wert (Schritt 5 und 6). <code>baueBaum</code> macht Schritt 7: rein &rarr; Blatt, sonst beste Frage nehmen und sich selbst für jeden Zweig neu aufrufen (Rekursion). <code>klassifiziere</code> läuft mit einem neuen Datensatz von oben bis zum Blatt.</p>
     <div class="codegrid">
 <pre><span class="k">FUNKTION</span> <span class="f">bestesMerkmal</span>(daten, merkmale)
     bestes &larr; NICHTS
@@ -468,6 +567,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
   </div>
 
   <div class="card codeb" id="c4" hidden>
+    <p class="lead" style="margin-bottom:12px"><b>Was macht das?</b> <code>minimax</code> ruft sich selbst für jedes Kind auf (Rekursion). Unten (Blatt oder Tiefe 0) wird bewertet. Ist MAX dran, wird das Maximum der Kinder zurückgegeben, sonst das Minimum. <code>besterZug</code> probiert jeden freien Platz aus, bewertet ihn mit minimax und nimmt den Zug danach wieder zurück.</p>
     <div class="codegrid">
 <pre><span class="k">FUNKTION</span> <span class="f">minimax</span>(knoten, tiefe, istMax)
     <span class="k">WENN</span> tiefe = 0 <span class="k">ODER</span> Spielende <span class="k">DANN</span>
@@ -504,6 +604,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
   </div>
 
   <div class="card codeb" id="c5" hidden>
+    <p class="lead" style="margin-bottom:12px"><b>Was macht das?</b> Fast gleich wie minimax. Neu: &alpha; und &beta; werden mitgegeben, nach jedem Kind aktualisiert, und sobald &alpha; &ge; &beta; ist, bricht die Schleife ab (die restlichen Kinder werden nicht mehr angeschaut).</p>
 <pre><span class="k">FUNKTION</span> <span class="f">alphabeta</span>(knoten, tiefe, α, β, istMax)
     <span class="k">WENN</span> tiefe = 0 <span class="k">ODER</span> Blatt <span class="k">DANN RÜCKGABE</span> bewerte(knoten)
     <span class="k">WENN</span> istMax <span class="k">DANN</span>
@@ -571,7 +672,10 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 <section class="panel" id="p-minmax">
   <div class="card">
     <div class="ttl">♟️ Min-Max</div>
-    <div class="sub">Zwei Spieler, abwechselnd. Werte wandern von unten nach oben.</div>
+    <div class="lead" style="margin-top:10px">
+      <p>Min-Max findet bei Spielen wie Tic Tac Toe den <b>besten Zug</b>. Dazu schreibt man alle möglichen Spielverläufe als Baum auf (<b>Spielbaum</b>). Ganz unten stehen die Spielenden mit einer Bewertung.</p>
+      <p>Spieler X will eine möglichst <b>große</b> Zahl, er heißt <b>MAX</b>. Spieler O will eine möglichst <b>kleine</b> Zahl, er heißt <b>MIN</b>. Man nimmt an, dass <b>beide perfekt spielen</b>.</p>
+    </div>
     <div class="g4" style="margin-top:14px">
       <div class="rule" style="background:var(--blue-s)"><div class="sym" style="color:var(--blue)">&Delta;</div><div class="tx"><b class="blue">MAX</b> (X) nimmt<br>das <b>größte</b> Kind</div></div>
       <div class="rule" style="background:var(--org-s)"><div class="sym" style="color:var(--org)">&nabla;</div><div class="tx"><b class="org">MIN</b> (O) nimmt<br>das <b>kleinste</b> Kind</div></div>
@@ -592,6 +696,17 @@ input[type=range]{width:100%;accent-color:var(--blue)}
     </div>
   </div>
   <div class="card">
+    <h3>📋 So gehst du in der Klausur vor</h3>
+    <ol class="how">
+      <li><b>Ebenen beschriften:</b> Die Wurzel ist der Spieler, der gerade dran ist (meist MAX). Darunter abwechselnd MIN, MAX, MIN …</li>
+      <li><b>Blätter bewerten</b> (bei Tic Tac Toe +1 / 0 / &minus;1), falls sie nicht schon dastehen.</li>
+      <li><b>Von unten nach oben</b> Ebene für Ebene ausfüllen: Ein MAX-Knoten bekommt den <b>größten</b> Wert seiner Kinder, ein MIN-Knoten den <b>kleinsten</b>.</li>
+      <li>Der Wert an der <b>Wurzel</b> ist das Ergebnis bei perfektem Spiel. Der <b>beste Zug</b> ist der Ast zum Kind, das genau diesen Wert hat.</li>
+    </ol>
+    <div class="write"><span class="wl">📝 Beispiel: MAX an der Wurzel, 3 mögliche Züge</span>links: MIN wählt aus 3, 12, 8 &rarr; 3<br>Mitte: MIN wählt aus 2, 4, 6 &rarr; 2<br>rechts: MIN wählt aus 14, 5, 2 &rarr; 2<br>Wurzel MAX = max(3, 2, 2) = 3 &rarr; bester Zug: links</div>
+    <div class="note"><span>💬</span><span><b>Warum nimmt MIN die 3 und nicht die 12?</b> Weil MIN (Gegner) immer das wählt, was für MAX am schlechtesten ist. MAX muss also mit dem schlimmsten Fall in jedem Ast rechnen und davon den besten Ast nehmen.</span></div>
+  </div>
+  <div class="card">
     <h3>▶️ Zum Durchklicken</h3>
     <div class="row" id="mmCtl"></div>
     <div class="bubble" style="margin-top:12px"><span class="ic">💬</span><div id="mmMsg"></div></div>
@@ -602,7 +717,9 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 <section class="panel" id="p-ab">
   <div class="card">
     <div class="ttl">✂️ Alpha-Beta-Pruning</div>
-    <div class="sub">Gleiches Ergebnis wie Min-Max, aber unnötige Äste werden weggeschnitten.</div>
+    <div class="lead" style="margin-top:10px">
+      <p>Alpha-Beta ist <b>Min-Max mit Abkürzung</b>. Man rechnet genau gleich, merkt sich aber unterwegs, was jeder Spieler <b>schon sicher</b> hat. Äste, die sowieso nie gewählt würden, muss man dann gar nicht mehr anschauen: Man <b>schneidet sie ab</b> (Pruning). Das Ergebnis ist <b>genau dasselbe</b> wie bei Min-Max, man spart nur Arbeit.</p>
+    </div>
     <div class="g2" style="margin-top:14px">
       <div class="rule" style="background:var(--blue-s)"><div class="sym" style="color:var(--blue)">&alpha; = &minus;&infin;</div><div class="tx">bestes Ergebnis, das <b class="blue">MAX</b> sicher hat<br><span class="small muted">wird nur in MAX-Knoten <b>größer</b> &uarr;</span></div></div>
       <div class="rule" style="background:var(--org-s)"><div class="sym" style="color:var(--org)">&beta; = +&infin;</div><div class="tx">bestes Ergebnis, das <b class="org">MIN</b> sicher hat<br><span class="small muted">wird nur in MIN-Knoten <b>kleiner</b> &darr;</span></div></div>
@@ -610,7 +727,30 @@ input[type=range]{width:100%;accent-color:var(--blue)}
   </div>
 
   <div class="card">
-    <h3>📜 Die 4 Regeln</h3>
+    <h3>💡 Die Idee an einem Beispiel</h3>
+    <div class="small muted" style="margin-bottom:8px">Gleicher Baum wie bei Min-Max: MAX an der Wurzel, Äste links (3, 12, 8), Mitte (2, 4, 6), rechts (14, 5, 2).</div>
+    <ol class="how">
+      <li><b>Linker Ast:</b> MIN wählt aus 3, 12, 8 die <b>3</b>. Jetzt weiß MAX: <i>„Ich bekomme mindestens 3.“</i> Das ist <b>&alpha; = 3</b>.</li>
+      <li><b>Mittlerer Ast:</b> Das erste Blatt ist <b>2</b>. Also kann MIN hier <i>höchstens 2</i> zulassen (<b>&beta; = 2</b>). Für MAX ist dieser Ast damit schlechter als die sicheren 3, er wird ihn nie wählen. Die Blätter 4 und 6 sind egal &rarr; <b>abschneiden ✂️</b>. Formal: &alpha; = 3 &ge; &beta; = 2.</li>
+      <li><b>Rechter Ast:</b> 14, 5, 2 &rarr; MIN nimmt 2. Auch schlechter als 3.</li>
+      <li><b>Ergebnis:</b> 3, bester Zug links. Gleich wie Min-Max, aber 2 Blätter weniger angeschaut.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>📋 So gehst du per Hand vor</h3>
+    <ol class="how">
+      <li>An der Wurzel starten mit <b>&alpha; = &minus;&infin;</b> und <b>&beta; = +&infin;</b>.</li>
+      <li>Immer zuerst ganz nach <b>links unten</b> gehen. Jedes Kind bekommt das &alpha; und &beta; vom Elternknoten <b>kopiert</b>.</li>
+      <li>Kommt von einem Kind ein Wert zurück:<br>&bull; im <b class="blue">MAX</b>-Knoten: Wert = größerer Wert, und <b>&alpha;</b> wird auf diesen Wert erhöht (falls größer)<br>&bull; im <b class="org">MIN</b>-Knoten: Wert = kleinerer Wert, und <b>&beta;</b> wird auf diesen Wert gesenkt (falls kleiner)</li>
+      <li>Nach jedem Kind prüfen: <b>Ist &alpha; &ge; &beta;?</b> Ja &rarr; die restlichen Kinder dieses Knotens durchstreichen und den Wert sofort nach oben geben.</li>
+      <li>Nach oben geht immer nur der <b>Wert</b>, nie &alpha; oder &beta;.</li>
+      <li>Am Ende: Wert der Wurzel + welcher Zug (links / Mitte / rechts) dahin führt.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>📜 Die 4 Regeln als Spickzettel</h3>
     <div class="g4">
       <div class="rule" style="background:var(--cell)"><div class="sym">➡️</div><div class="tx">immer <b>links nach rechts</b>, zuerst in die Tiefe</div></div>
       <div class="rule" style="background:var(--cell)"><div class="sym">⬇️ &alpha;&beta;</div><div class="tx">&alpha; und &beta; werden ans Kind <b>runter</b> kopiert</div></div>
@@ -708,7 +848,7 @@ function gs(){var a=+$('sA').value,b=+$('sB').value;$('gsA').textContent=a;$('gs
   $('gsDots').innerHTML=dots([a,b],'lg');var n=a+b;
   if(!n){$('gsCalc').innerHTML='Leere Gruppe &rarr; Gini = 0';$('gsG').style.left='0%';return;}
   var g=gini([a,b]);
-  $('gsCalc').innerHTML='n = '+a+' + '+b+' = <b>'+n+'</b><br>Gini = '+gform([a,b])+'<br>= <b style="font-size:20px">'+esc(nice(g))+'</b> '+(g.n===0?'✅ rein':(fv(g)>=0.5?'🔴 max. gemischt':'🟡 gemischt'));
+  $('gsCalc').innerHTML='<b>1.</b> Zählen: '+a+' + '+b+' = <b>'+n+'</b><br><b>2.</b> Anteile: '+a+'/'+n+' und '+b+'/'+n+'<br><b>3.</b> Quadrieren: '+fs(F(a*a,n*n))+' und '+fs(F(b*b,n*n))+'<br><b>4.</b> 1 − '+fs(F(a*a,n*n))+' − '+fs(F(b*b,n*n))+' = <b style="font-size:19px">'+esc(nice(g))+'</b> '+(g.n===0?'✅ sauber':(fv(g)>=0.5?'🔴 halb-halb':'🟡 gemischt'));
   $('gsG').style.left=(fv(g)/0.5*100)+'%';}
 $('sA').oninput=gs;$('sB').oninput=gs;gs();
 
@@ -723,9 +863,7 @@ function splitCard(o){
   if(!o.hide)h+='<div class="w">'+parts.join(' + ')+'<br>= <b style="font-size:15px">'+esc(nice(tot))+'</b></div><div class="bar"><i style="width:'+Math.min(100,fv(tot)/0.5*100)+'%"></i></div>';
   return {html:h+'</div>',val:tot};
 }
-(function(){var a=splitCard({q:'Dienst ausgefallen?',n:12,branches:[{v:'Ja',c:[4,2]},{v:'Nein',c:[0,6]}],state:'best'});
-  var b=splitCard({q:'Viele Nutzer betroffen?',n:12,branches:[{v:'Ja',c:[4,3]},{v:'Nein',c:[0,5]}],state:'lose'});
-  $('giniDemo').innerHTML=a.html+b.html;})();
+
 $('merk').innerHTML=[[3,0],[1,1],[2,1],[3,1],[4,1],[5,1],[3,2],[4,3]].map(function(c){var g=gini(c);
   return '<div class="tile '+(g.n===0?'grn':(fv(g)>=.49?'red':'yel'))+'">'+dots(c)+'<b>'+c[0]+' : '+c[1]+'</b><div class="small">'+esc(nice(g))+'</div></div>';}).join('');
 
@@ -784,13 +922,13 @@ function renderStep(){
   var s=ST.steps[ST.k],n=s.node,msg='',splits='',cur=null,title='🔍 Welche Frage ist am besten?';
   if(s.type==='start'){
     cur=n;title='📦 Ausgangsgruppe';
-    msg='<b>Start:</b> alle '+n.n+' Datensätze. Wie gemischt?'+(n.leaf!==undefined?' Schon rein, fertig.':' Gemischt &rarr; beste erste Frage suchen. <b>Weiter &rarr;</b>');
+    msg='<b>Start:</b> Wir schauen uns alle '+n.n+' Datensätze an und rechnen aus, wie gemischt sie sind (Gini der ganzen Tabelle).'+(n.leaf!==undefined?' Schon rein, fertig.':' Die Daten sind gemischt, also brauchen wir eine erste Frage. <b>Weiter &rarr;</b>');
     splits='<div class="tile" style="grid-column:1/-1">'+dots(n.c,'lg')+'<div class="calc" style="font-size:16px">Gini(D) = '+gform(n.c)+' = <b>'+esc(nice(n.g))+'</b></div></div>';
   }else if(s.type==='cmp'||s.type==='pick'){
     cur=n;var pick=s.type==='pick';
     splits=n.res.map(function(r,i){return splitCard({q:ST.t.head[r.f],n:n.n,branches:r.br,state:pick?(i===n.bi?'best':'lose'):''}).html;}).join('');
     var where=n.path?'Zweig <b>'+esc(n.path)+'</b> ('+n.n+' Datensätze)':'<b>Wurzel</b> ('+n.n+' Datensätze)';
-    if(!pick)msg=where+': jede Frage testen. Rechne mit und tipp, wer gewinnt! <b>Weiter &rarr;</b>'+(n.path?'<br>⚠️ Gewichte jetzt mit <b>'+n.n+'</b> teilen!':'');
+    if(!pick)msg=where+': Jetzt wird jede mögliche Frage getestet. Für jede Frage: Daten in Ja und Nein aufteilen, für jede Gruppe den Gini rechnen, dann gewichten (Rechnung unten in den Karten). Rechne selbst mit und tipp, welche gewinnt! <b>Weiter &rarr;</b>'+(n.path?'<br>⚠️ Gewichte jetzt mit <b>'+n.n+'</b> teilen!':'');
     else{var lv=n.kids.filter(function(c){return c.node.leaf!==undefined&&c.node.pure;}).map(function(c){return c.v;});
       msg='🏆 <b>'+esc(n.q)+'</b> hat den kleinsten gewichteten Gini ('+esc(nice(n.res[n.bi].val))+')'+(n.ties>1?' &middot; Gleichstand, erstes genommen':'')+'.'+(lv.length?'<br>🍃 Zweig '+lv.map(esc).join(', ')+' ist rein &rarr; Blatt.':'');}
   }else{
