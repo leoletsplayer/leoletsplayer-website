@@ -1,954 +1,669 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
     <script src="site.js?v=3"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lernzettel IT Hardware – Netze</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernzettel IT-H: Netze mit Cisco (VLAN, Routing)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #f5f5f0;
-    color: #2c2c2a;
-    line-height: 1.6;
-    padding: 40px 20px;
-  }
-
-  .container {
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  header {
-    text-align: center;
-    margin-bottom: 40px;
-    padding-bottom: 30px;
-    border-bottom: 2px solid #2c2c2a;
-  }
-
-  header h1 {
-    font-size: 36px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-    margin-bottom: 8px;
-  }
-
-  header p {
-    font-size: 15px;
-    color: #5f5e5a;
-    font-style: italic;
-  }
-
-  nav {
-    background: #fff;
-    border: 1px solid #d3d1c7;
-    border-radius: 8px;
-    padding: 20px 24px;
-    margin-bottom: 40px;
-  }
-
-  nav h3 {
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: #5f5e5a;
-    margin-bottom: 12px;
-  }
-
-  nav ul {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  nav a {
-    display: inline-block;
-    padding: 6px 14px;
-    background: #f5f5f0;
-    border: 1px solid #d3d1c7;
-    border-radius: 999px;
-    color: #2c2c2a;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    transition: all 0.15s;
-  }
-
-  nav a.main {
-    background: #2c2c2a;
-    color: #fff;
-    border-color: #2c2c2a;
-    font-weight: 600;
-  }
-
-  nav a:hover {
-    background: #534AB7;
-    color: #fff;
-    border-color: #534AB7;
-  }
-
-  /* Hauptthemen */
-  section.major {
-    background: #fff;
-    border: 2px solid #534AB7;
-    border-radius: 12px;
-    padding: 40px 44px;
-    margin-bottom: 28px;
-    position: relative;
-  }
-
-  section.major::before {
-    content: "Hauptthema";
-    position: absolute;
-    top: -12px;
-    left: 30px;
-    background: #534AB7;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    padding: 4px 12px;
-    border-radius: 999px;
-  }
-
-  /* Refresher */
-  section.refresher {
-    background: #fafaf7;
-    border: 1px solid #d3d1c7;
-    border-radius: 12px;
-    padding: 24px 32px;
-    margin-bottom: 16px;
-  }
-
-  section.refresher h2 {
-    font-size: 18px;
-    margin-bottom: 12px;
-  }
-
-  .refresher-block {
-    background: #fff;
-    border: 1px solid #d3d1c7;
-    border-radius: 12px;
-    padding: 28px 32px;
-    margin-bottom: 28px;
-  }
-
-  .refresher-block > h2 {
-    font-size: 22px;
-    margin-bottom: 16px;
-    color: #5f5e5a;
-  }
-
-  .refresher-block > h2 .tag {
-    font-size: 11px;
-    background: #d3d1c7;
-    color: #5f5e5a;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    margin-left: 8px;
-    vertical-align: middle;
-  }
-
-  .refresher-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-  }
-
-  .refresher-card h3 {
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 8px;
-    color: #2c2c2a;
-  }
-
-  .refresher-card p, .refresher-card ul {
-    font-size: 13px;
-    color: #444441;
-  }
-
-  .refresher-card ul {
-    padding-left: 18px;
-  }
-
-  .refresher-card pre {
-    margin: 6px 0;
-    font-size: 12px;
-    padding: 10px 12px;
-  }
-
-  section h2 {
-    font-size: 28px;
-    font-weight: 700;
-    margin-bottom: 6px;
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-  }
-
-  section h2 .num {
-    font-size: 14px;
-    color: #888780;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-  }
-
-  section .lead {
-    color: #5f5e5a;
-    font-size: 15px;
-    margin-bottom: 24px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid #f1efe8;
-  }
-
-  h3 {
-    font-size: 18px;
-    font-weight: 600;
-    margin: 28px 0 12px;
-    color: #2c2c2a;
-  }
-
-  h3:first-of-type {
-    margin-top: 0;
-  }
-
-  h4 {
-    font-size: 15px;
-    font-weight: 600;
-    margin: 18px 0 8px;
-    color: #3C3489;
-  }
-
-  p {
-    margin-bottom: 12px;
-    font-size: 15px;
-  }
-
-  ul, ol {
-    margin-bottom: 12px;
-    padding-left: 22px;
-  }
-
-  ul li, ol li {
-    margin-bottom: 5px;
-    font-size: 15px;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 12px 0 18px;
-    font-size: 14px;
-    background: #fafaf7;
-    border-radius: 8px;
-    overflow: hidden;
-  }
-
-  th {
-    background: #2c2c2a;
-    color: #fff;
-    text-align: left;
-    padding: 10px 14px;
-    font-weight: 500;
-    font-size: 13px;
-    letter-spacing: 0.3px;
-  }
-
-  td {
-    padding: 10px 14px;
-    border-top: 1px solid #e8e6df;
-    vertical-align: top;
-  }
-
-  tr:nth-child(even) td {
-    background: #f5f5f0;
-  }
-
-  code {
-    font-family: "SF Mono", Monaco, Consolas, monospace;
-    background: #f1efe8;
-    padding: 1px 6px;
-    border-radius: 4px;
-    font-size: 13px;
-    color: #3C3489;
-  }
-
-  pre {
-    background: #2c2c2a;
-    color: #f5f5f0;
-    padding: 16px 20px;
-    border-radius: 8px;
-    overflow-x: auto;
-    margin: 12px 0 18px;
-    font-size: 13px;
-    line-height: 1.55;
-  }
-
-  pre code {
-    background: none;
-    padding: 0;
-    color: inherit;
-    font-size: 13px;
-  }
-
-  .formula {
-    background: #EEEDFE;
-    border-left: 4px solid #534AB7;
-    padding: 16px 20px;
-    margin: 14px 0;
-    font-family: "SF Mono", Monaco, monospace;
-    font-size: 15px;
-    border-radius: 0 6px 6px 0;
-    color: #26215C;
-    font-weight: 500;
-  }
-
-  .info-box {
-    background: #E6F1FB;
-    border: 1px solid #B5D4F4;
-    padding: 14px 18px;
-    border-radius: 8px;
-    margin: 14px 0;
-    font-size: 14px;
-  }
-
-  .info-box strong {
-    color: #0C447C;
-  }
-
-  .warn-box {
-    background: #FAEEDA;
-    border: 1px solid #FAC775;
-    padding: 14px 18px;
-    border-radius: 8px;
-    margin: 14px 0;
-    font-size: 14px;
-  }
-
-  .warn-box strong {
-    color: #633806;
-  }
-
-  .key-box {
-    background: #EAF3DE;
-    border-left: 4px solid #639922;
-    padding: 14px 18px;
-    margin: 14px 0;
-    font-size: 14px;
-    border-radius: 0 6px 6px 0;
-  }
-
-  .key-box strong {
-    color: #3B6D11;
-  }
-
-  .pros-cons {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin: 16px 0;
-  }
-
-  .pros, .cons {
-    padding: 16px 20px;
-    border-radius: 8px;
-    font-size: 14px;
-  }
-
-  .pros { background: #EAF3DE; border: 1px solid #C0DD97; }
-  .cons { background: #FCEBEB; border: 1px solid #F7C1C1; }
-
-  .pros h4, .cons h4 {
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    margin: 0 0 8px;
-  }
-
-  .pros h4 { color: #3B6D11; }
-  .cons h4 { color: #A32D2D; }
-
-  .pros ul, .cons ul {
-    margin: 0;
-    padding-left: 18px;
-  }
-
-  .pros li, .cons li {
-    margin-bottom: 4px;
-  }
-
-
-  .frame-visual {
-    display: flex;
-    gap: 4px;
-    margin: 16px 0;
-    align-items: stretch;
-    flex-wrap: wrap;
-  }
-
-  .frame-visual .bit {
-    padding: 12px 14px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    color: #fff;
-    text-align: center;
-    letter-spacing: 0.3px;
-  }
-
-
-  .frame-visual .bit { flex: 1; min-width: 70px; }
-  .frame-visual .bit small { display: block; font-weight: 500; opacity: .85; font-size: 11px; }
-  .frame-visual .bit.pre  { background: #888780; }
-  .frame-visual .bit.mac  { background: #378ADD; flex: 1.4; }
-  .frame-visual .bit.tag  { background: #D85A30; }
-  .frame-visual .bit.type { background: #EF9F27; color: #412402; }
-  .frame-visual .bit.data { background: #534AB7; flex: 2.6; }
-  .frame-visual .bit.fcs  { background: #1D9E75; }
-
-  .bin { font-family: "SF Mono", Monaco, Consolas, monospace; font-size: 14px; }
-  .bin .n { background: #EAF3DE; color: #3B6D11; padding: 1px 3px; border-radius: 3px; }
-  .bin .h { background: #E6F1FB; color: #0C447C; padding: 1px 3px; border-radius: 3px; }
-
-  .path { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 14px 0; font-size: 14px; font-weight: 600; }
-  .path span { background: #f1efe8; border: 1px solid #d3d1c7; border-radius: 999px; padding: 4px 12px; }
-  .path i { color: #888780; font-style: normal; }
-
-  .summary {
-    background: linear-gradient(135deg, #2c2c2a, #444441);
-    color: #f5f5f0;
-    padding: 32px 40px;
-    border-radius: 12px;
-    margin-top: 30px;
-  }
-
-  .summary h2 {
-    color: #fff;
-    border: none;
-    margin-bottom: 18px;
-  }
-
-  .summary ul {
-    list-style: none;
-    padding: 0;
-  }
-
-  .summary li {
-    padding: 10px 0;
-    border-bottom: 1px solid #5f5e5a;
-    font-size: 14px;
-  }
-
-  .summary li:last-child { border-bottom: none; }
-  .summary li strong { color: #FAC775; }
-
-  footer {
-    text-align: center;
-    margin-top: 40px;
-    padding-top: 20px;
-    color: #888780;
-    font-size: 12px;
-    border-top: 1px solid #d3d1c7;
-  }
-
-  @media (max-width: 700px) {
-    body { padding: 20px 12px; }
-    section.major { padding: 28px 24px; }
-    .refresher-block { padding: 22px 22px; }
-    header h1 { font-size: 28px; }
-    .pros-cons, .refresher-grid { grid-template-columns: 1fr; }
-    table { font-size: 13px; }
-    th, td { padding: 8px 10px; }
-  }
-
-  @media print {
-    body { background: #fff; padding: 0; }
-    section { page-break-inside: avoid; }
-    nav { display: none; }
-  }
+:root{
+  --bg:#f3f5fa; --card:#ffffff; --ink:#18202f; --mute:#5b6475; --line:#dfe3ec;
+  --acc:#2f6fed; --acc2:#e8f0ff; --ok:#1f9d55; --okbg:#e3f6ea; --bad:#d64545; --badbg:#fde9e9; --warn:#b7791f; --warnbg:#fff4dc;
+  --c-kab:#e8590c; --c-ios:#5c6b80; --c-bas:#c92a2a; --c-if:#1c7ed6; --c-vl:#7048e8; --c-iv:#ae3ec9; --c-rt:#0c8599; --c-dh:#2b8a3e; --c-bsp:#d9480f; --c-err:#e67700;
+  --net:#2b8a3e; --netbg:#d3f9d8; --host:#1c7ed6; --hostbg:#d0ebff;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.hwrap{max-width:1100px;margin:0 auto;padding:10px 16px}
+.title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.title h1{font-size:1.25rem;margin:0}
+.title .sub{color:var(--mute);font-size:.85rem}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 16px;border-radius:999px;font-size:.95rem;cursor:pointer;font-weight:500}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 80px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:0 0 18px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.card h2{font-size:1.3rem;margin:0 0 12px}
+.card h3{font-size:1.08rem;margin:22px 0 8px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:8px 0}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:var(--acc2)}
+code,.mono{font-family:var(--mono);font-size:.9em}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--acc2);color:var(--acc);font-size:.78rem;font-weight:700}
+.key{background:var(--warnbg);border-left:5px solid var(--warn);padding:12px 14px;border-radius:10px;margin:14px 0;font-size:1rem}
+.key b:first-child{color:var(--warn)}
+.merk{font-size:1.15rem;font-weight:700;text-align:center;padding:16px;border-radius:12px;background:var(--acc2);color:var(--acc);margin:14px 0}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;padding:9px 18px;border-radius:10px;cursor:pointer;font-size:1rem;font-weight:600}
+.btn.ghost{background:transparent;color:var(--acc)}
+.btn.ok{background:var(--ok);border-color:var(--ok)}
+.btn.bad{background:var(--bad);border-color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],select{font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0}
+input.okf,select.okf{border-color:var(--ok);background:var(--okbg)}
+input.badf,select.badf{border-color:var(--bad);background:var(--badbg)}
+.fb{margin-top:12px;padding:12px 14px;border-radius:10px;font-size:1rem}
+.fb.ok{background:var(--okbg)} .fb.bad{background:var(--badbg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:.92rem;cursor:pointer}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+/* start tiles */
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.tile{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card);cursor:pointer;transition:transform .1s, box-shadow .1s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.tile .ic{font-size:2rem}
+.tile b{display:block;font-size:1.1rem;margin:6px 0 2px}
+.tile span{color:var(--mute);font-size:.9rem}
+.tile .step{float:right;background:var(--acc);color:#fff;border-radius:999px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+/* topic tabs in Lernzettel */
+.ttabs{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px}
+.ttab{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);display:flex;gap:8px;align-items:center}
+.ttab .n{width:28px;height:28px;border-radius:8px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+.ttab.on{border-color:currentColor}
+.ttab span{hyphens:auto;-webkit-hyphens:auto}
+.topic{display:none}.topic.on{display:block}
+.thead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.thead .n{width:44px;height:44px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem}
+.thead h2{margin:0;font-size:1.5rem}
+.tnav{display:flex;justify-content:space-between;margin-top:8px}
+/* rating */
+.rt{display:inline-flex;gap:3px;vertical-align:middle}
+.rt i{width:14px;height:14px;border-radius:4px;background:var(--line);display:inline-block}
+.rt.r3 i{background:#2f9e44}.rt.r2 i:nth-child(-n+2){background:#f59f00}.rt.r1 i:first-child{background:#e03131}
+.rt.r2 i:nth-child(3){background:var(--line)}
+.medcol{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.medcol h4{margin:0 0 8px;font-size:1.1rem;display:flex;gap:8px;align-items:center}
+.medcol .r{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line);font-size:.95rem}
+.pro{color:var(--ok);font-weight:600}.con{color:var(--bad);font-weight:600}
+/* frame blocks */
+.frame{display:flex;border-radius:10px;overflow:hidden;border:2px solid var(--ink);margin:10px 0;font-size:.85rem;text-align:center}
+.frame div{padding:10px 4px;border-right:2px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.frame div:last-child{border-right:0}
+.frame b{font-size:.95rem}
+.frame small{opacity:.85}
+.hexv{font-family:var(--mono);font-size:1.05rem;line-height:2;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;overflow-x:auto;white-space:nowrap}
+.hexv span{padding:2px 3px;border-radius:4px}
+.hz{background:#d0ebff;color:#1864ab}.hq{background:#ffe8cc;color:#d9480f}.ht{background:#e5dbff;color:#5f3dc4}
+.macbig{font-family:var(--mono);font-size:1.8rem;font-weight:700;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.macbig .p{padding:6px 12px;border-radius:10px;text-align:center}
+.macbig .p small{display:block;font-family:system-ui;font-size:.8rem;font-weight:600}
+/* bits */
+.bits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.oct{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;background:var(--card)}
+.oct .dec{font-family:var(--mono);font-weight:800;font-size:1.3rem}
+.oct .bb{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:4px}
+.oct .bb span{font-family:var(--mono);font-size:.85rem;border-radius:4px;padding:2px 0}
+.bn{background:var(--netbg);color:var(--net);font-weight:700}.bh{background:var(--hostbg);color:var(--host)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+.result div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.result small{color:var(--mute);display:block;font-size:.8rem}
+.result b{font-family:var(--mono);font-size:1.05rem}
+/* steps */
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 46px;min-height:36px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:32px;height:32px;border-radius:50%;background:var(--sc,var(--acc));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+svg.dg{width:100%;height:auto;display:block;margin:8px 0}
+svg.dg text{font-family:system-ui,sans-serif;fill:var(--ink)}
+svg.dg .box{fill:var(--card);stroke:var(--mute);stroke-width:1.5}
+svg.dg .mute{fill:var(--mute)}
+.route td,.route th{text-align:center}
+.route .mac{background:#fff4e6;color:#d9480f;font-family:var(--mono);font-size:.85rem}
+.route .ip{background:var(--netbg);color:var(--net);font-family:var(--mono);font-weight:700}
+
+.dn{border-radius:14px;padding:16px;border:1px solid var(--line);background:var(--bg)}
+.dn h4{margin:0 0 6px;font-size:1.15rem}
+.bubble{display:inline-block;padding:6px 12px;border-radius:14px;margin:4px 0;font-size:.95rem}
+.bubble.l{background:var(--acc2)} .bubble.r{background:var(--okbg);float:right;clear:both}
+.clear{clear:both}
+/* flashcards */
+.fc{perspective:1200px;height:320px;cursor:pointer;margin:14px 0}
+.fcin{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .fcin{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px;text-align:center;overflow:auto}
+.face.back{transform:rotateY(180deg);background:var(--acc2);border-color:var(--acc)}
+.face .q{font-size:1.45rem;font-weight:700}
+.face .a{font-size:1.15rem;white-space:pre-line}
+.face .tag{position:absolute;top:12px;left:14px}
+.face .hint{position:absolute;bottom:10px;font-size:.8rem;color:var(--mute)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font-size:1.05rem}
+.opt:hover{border-color:var(--acc)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)} .opt.bad{background:var(--badbg);border-color:var(--bad)}
+.ports{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.port{width:78px;border:2px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;cursor:pointer;background:var(--card);font-size:.9rem;user-select:none}
+.port .h{font-family:var(--mono);font-weight:700;font-size:1.1rem;min-height:24px}
+.port.in{border-color:var(--warn);background:var(--warnbg);cursor:default}
+.port.sel{border-color:var(--acc);background:var(--acc2)}
+.port.okp{border-color:var(--ok);background:var(--okbg)} .port.badp{border-color:var(--bad);background:var(--badbg)}
+.topo{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:10px 0}
+.dev{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:.85rem;min-width:160px;flex:1}
+.dev b{font-size:1rem}
+.dev .mono{font-size:.8rem;display:block}
+.dev .small{display:block;margin-top:4px}
+.seg{display:flex;align-items:center;font-size:1.4rem;color:var(--mute)}
+.seg.hl{color:var(--bad);font-weight:700}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.fields label{font-size:.85rem;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;background:var(--card)}
+details summary{cursor:pointer;font-weight:700;color:var(--acc)}
+.sol{background:var(--okbg);border-radius:10px;padding:10px 14px;margin-top:10px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.check input{margin-top:6px;transform:scale(1.3)}
+.small{font-size:.85rem;color:var(--mute)}
+img.fig{max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;margin:8px 0}
+.bin{font-family:var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:block;white-space:pre;overflow-x:auto;font-size:.9rem;margin:8px 0}
+.hex{font-family:var(--mono);font-size:1rem;line-height:1.8;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.big{font-size:1.5rem;font-weight:800}
+
+/* ===== Style-Upgrade ===== */
+:root{color-scheme:light;--acc:#4f46e5;--acc2:#eef0ff;--bg:#f5f6fb;--line:#e6e8f2;--ink:#1a1d2e;--mute:#6b7085;
+  --mono:"JetBrains Mono",ui-monospace,monospace;--grad:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#db2777 100%);--shadow:0 1px 2px rgba(20,24,60,.04),0 8px 28px rgba(20,24,60,.07)}
+body{font-family:"Inter",system-ui,sans-serif;background:
+  radial-gradient(900px 500px at 100% -10%,rgba(124,58,237,.10),transparent 60%),
+  radial-gradient(800px 500px at -10% 10%,rgba(79,70,229,.10),transparent 60%),#f5f6fb;background-attachment:fixed}
+h1,h2,h3,h4,.tile b,.big,.face .q,.thead h2{font-family:"Plus Jakarta Sans","Inter",sans-serif;letter-spacing:-.01em}
+header{background:rgba(255,255,255,.82);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid rgba(230,232,242,.9);box-shadow:none}
+.title h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;font-size:1.35rem}
+nav button{background:transparent;border-color:transparent;color:var(--mute);font-weight:600}
+nav button:hover{background:var(--acc2);color:var(--acc)}
+nav button.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.35)}
+.card{border:1px solid rgba(230,232,242,.8);border-radius:22px;box-shadow:var(--shadow);background:#fff}
+.dn,.medcol{background:#fafbff;border:1px solid var(--line);border-radius:16px}
+th{background:#f3f4ff;color:#2d2f6b;font-weight:700}
+td,th{border-color:var(--line)}
+table{border-radius:12px;overflow:hidden;border:1px solid var(--line);border-collapse:separate;border-spacing:0}
+table td,table th{border-width:0 0 1px 0}
+table tr:last-child td{border-bottom:0}
+.btn{background:var(--grad);border:0;box-shadow:0 4px 14px rgba(79,70,229,.3);border-radius:12px}
+.btn.ghost{background:#fff;color:var(--acc);border:1.5px solid #d9dcf5;box-shadow:none}
+.btn.ok{background:linear-gradient(135deg,#16a34a,#22c55e)}.btn.bad{background:linear-gradient(135deg,#dc2626,#f43f5e)}
+.chip{background:#fff;border-color:var(--line);font-weight:500}
+.chip.on{background:var(--acc2);border-color:#c7c9f9;color:var(--acc)}
+.key{background:linear-gradient(90deg,#fff8e6,#fffdf6);border-left:5px solid #f59e0b;border-radius:14px}
+.merk{background:var(--grad);color:#fff;border-radius:16px;box-shadow:0 6px 20px rgba(124,58,237,.25)}
+.merk span{color:#fff!important;text-decoration:underline;text-underline-offset:4px}
+.tile{border:1px solid rgba(230,232,242,.9);border-radius:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.tile::after{content:"";position:absolute;inset:auto -30% -60% auto;width:160px;height:160px;border-radius:50%;background:var(--grad);opacity:.07}
+.tile .step{background:var(--grad)}
+.tile:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(79,70,229,.15)}
+.ttab{border-radius:14px;border:1.5px solid var(--line);box-shadow:0 1px 2px rgba(20,24,60,.04)}
+.ttab.on{box-shadow:0 6px 18px rgba(20,24,60,.10);background:#fff}
+.thead{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.thead .n{border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.face{border:1px solid var(--line);box-shadow:var(--shadow);border-radius:24px}
+.face.back{background:linear-gradient(135deg,#eef0ff,#f7eefe);border-color:#d6d3fb}
+.opt{border:1.5px solid var(--line);border-radius:14px}
+.opt:hover{border-color:#a5a8f5;background:#fafaff}
+input[type=text],select{background:#fff;border:1.5px solid var(--line);border-radius:12px}
+input[type=text]:focus,select:focus{outline:none;border-color:#a5a8f5;box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+input[type=range]{accent-color:#4f46e5}
+.bar{background:#eceef7}.bar>div{background:linear-gradient(90deg,#22c55e,#10b981)}
+.port{border-radius:12px;box-shadow:0 1px 2px rgba(20,24,60,.05)}
+.oct{border-radius:14px;box-shadow:0 1px 2px rgba(20,24,60,.04)}
+.result div{background:#fff;border-radius:14px}
+.result b{color:#2d2f6b}
+details.card summary{font-family:"Plus Jakarta Sans",sans-serif}
+.pill{background:#eef0ff;color:#4f46e5}
+.hero{border-radius:26px;padding:26px 28px;color:#fff;background:var(--grad);box-shadow:0 14px 40px rgba(79,70,229,.30);margin-bottom:20px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero::after{content:"";position:absolute;right:80px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero h2{margin:0;font-size:1.7rem;font-family:"Plus Jakarta Sans",sans-serif}
+.hero .cd{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}
+.hero .cd div{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 16px;min-width:120px}
+.hero .cd b{display:block;font-size:1.6rem;font-family:"Plus Jakarta Sans",sans-serif}
+.hero .cd span{font-size:.85rem;opacity:.9}
+.sectitle{font-family:"Plus Jakarta Sans",sans-serif;margin:28px 4px 14px;font-size:1.35rem}
+
+/* ===== Cisco-Zusätze ===== */
+.cli{font-family:var(--mono);font-size:.88rem;line-height:1.6;background:#151827;color:#e6e8f5;border-radius:14px;padding:14px 16px;overflow-x:auto;white-space:pre;margin:10px 0}
+.cli .p{color:#8be9a8}.cli .c{color:#7d84a8}
+.modes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+.modes .m{border-radius:12px;padding:8px 12px;background:#fff;border:1.5px solid var(--line);text-align:center;font-size:.85rem}
+.modes .m b{display:block;font-family:var(--mono);font-size:.95rem;color:#2d2f6b}
+.modes .ar{font-size:.78rem;color:var(--mute);text-align:center;font-family:var(--mono)}
+.termrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#151827;border-radius:14px;padding:12px 14px;margin:12px 0}
+.termrow .p{font-family:var(--mono);color:#8be9a8;font-weight:600}
+.termrow input[type=text]{flex:1;min-width:200px;font-family:var(--mono);background:#232741;color:#fff;border-color:#33385a}
+.termrow input.okf{background:#173a2a;border-color:#22c55e}.termrow input.badf{background:#3d1d26;border-color:#f43f5e}
+.vl10{fill:#d0ebff;stroke:#1c7ed6}.vl20{fill:#d3f9d8;stroke:#2b8a3e}
 </style>
 </head>
 <body>
+<header><div class="hwrap">
+  <div class="title"><h1>IT-H KA: Netze mit Cisco</h1><span class="sub">Verkabeln · IOS-Befehle · VLAN · Inter-VLAN-Routing · Routing · Packet Tracer</span></div>
+  <nav id="nav">
+    <button data-v="start" class="on">Start</button>
+    <button data-v="wissen">Lernzettel</button>
+    <button data-v="karten">Karteikarten</button>
+    <button data-v="quiz">Quiz</button>
+    <button data-v="cli">CLI-Trainer</button>
+    <button data-v="ip">Subnetz-Trainer</button>
+    <button data-v="ka">Probe-KA</button>
+    <button data-v="glossar">Begriffe</button>
+  </nav>
+</div></header>
 
-<div class="container">
-
-<header>
-  <h1>Lernzettel IT Hardware</h1>
-  <p>Fokus: Cisco · Verkabeln · IOS-Befehle · VLAN · Routing</p>
-</header>
-
-<nav>
-  <h3>Inhalt</h3>
-  <ul>
-    <li><a href="#kabel" class="main">Verkabelung</a></li>
-    <li><a href="#ios" class="main">IOS-Modi</a></li>
-    <li><a href="#basis">Grundkonfiguration</a></li>
-    <li><a href="#interfaces" class="main">Router-Interfaces</a></li>
-    <li><a href="#vlan" class="main">VLAN &amp; Trunk</a></li>
-    <li><a href="#intervlan" class="main">Inter-VLAN-Routing</a></li>
-    <li><a href="#routing" class="main">Routing</a></li>
-    <li><a href="#dhcp">DHCP</a></li>
-    <li><a href="#beispiel">Komplettbeispiel</a></li>
-    <li><a href="#fehler">Fehlersuche</a></li>
-    <li><a href="#refresher">Refresher</a></li>
-    <li><a href="#merksaetze">Merksätze</a></li>
-  </ul>
-</nav>
-
-<!-- ============================================== -->
-<!-- HAUPTTHEMA 1: VERKABELUNG -->
-<!-- ============================================== -->
-<section id="kabel" class="major">
-  <h2><span class="num">01</span> Verkabelung</h2>
-  <p class="lead">Bevor konfiguriert wird, muss jedes Gerät mit dem richtigen Kabel am richtigen Port hängen. Ein falsches Kabel ist der häufigste Grund, warum ein Link rot bleibt.</p>
-
-  <h3>Kabeltypen</h3>
-  <table>
-    <tr><th>Kabel</th><th>Wofür</th><th>Packet Tracer</th></tr>
-    <tr><td><strong>Straight-Through</strong> (1:1)</td><td>Ungleiche Geräte: PC ↔ Switch, Switch ↔ Router</td><td>schwarze, durchgezogene Linie</td></tr>
-    <tr><td><strong>Crossover</strong> (gekreuzt)</td><td>Gleiche Geräte: Switch ↔ Switch, PC ↔ PC, Router ↔ Router, <strong>PC ↔ Router</strong></td><td>schwarze, gestrichelte Linie</td></tr>
-    <tr><td><strong>Konsolenkabel</strong> (Rollover)</td><td>PC (RS232/USB) → Console-Port des Routers/Switches, zum Konfigurieren ohne IP</td><td>hellblaue Linie</td></tr>
-    <tr><td><strong>Serial</strong> (DCE/DTE)</td><td>Router ↔ Router über WAN-Strecke</td><td>rote Linie mit Uhr-Symbol am DCE-Ende</td></tr>
-    <tr><td><strong>Glasfaser</strong></td><td>Switch ↔ Switch über weite Strecken, Backbone</td><td>orange Linie</td></tr>
-  </table>
-
-  <div class="key-box"><strong>Merkregel:</strong> PC und Router zählen zur gleichen Gruppe (beide „Endpunkte“), Switch und Hub zur anderen. Gleiche Gruppe = Crossover, verschiedene Gruppen = Straight-Through.</div>
-  <div class="info-box"><strong>Auto-MDIX:</strong> Moderne Geräte erkennen das Kabel selbst und kreuzen intern. In der Prüfung trotzdem das „richtige“ Kabel nennen.</div>
-
-  <h3>Interface-Namen</h3>
-  <table>
-    <tr><th>Kürzel</th><th>Name</th><th>Geschwindigkeit</th></tr>
-    <tr><td><code>Fa0/1</code></td><td>FastEthernet, Steckplatz 0, Port 1</td><td>100 Mbit/s</td></tr>
-    <tr><td><code>Gi0/0</code></td><td>GigabitEthernet</td><td>1 Gbit/s</td></tr>
-    <tr><td><code>Se0/0/0</code></td><td>Serial (WAN)</td><td>per <code>clock rate</code></td></tr>
-    <tr><td><code>Vlan1</code></td><td>virtuelles Interface (SVI) am Switch</td><td>für die Verwaltungs-IP</td></tr>
-  </table>
-
-  <h3>Link-Lämpchen</h3>
-  <ul>
-    <li><strong>Grün:</strong> Link steht, Daten können fließen</li>
-    <li><strong>Orange:</strong> Switch-Port startet noch (STP), kurz warten</li>
-    <li><strong>Rot:</strong> kein Link. Am Router meist <code>no shutdown</code> vergessen, sonst falsches Kabel oder falscher Port</li>
-  </ul>
-  <div class="warn-box"><strong>Achtung:</strong> Router-Interfaces sind ab Werk <strong>aus</strong> (administratively down). Switch-Ports sind ab Werk an.</div>
-</section>
-
-<!-- ============================================== -->
-<!-- HAUPTTHEMA 2: IOS-MODI -->
-<!-- ============================================== -->
-<section id="ios" class="major">
-  <h2><span class="num">02</span> Cisco IOS: Modi und Bedienung</h2>
-  <p class="lead">Cisco-Geräte werden über die Kommandozeile (CLI) eingestellt. Am Prompt erkennt man, in welchem Modus man ist, und jeder Befehl funktioniert nur im passenden Modus.</p>
-
-  <h3>Die Modi</h3>
-  <table>
-    <tr><th>Prompt</th><th>Modus</th><th>Hinein mit</th><th>Kann</th></tr>
-    <tr><td><code>R1&gt;</code></td><td>User EXEC</td><td>Start</td><td>nur wenig anzeigen, ping</td></tr>
-    <tr><td><code>R1#</code></td><td>Privileged EXEC</td><td><code>enable</code></td><td>alles anzeigen (<code>show</code>), speichern, neu starten</td></tr>
-    <tr><td><code>R1(config)#</code></td><td>Globale Konfiguration</td><td><code>configure terminal</code></td><td>Gerät einstellen (hostname, Routen, VLANs)</td></tr>
-    <tr><td><code>R1(config-if)#</code></td><td>Interface</td><td><code>interface g0/0</code></td><td>IP-Adresse, no shutdown</td></tr>
-    <tr><td><code>R1(config-line)#</code></td><td>Line</td><td><code>line console 0</code> / <code>line vty 0 4</code></td><td>Zugangspasswörter</td></tr>
-    <tr><td><code>R1(config-router)#</code></td><td>Routing-Protokoll</td><td><code>router ospf 1</code></td><td>dynamisches Routing</td></tr>
-  </table>
-
-  <h3>Navigation</h3>
-  <table>
-    <tr><th>Eingabe</th><th>Wirkung</th></tr>
-    <tr><td><code>exit</code></td><td>eine Ebene zurück</td></tr>
-    <tr><td><code>end</code> oder <code>Strg + Z</code></td><td>direkt zurück in den Privileged-Modus <code>#</code></td></tr>
-    <tr><td><code>?</code></td><td>zeigt alle möglichen Befehle bzw. Parameter</td></tr>
-    <tr><td><code>Tab</code></td><td>vervollständigt den Befehl</td></tr>
-    <tr><td><code>no …</code></td><td>macht einen Befehl rückgängig, z. B. <code>no shutdown</code></td></tr>
-    <tr><td><code>do …</code></td><td><code>show</code>-Befehle aus dem Konfigurationsmodus, z. B. <code>do show ip int brief</code></td></tr>
-  </table>
-  <p>Abkürzen ist erlaubt, solange eindeutig: <code>conf t</code>, <code>int g0/0</code>, <code>sh ip int br</code>, <code>no shut</code>.</p>
-
-  <h3>running-config vs. startup-config</h3>
-  <table>
-    <tr><th></th><th>running-config</th><th>startup-config</th></tr>
-    <tr><td>Speicherort</td><td>RAM</td><td>NVRAM</td></tr>
-    <tr><td>Inhalt</td><td>aktuelle, laufende Einstellungen</td><td>wird beim Start geladen</td></tr>
-    <tr><td>Nach Neustart</td><td>weg</td><td>bleibt</td></tr>
-  </table>
-  <div class="formula">R1# copy running-config startup-config &nbsp;(kurz: copy run start oder write)</div>
-  <div class="warn-box"><strong>Achtung:</strong> Jeder Befehl wirkt sofort, ist aber erst nach <code>copy run start</code> dauerhaft. Ohne Speichern ist nach <code>reload</code> alles weg.</div>
-</section>
-
-<!-- ============================================== -->
-<!-- HAUPTTHEMA 3: GRUNDKONFIGURATION -->
-<!-- ============================================== -->
-<section id="basis" class="major">
-  <h2><span class="num">03</span> Grundkonfiguration und Absichern</h2>
-  <p class="lead">Diese Befehle kommen auf jeden Router und jeden Switch, bevor irgendetwas anderes passiert: Name, Passwörter, Banner, Speichern.</p>
-
-<pre><code>Router&gt; enable
-Router# configure terminal
-Router(config)# hostname R1
-R1(config)# no ip domain-lookup              ! Tippfehler werden nicht als DNS-Name gesucht
-R1(config)# enable secret class               ! Passwort für den #-Modus (verschlüsselt)
-R1(config)# line console 0
-R1(config-line)# password cisco
-R1(config-line)# login
-R1(config-line)# exit
-R1(config)# line vty 0 4                      ! Fernzugriff (Telnet/SSH)
-R1(config-line)# password cisco
-R1(config-line)# login
-R1(config-line)# exit
-R1(config)# service password-encryption       ! Klartext-Passwörter in der Config verschleiern
-R1(config)# banner motd #Nur fuer Befugte!#
-R1(config)# end
-R1# copy running-config startup-config</code></pre>
-
-  <h3>enable password vs. enable secret</h3>
-  <ul>
-    <li><code>enable password</code>: steht im Klartext in der Config</li>
-    <li><code>enable secret</code>: wird als Hash gespeichert, <strong>immer diese Variante nehmen</strong>. Sind beide gesetzt, gilt secret</li>
-    <li><code>login</code> unter der Line nicht vergessen, sonst wird das Passwort nie abgefragt</li>
-  </ul>
-
-  <h3>SSH statt Telnet</h3>
-  <p>Telnet überträgt alles im Klartext, SSH verschlüsselt. SSH braucht einen Domainnamen, einen RSA-Schlüssel und einen lokalen Benutzer:</p>
-<pre><code>R1(config)# ip domain-name schule.local
-R1(config)# crypto key generate rsa           ! Schlüssellänge: 1024
-R1(config)# username admin secret geheim
-R1(config)# ip ssh version 2
-R1(config)# line vty 0 4
-R1(config-line)# transport input ssh
-R1(config-line)# login local                  ! Benutzer + Passwort aus der lokalen Liste</code></pre>
-  <p>Verbinden vom PC (Command Prompt): <code>ssh -l admin 192.168.1.1</code></p>
-</section>
-
-<!-- ============================================== -->
-<!-- HAUPTTHEMA 4: INTERFACES -->
-<!-- ============================================== -->
-<section id="interfaces" class="major">
-  <h2><span class="num">04</span> Router-Interfaces, PCs und Switch-IP</h2>
-  <p class="lead">Jedes Router-Interface ist das Tor zu genau einem Netz und braucht eine IP aus diesem Netz. Diese IP tragen die PCs dahinter als Standard-Gateway ein.</p>
-
-  <h3>Router-Interface einstellen</h3>
-<pre><code>R1(config)# interface g0/0
-R1(config-if)# description LAN Verwaltung
-R1(config-if)# ip address 192.168.10.1 255.255.255.0
-R1(config-if)# no shutdown
-R1(config-if)# exit</code></pre>
-  <div class="key-box"><strong>Kernidee:</strong> Pro Router-Interface ein eigenes Netz. Zwei Interfaces im selben Netz lehnt der Router ab („overlaps with …“).</div>
-
-  <h3>Serielle Verbindung zwischen zwei Routern</h3>
-<pre><code>R1(config)# interface s0/0/0
-R1(config-if)# ip address 10.0.0.1 255.255.255.252
-R1(config-if)# clock rate 64000               ! NUR auf der DCE-Seite
-R1(config-if)# no shutdown</code></pre>
-  <ul>
-    <li>Die <strong>DCE-Seite</strong> gibt den Takt vor (Uhr-Symbol am Kabel in Packet Tracer). Welche Seite DCE ist: <code>show controllers s0/0/0</code></li>
-    <li>Transfernetze zwischen zwei Routern als <strong>/30</strong> (255.255.255.252): genau 2 nutzbare Adressen</li>
-  </ul>
-
-  <h3>PC einstellen (Packet Tracer: Desktop → IP Configuration)</h3>
-  <table>
-    <tr><th>Feld</th><th>Beispiel</th><th>Hinweis</th></tr>
-    <tr><td>IP-Adresse</td><td>192.168.10.10</td><td>frei im Netz, nicht Netz- oder Broadcastadresse</td></tr>
-    <tr><td>Subnetzmaske</td><td>255.255.255.0</td><td>wie am Router-Interface</td></tr>
-    <tr><td>Default Gateway</td><td>192.168.10.1</td><td>IP des Router-Interfaces im <strong>eigenen</strong> Netz</td></tr>
-    <tr><td>DNS-Server</td><td>z. B. 192.168.10.5</td><td>nur nötig für Namen</td></tr>
-  </table>
-  <p>Oder „DHCP“ anklicken, wenn ein DHCP-Server im Netz ist.</p>
-
-  <h3>Verwaltungs-IP am Switch (SVI)</h3>
-  <p>Ein Layer-2-Switch braucht keine IP zum Weiterleiten. Eine IP bekommt er nur, damit man ihn per Telnet/SSH erreicht:</p>
-<pre><code>S1(config)# interface vlan 1
-S1(config-if)# ip address 192.168.10.2 255.255.255.0
-S1(config-if)# no shutdown
-S1(config-if)# exit
-S1(config)# ip default-gateway 192.168.10.1   ! damit er aus anderen Netzen erreichbar ist</code></pre>
-</section>
-
-<!-- ============================================== -->
-<!-- HAUPTTHEMA 5: VLAN -->
-<!-- ============================================== -->
-<section id="vlan" class="major">
-  <h2><span class="num">05</span> VLAN und Trunk</h2>
-  <p class="lead">Ein VLAN teilt einen physischen Switch in mehrere logische Switches. Jedes VLAN ist eine eigene Broadcast-Domäne und ein eigenes IP-Netz. Zwischen VLANs geht nichts ohne Router.</p>
-
-  <h3>Warum VLANs?</h3>
-  <div class="pros-cons">
-    <div class="pros">
-      <h4>Vorteile</h4>
-      <ul>
-        <li>Sicherheit: Abteilungen sind getrennt</li>
-        <li>Kleinere Broadcast-Domänen, weniger Last</li>
-        <li>Flexibel: Zuordnung per Befehl, nicht per Kabel</li>
-        <li>Spart Hardware (ein Switch statt mehrerer)</li>
-      </ul>
-    </div>
-    <div class="cons">
-      <h4>Nachteile</h4>
-      <ul>
-        <li>Für Verkehr zwischen VLANs ist ein Router oder Layer-3-Switch nötig</li>
-        <li>Mehr Konfigurationsaufwand, mehr Fehlerquellen</li>
-      </ul>
+<main>
+<!-- START -->
+<section class="view on" id="v-start">
+  <div class="hero">
+    <div style="opacity:.85;font-weight:600;position:relative;z-index:1">IT-H Klassenarbeit · Netze Teil 2</div>
+    <h2 style="position:relative;z-index:1">Cisco: verkabeln, einstellen, routen</h2>
+    <div class="cd">
+      <div><b>10</b><span>Themen im Lernzettel</span></div>
+      <div><b id="cdCli">0</b><span>Befehle im CLI-Trainer</span></div>
+      <div><b>🖧</b><span>Packet Tracer + CLI</span></div>
     </div>
   </div>
-
-  <h3>Access-Port vs. Trunk-Port</h3>
-  <table>
-    <tr><th></th><th>Access-Port</th><th>Trunk-Port</th></tr>
-    <tr><td>Gehört zu</td><td>genau <strong>einem</strong> VLAN</td><td><strong>mehreren</strong> VLANs</td></tr>
-    <tr><td>Angeschlossen</td><td>Endgerät (PC, Drucker)</td><td>Switch ↔ Switch, Switch ↔ Router</td></tr>
-    <tr><td>Frames</td><td>ohne Tag (untagged)</td><td>mit 802.1Q-Tag (tagged), außer Native VLAN</td></tr>
-  </table>
-
-  <h3>802.1Q-Tag im Ethernet-Frame</h3>
-  <p>Auf dem Trunk wird zwischen Quell-MAC und Type ein 4-Byte-Tag eingefügt, damit der nächste Switch weiß, zu welchem VLAN der Frame gehört:</p>
-  <div class="frame-visual">
-    <div class="bit mac">Ziel-MAC<small>6 Byte</small></div>
-    <div class="bit mac">Quell-MAC<small>6 Byte</small></div>
-    <div class="bit tag">802.1Q-Tag<small>4 Byte</small></div>
-    <div class="bit type">Type<small>2 Byte</small></div>
-    <div class="bit data">Daten<small>46–1500 Byte</small></div>
-    <div class="bit fcs">FCS<small>4 Byte</small></div>
+  <h2 class="sectitle">So lernst du damit</h2>
+  <div class="tiles">
+    <div class="tile" data-go="wissen"><span class="step">1</span><div class="ic">📘</div><b>Lernzettel</b><span>10 Themen, einmal durchklicken</span></div>
+    <div class="tile" data-go="karten"><span class="step">2</span><div class="ic">🃏</div><b>Karteikarten</b><span>bis alle auf „Wusste ich“ stehen</span></div>
+    <div class="tile" data-go="cli"><span class="step">3</span><div class="ic">⌨️</div><b>CLI-Trainer</b><span>Befehle tippen wie am Router, das ist der größte Brocken</span></div>
+    <div class="tile" data-go="quiz"><span class="step">4</span><div class="ic">❓</div><b>Quiz</b><span>Verständnis prüfen</span></div>
+    <div class="tile" data-go="ip"><span class="step">5</span><div class="ic">🔢</div><b>Subnetz-Trainer</b><span>Adressplan, Wildcard, Transfernetz</span></div>
+    <div class="tile" data-go="ka"><span class="step">6</span><div class="ic">📝</div><b>Probe-KA</b><span>erst auf Papier, dann Lösung aufklappen</span></div>
   </div>
-  <ul>
-    <li>TPID = <code>0x8100</code> (zeigt: hier kommt ein VLAN-Tag)</li>
-    <li>VLAN-ID = <strong>12 Bit</strong> → 4096 Werte, nutzbar <strong>1 bis 4094</strong></li>
-    <li>Priorität (PCP) 3 Bit für QoS</li>
-    <li>Max. Framegröße steigt von 1518 auf 1522 Byte, die FCS wird neu berechnet</li>
-  </ul>
-
-  <h3>Native VLAN</h3>
-  <p>Frames aus dem Native VLAN laufen <strong>ohne Tag</strong> über den Trunk. Standard ist VLAN 1. Auf beiden Seiten eines Trunks muss das gleiche Native VLAN eingestellt sein, sonst gibt es „native VLAN mismatch“. Aus Sicherheitsgründen ein ungenutztes VLAN (z. B. 99) als Native VLAN nehmen.</p>
-
-  <h3>Befehle: VLANs anlegen und Ports zuweisen</h3>
-<pre><code>S1(config)# vlan 10
-S1(config-vlan)# name Verwaltung
-S1(config-vlan)# vlan 20
-S1(config-vlan)# name Schueler
-S1(config-vlan)# exit
-
-S1(config)# interface fa0/1
-S1(config-if)# switchport mode access
-S1(config-if)# switchport access vlan 10
-
-S1(config)# interface range fa0/11 - 20        ! viele Ports auf einmal
-S1(config-if-range)# switchport mode access
-S1(config-if-range)# switchport access vlan 20</code></pre>
-
-  <h3>Befehle: Trunk einrichten</h3>
-<pre><code>S1(config)# interface g0/1
-S1(config-if)# switchport mode trunk
-S1(config-if)# switchport trunk native vlan 99
-S1(config-if)# switchport trunk allowed vlan 10,20,99</code></pre>
-
-  <h3>Prüfen</h3>
-  <table>
-    <tr><th>Befehl</th><th>Zeigt</th></tr>
-    <tr><td><code>show vlan brief</code></td><td>alle VLANs und welche Access-Ports drin sind (Trunks stehen hier <strong>nicht</strong>)</td></tr>
-    <tr><td><code>show interfaces trunk</code></td><td>Trunk-Ports, Native VLAN, erlaubte VLANs</td></tr>
-    <tr><td><code>show interfaces fa0/1 switchport</code></td><td>Modus und VLAN eines Ports</td></tr>
-  </table>
-  <div class="warn-box"><strong>Achtung:</strong> VLANs müssen auf <strong>jedem</strong> Switch angelegt sein, über den sie laufen, und auf dem Trunk erlaubt sein. Gleiche VLAN-Nummer = gleiches Netz, egal an welchem Switch.</div>
+  <div class="card" style="margin-top:20px">
+    <h2>✅ Kann ich schon</h2>
+    <div class="bar"><div id="ckbar"></div></div>
+    <div class="small" id="cktxt" style="margin:6px 0 4px"></div>
+    <div id="checklist"></div>
+  </div>
+  <details class="card"><summary>Operatoren: was will die Aufgabe?</summary>
+    <table>
+      <tr><td><b>nennen</b></td><td>nur aufzählen</td></tr>
+      <tr><td><b>beschreiben</b></td><td>strukturiert in eigenen Worten</td></tr>
+      <tr><td><b>erklären / erläutern</b></td><td>Zusammenhang, das „warum“</td></tr>
+      <tr><td><b>begründen</b></td><td>auf Regel oder Ursache zurückführen</td></tr>
+      <tr><td><b>konfigurieren / angeben</b></td><td>die Befehle in richtiger Reihenfolge, mit Prompt</td></tr>
+      <tr><td><b>skizzieren</b></td><td>auf das Wesentliche reduziert zeichnen (Geräte, Kabel, Interfaces, IPs)</td></tr>
+    </table>
+  </details>
 </section>
 
-<!-- ============================================== -->
-<!-- HAUPTTHEMA 6: INTER-VLAN-ROUTING -->
-<!-- ============================================== -->
-<section id="intervlan" class="major">
-  <h2><span class="num">06</span> Inter-VLAN-Routing</h2>
-  <p class="lead">Damit PCs aus VLAN 10 mit PCs aus VLAN 20 reden können, muss ein Router (Schicht 3) dazwischen. Jedes VLAN braucht ein Gateway mit einer IP aus seinem Netz.</p>
+<!-- WISSEN -->
+<section class="view" id="v-wissen">
+  <div class="ttabs" id="ttabs"></div>
 
-  <h3>Drei Varianten</h3>
-  <table>
-    <tr><th>Variante</th><th>Aufbau</th><th>Bewertung</th></tr>
-    <tr><td>Klassisch (Legacy)</td><td>ein physisches Router-Interface pro VLAN, je ein Access-Port am Switch</td><td>einfach, aber verbraucht viele Ports</td></tr>
-    <tr><td><strong>Router-on-a-Stick</strong></td><td>ein Trunk zum Router, darauf je VLAN ein <strong>Subinterface</strong></td><td>spart Ports, Standard im Unterricht; ein Kabel = Engpass</td></tr>
-    <tr><td>Layer-3-Switch</td><td>Switch routet selbst über SVIs (<code>interface vlan 10</code>)</td><td>am schnellsten, teurer Switch</td></tr>
-  </table>
+  <!-- 1 Verkabelung -->
+  <div class="topic card" data-t="1" data-c="--c-kab" data-name="Verkabelung">
+    <div class="merk">Gleiche Gruppe = <span>Crossover</span> · verschiedene Gruppen = <span>Straight-Through</span></div>
+    <div class="grid">
+      <div class="dn"><h4>Gruppe A: „Endpunkte“</h4>💻 PC · 🌐 Router · 🖨 Server</div>
+      <div class="dn"><h4>Gruppe B: „Verteiler“</h4>🔀 Switch · Hub</div>
+    </div>
+    <h3>Welches Kabel wohin?</h3>
+    <table>
+      <tr><th>Kabel</th><th>Verbindet</th><th>Packet Tracer</th></tr>
+      <tr><td><b>Straight-Through</b> (1:1)</td><td>PC ↔ Switch · Router ↔ Switch</td><td>schwarz, durchgezogen</td></tr>
+      <tr><td><b>Crossover</b> (gekreuzt)</td><td>Switch ↔ Switch · PC ↔ PC · Router ↔ Router · <b>PC ↔ Router</b></td><td>schwarz, gestrichelt</td></tr>
+      <tr><td><b>Konsole</b> (Rollover)</td><td>PC (RS232/USB) → Console-Port, Konfiguration ohne IP</td><td>hellblau</td></tr>
+      <tr><td><b>Serial DCE/DTE</b></td><td>Router ↔ Router (WAN)</td><td>rot, Uhr am DCE-Ende</td></tr>
+      <tr><td><b>Glasfaser</b></td><td>Switch ↔ Switch über weite Strecken</td><td>orange</td></tr>
+    </table>
+    <div class="key"><b>Auto-MDIX:</b> Moderne Geräte erkennen das Kabel und kreuzen selbst. In der KA trotzdem das „richtige“ Kabel nennen.</div>
+    <h3>Interface-Namen</h3>
+    <div class="grid3">
+      <div class="dn"><h4><code>Fa0/1</code></h4>FastEthernet, Steckplatz 0, Port 1 · 100 Mbit/s</div>
+      <div class="dn"><h4><code>Gi0/0</code></h4>GigabitEthernet · 1 Gbit/s</div>
+      <div class="dn"><h4><code>Se0/0/0</code></h4>Serial (WAN) · Takt per <code>clock rate</code></div>
+    </div>
+    <h3>Link-Lämpchen</h3>
+    <div class="grid3">
+      <div class="dn"><h4>🟢 grün</h4>Link steht, Daten fließen.</div>
+      <div class="dn"><h4>🟠 orange</h4>Switch-Port startet noch (Spanning Tree), kurz warten.</div>
+      <div class="dn"><h4>🔴 rot</h4>Kein Link: am Router meist <code>no shutdown</code> vergessen, sonst Kabel oder Port falsch.</div>
+    </div>
+    <div class="key"><b>Merke:</b> Router-Interfaces sind ab Werk <b>aus</b> (administratively down). Switch-Ports sind ab Werk an.</div>
+  </div>
 
-  <h3>Router-on-a-Stick: Switch-Seite</h3>
-<pre><code>S1(config)# interface g0/1                     ! Port zum Router
-S1(config-if)# switchport mode trunk</code></pre>
+  <!-- 2 IOS -->
+  <div class="topic card" data-t="2" data-c="--c-ios" data-name="IOS-Modi">
+    <p>Cisco-Geräte stellt man über die Kommandozeile (CLI) ein. <b>Am Prompt erkennst du den Modus</b>, und jeder Befehl geht nur im passenden Modus.</p>
+    <div class="modes">
+      <div class="m"><b>R1&gt;</b>User EXEC</div><div class="ar">enable →</div>
+      <div class="m"><b>R1#</b>Privileged EXEC</div><div class="ar">conf t →</div>
+      <div class="m"><b>R1(config)#</b>Global Config</div><div class="ar">interface g0/0 →</div>
+      <div class="m"><b>R1(config-if)#</b>Interface</div>
+    </div>
+    <table>
+      <tr><th>Prompt</th><th>Modus</th><th>hinein mit</th><th>wofür</th></tr>
+      <tr><td><code>R1&gt;</code></td><td>User EXEC</td><td>Start</td><td>kaum etwas, ping</td></tr>
+      <tr><td><code>R1#</code></td><td>Privileged EXEC</td><td><code>enable</code></td><td><code>show</code>, speichern, <code>reload</code></td></tr>
+      <tr><td><code>R1(config)#</code></td><td>Global Config</td><td><code>configure terminal</code></td><td>hostname, Routen, VLANs, DHCP</td></tr>
+      <tr><td><code>R1(config-if)#</code></td><td>Interface</td><td><code>interface g0/0</code></td><td>IP-Adresse, <code>no shutdown</code></td></tr>
+      <tr><td><code>R1(config-subif)#</code></td><td>Subinterface</td><td><code>interface g0/0.10</code></td><td>Router-on-a-Stick</td></tr>
+      <tr><td><code>R1(config-line)#</code></td><td>Line</td><td><code>line console 0</code> / <code>line vty 0 4</code></td><td>Zugangspasswörter</td></tr>
+      <tr><td><code>R1(config-router)#</code></td><td>Routing</td><td><code>router ospf 1</code></td><td>dynamisches Routing</td></tr>
+      <tr><td><code>S1(config-vlan)#</code></td><td>VLAN</td><td><code>vlan 10</code></td><td>VLAN-Name</td></tr>
+    </table>
+    <h3>Bedienung</h3>
+    <div class="grid3">
+      <div class="dn"><h4>Zurück</h4><code>exit</code> = eine Ebene zurück<br><code>end</code> / <code>Strg+Z</code> = direkt zu <code>#</code></div>
+      <div class="dn"><h4>Hilfe</h4><code>?</code> zeigt alle Befehle/Parameter<br><code>Tab</code> vervollständigt</div>
+      <div class="dn"><h4>Rückgängig</h4><code>no</code> davor, z. B. <code>no shutdown</code>, <code>no ip address</code></div>
+      <div class="dn"><h4>show im config-Modus</h4><code>do show ip int brief</code></div>
+      <div class="dn"><h4>Abkürzen</h4><code>conf t</code> · <code>int g0/0</code> · <code>no shut</code> · <code>sh run</code> · <code>copy run start</code></div>
+      <div class="dn"><h4>Neustart</h4><code>reload</code> · Werkszustand: <code>erase startup-config</code> + <code>reload</code></div>
+    </div>
+    <h3>running-config vs. startup-config</h3>
+    <table>
+      <tr><th></th><th>running-config</th><th>startup-config</th></tr>
+      <tr><td>Speicher</td><td>RAM</td><td>NVRAM</td></tr>
+      <tr><td>Inhalt</td><td>was gerade läuft</td><td>wird beim Start geladen</td></tr>
+      <tr><td>nach Neustart</td><td class="con">weg</td><td class="pro">bleibt</td></tr>
+    </table>
+    <div class="merk"><span>copy running-config startup-config</span> (kurz: copy run start oder write)</div>
+  </div>
 
-  <h3>Router-on-a-Stick: Router-Seite</h3>
-<pre><code>R1(config)# interface g0/0
-R1(config-if)# no shutdown                     ! physisches Interface an, ohne IP
-R1(config-if)# exit
+  <!-- 3 Grundkonfiguration -->
+  <div class="topic card" data-t="3" data-c="--c-bas" data-name="Grundkonfiguration">
+    <p>Kommt auf <b>jeden</b> Router und Switch, bevor irgendetwas anderes passiert: Name, Passwörter, Banner, speichern.</p>
+<div class="cli"><span class="p">Router&gt;</span> enable
+<span class="p">Router#</span> configure terminal
+<span class="p">Router(config)#</span> hostname R1
+<span class="p">R1(config)#</span> no ip domain-lookup          <span class="c">! Tippfehler nicht als DNS-Name suchen</span>
+<span class="p">R1(config)#</span> enable secret class           <span class="c">! Passwort für #, als Hash</span>
+<span class="p">R1(config)#</span> line console 0
+<span class="p">R1(config-line)#</span> password cisco
+<span class="p">R1(config-line)#</span> login
+<span class="p">R1(config-line)#</span> exit
+<span class="p">R1(config)#</span> line vty 0 4                  <span class="c">! Fernzugriff Telnet/SSH</span>
+<span class="p">R1(config-line)#</span> password cisco
+<span class="p">R1(config-line)#</span> login
+<span class="p">R1(config-line)#</span> exit
+<span class="p">R1(config)#</span> service password-encryption   <span class="c">! Klartext-Passwörter verschleiern</span>
+<span class="p">R1(config)#</span> banner motd #Nur fuer Befugte!#
+<span class="p">R1(config)#</span> end
+<span class="p">R1#</span> copy running-config startup-config</div>
+    <div class="grid">
+      <div class="dn"><h4>enable password vs. enable secret</h4><div class="con">− password: Klartext in der Config</div><div class="pro">+ secret: als Hash gespeichert, immer diese nehmen</div>Sind beide gesetzt, gilt secret.</div>
+      <div class="dn"><h4><code>login</code> nicht vergessen</h4>Ohne <code>login</code> unter der Line wird das Passwort nie abgefragt.<br><code>login local</code> = Benutzer + Passwort aus der lokalen Liste (<code>username</code>).</div>
+    </div>
+    <h3>SSH statt Telnet</h3>
+    <p>Telnet schickt alles im Klartext, SSH verschlüsselt. SSH braucht: <b>Hostname, Domainname, RSA-Schlüssel, lokalen Benutzer</b>.</p>
+<div class="cli"><span class="p">R1(config)#</span> ip domain-name schule.local
+<span class="p">R1(config)#</span> crypto key generate rsa       <span class="c">! Länge 1024</span>
+<span class="p">R1(config)#</span> username admin secret geheim
+<span class="p">R1(config)#</span> ip ssh version 2
+<span class="p">R1(config)#</span> line vty 0 4
+<span class="p">R1(config-line)#</span> transport input ssh
+<span class="p">R1(config-line)#</span> login local</div>
+    <p>Vom PC (Command Prompt): <code>ssh -l admin 192.168.1.1</code></p>
+  </div>
 
-R1(config)# interface g0/0.10                  ! Subinterface für VLAN 10
-R1(config-subif)# encapsulation dot1Q 10
-R1(config-subif)# ip address 192.168.10.1 255.255.255.0
+  <!-- 4 Interfaces -->
+  <div class="topic card" data-t="4" data-c="--c-if" data-name="Interfaces &amp; PCs">
+    <div class="merk">Ein Router-Interface = <span>ein eigenes Netz</span> · seine IP = Gateway der PCs dahinter</div>
+    <h3>Router-Interface</h3>
+<div class="cli"><span class="p">R1(config)#</span> interface g0/0
+<span class="p">R1(config-if)#</span> description LAN Verwaltung
+<span class="p">R1(config-if)#</span> ip address 192.168.10.1 255.255.255.0
+<span class="p">R1(config-if)#</span> no shutdown</div>
+    <div class="key"><b>Zwei Interfaces im selben Netz?</b> Lehnt der Router ab („overlaps with …“).</div>
+    <h3>Serielle Verbindung Router ↔ Router</h3>
+<div class="cli"><span class="p">R1(config)#</span> interface s0/0/0
+<span class="p">R1(config-if)#</span> ip address 10.0.0.1 255.255.255.252
+<span class="p">R1(config-if)#</span> clock rate 64000              <span class="c">! NUR auf der DCE-Seite</span>
+<span class="p">R1(config-if)#</span> no shutdown</div>
+    <div class="grid">
+      <div class="dn"><h4>DCE-Seite</h4>gibt den Takt vor (Uhr-Symbol am Kabel). Prüfen: <code>show controllers s0/0/0</code></div>
+      <div class="dn"><h4>Transfernetz /30</h4>255.255.255.252: genau 2 nutzbare Adressen, eine pro Router.</div>
+    </div>
+    <h3>PC einstellen (Desktop → IP Configuration)</h3>
+    <table>
+      <tr><th>Feld</th><th>Beispiel</th><th>Achtung</th></tr>
+      <tr><td>IP-Adresse</td><td>192.168.10.10</td><td>nicht Netz- oder Broadcastadresse, nicht doppelt</td></tr>
+      <tr><td>Subnetzmaske</td><td>255.255.255.0</td><td>gleich wie am Router-Interface</td></tr>
+      <tr><td>Default Gateway</td><td>192.168.10.1</td><td>Router-IP im <b>eigenen</b> Netz</td></tr>
+      <tr><td>DNS-Server</td><td>192.168.10.5</td><td>nur für Namen nötig</td></tr>
+    </table>
+    <h3>Switch: Verwaltungs-IP (SVI)</h3>
+    <p>Ein Layer-2-Switch braucht keine IP zum Weiterleiten. Nur damit man ihn per Telnet/SSH erreicht:</p>
+<div class="cli"><span class="p">S1(config)#</span> interface vlan 1
+<span class="p">S1(config-if)#</span> ip address 192.168.10.2 255.255.255.0
+<span class="p">S1(config-if)#</span> no shutdown
+<span class="p">S1(config-if)#</span> exit
+<span class="p">S1(config)#</span> ip default-gateway 192.168.10.1</div>
+  </div>
 
-R1(config)# interface g0/0.20                  ! Subinterface für VLAN 20
-R1(config-subif)# encapsulation dot1Q 20
-R1(config-subif)# ip address 192.168.20.1 255.255.255.0
+  <!-- 5 VLAN -->
+  <div class="topic card" data-t="5" data-c="--c-vl" data-name="VLAN &amp; Trunk">
+    <div class="merk">1 VLAN = 1 <span>Broadcast-Domäne</span> = 1 <span>IP-Netz</span> · zwischen VLANs nur über Router</div>
+    <div class="grid">
+      <div class="dn"><h4>Warum VLANs?</h4>
+        <div class="pro">+ Sicherheit: Abteilungen getrennt</div><div class="pro">+ kleinere Broadcast-Domänen, weniger Last</div><div class="pro">+ flexibel: per Befehl statt per Kabel</div><div class="pro">+ ein Switch statt mehrerer</div>
+        <div class="con">− Router/L3-Switch für Verkehr zwischen VLANs nötig</div><div class="con">− mehr Konfiguration, mehr Fehlerquellen</div></div>
+      <div class="dn"><h4>Access vs. Trunk</h4>
+        <b>Access-Port:</b> genau <b>ein</b> VLAN, Endgerät dran, Frames ohne Tag.<br><br>
+        <b>Trunk-Port:</b> <b>viele</b> VLANs, Switch ↔ Switch oder Switch ↔ Router, Frames mit 802.1Q-Tag (außer Native VLAN).</div>
+    </div>
+    <h3>802.1Q-Tag im Frame</h3>
+    <div class="frame">
+      <div style="flex:1.2;background:#d0ebff"><b>Ziel-MAC</b><small>6 Byte</small></div>
+      <div style="flex:1.2;background:#d0ebff"><b>Quell-MAC</b><small>6 Byte</small></div>
+      <div style="flex:1;background:#e5dbff"><b>802.1Q-Tag</b><small>4 Byte</small></div>
+      <div style="flex:.8;background:#ffe8cc"><b>Type</b><small>2 Byte</small></div>
+      <div style="flex:2;background:#f3f4ff"><b>Daten</b><small>46–1500 Byte</small></div>
+      <div style="flex:.8;background:#d3f9d8"><b>FCS</b><small>4 Byte</small></div>
+    </div>
+    <ul>
+      <li>TPID <code>0x8100</code> = „hier kommt ein VLAN-Tag“</li>
+      <li>VLAN-ID <b>12 Bit</b> → nutzbar <b>1 bis 4094</b> · PCP 3 Bit = Priorität</li>
+      <li>Frame max. 1522 statt 1518 Byte, FCS wird neu berechnet</li>
+    </ul>
+    <div class="key"><b>Native VLAN:</b> läuft auf dem Trunk <b>ohne Tag</b>. Standard VLAN 1. Muss auf beiden Seiten gleich sein (sonst „native VLAN mismatch“). Sicherer: ungenutztes VLAN, z. B. 99.</div>
+    <h3>VLANs anlegen und Ports zuweisen</h3>
+<div class="cli"><span class="p">S1(config)#</span> vlan 10
+<span class="p">S1(config-vlan)#</span> name Verwaltung
+<span class="p">S1(config-vlan)#</span> vlan 20
+<span class="p">S1(config-vlan)#</span> name Schueler
+<span class="p">S1(config-vlan)#</span> exit
+<span class="p">S1(config)#</span> interface fa0/1
+<span class="p">S1(config-if)#</span> switchport mode access
+<span class="p">S1(config-if)#</span> switchport access vlan 10
+<span class="p">S1(config-if)#</span> exit
+<span class="p">S1(config)#</span> interface range fa0/11 - 20        <span class="c">! viele Ports auf einmal</span>
+<span class="p">S1(config-if-range)#</span> switchport mode access
+<span class="p">S1(config-if-range)#</span> switchport access vlan 20</div>
+    <h3>Trunk</h3>
+<div class="cli"><span class="p">S1(config)#</span> interface g0/1
+<span class="p">S1(config-if)#</span> switchport mode trunk
+<span class="p">S1(config-if)#</span> switchport trunk native vlan 99
+<span class="p">S1(config-if)#</span> switchport trunk allowed vlan 10,20,99</div>
+    <h3>Prüfen</h3>
+    <table>
+      <tr><th>Befehl</th><th>zeigt</th></tr>
+      <tr><td><code>show vlan brief</code></td><td>VLANs + Access-Ports (Trunks stehen hier <b>nicht</b>)</td></tr>
+      <tr><td><code>show interfaces trunk</code></td><td>Trunks, Native VLAN, erlaubte VLANs</td></tr>
+      <tr><td><code>show interfaces fa0/1 switchport</code></td><td>Modus und VLAN eines Ports</td></tr>
+    </table>
+    <div class="key"><b>KA-Falle:</b> Ein VLAN muss auf <b>jedem</b> Switch angelegt sein, über den es läuft, und auf dem Trunk erlaubt sein. Gleiche VLAN-Nummer = gleiches Netz, egal an welchem Switch.</div>
+  </div>
 
-R1(config)# interface g0/0.99                  ! Native VLAN
-R1(config-subif)# encapsulation dot1Q 99 native</code></pre>
-  <ul>
-    <li>Nummer des Subinterfaces (<code>.10</code>) ist frei wählbar, aber gleich wie das VLAN ist übersichtlich</li>
-    <li><code>encapsulation dot1Q</code> muss <strong>vor</strong> der IP-Adresse kommen</li>
-    <li>PCs in VLAN 10 bekommen Gateway 192.168.10.1, PCs in VLAN 20 bekommen 192.168.20.1</li>
-  </ul>
+  <!-- 6 Inter-VLAN -->
+  <div class="topic card" data-t="6" data-c="--c-iv" data-name="Inter-VLAN-Routing">
+    <p>PCs in VLAN 10 und VLAN 20 sind in verschiedenen Netzen. Damit sie sich erreichen, muss ein <b>Router (Schicht 3)</b> dazwischen, mit je einem Gateway pro VLAN.</p>
+    <svg class="dg" viewBox="0 0 460 250" role="img" aria-label="Router-on-a-Stick" style="max-width:560px;margin:8px auto">
+      <rect class="box" x="180" y="14" width="100" height="44" rx="10"/><text x="230" y="34" text-anchor="middle" font-weight="700" font-size="14">R1</text><text x="230" y="50" text-anchor="middle" font-size="10" class="mute">g0/0.10 · g0/0.20</text>
+      <line x1="230" y1="58" x2="230" y2="112" stroke="#ae3ec9" stroke-width="5"/>
+      <text x="240" y="82" font-size="11" font-weight="700" fill="#ae3ec9">Trunk (802.1Q)</text><text x="240" y="96" font-size="10" class="mute">VLAN 10 + 20 getaggt</text>
+      <rect x="150" y="112" width="160" height="40" rx="10" fill="#f3f0ff" stroke="#7048e8" stroke-width="2"/><text x="230" y="137" text-anchor="middle" font-weight="700" font-size="14">S1</text>
+      <line x1="175" y1="152" x2="70" y2="192" stroke="#1c7ed6" stroke-width="2.5"/><line x1="200" y1="152" x2="170" y2="192" stroke="#1c7ed6" stroke-width="2.5"/>
+      <line x1="260" y1="152" x2="290" y2="192" stroke="#2b8a3e" stroke-width="2.5"/><line x1="285" y1="152" x2="390" y2="192" stroke="#2b8a3e" stroke-width="2.5"/>
+      <rect class="vl10" x="30" y="192" width="80" height="34" rx="8" stroke-width="1.5"/><text x="70" y="213" text-anchor="middle" font-size="12" font-weight="600">PC1</text>
+      <rect class="vl10" x="130" y="192" width="80" height="34" rx="8" stroke-width="1.5"/><text x="170" y="213" text-anchor="middle" font-size="12" font-weight="600">PC2</text>
+      <rect class="vl20" x="250" y="192" width="80" height="34" rx="8" stroke-width="1.5"/><text x="290" y="213" text-anchor="middle" font-size="12" font-weight="600">PC3</text>
+      <rect class="vl20" x="350" y="192" width="80" height="34" rx="8" stroke-width="1.5"/><text x="390" y="213" text-anchor="middle" font-size="12" font-weight="600">PC4</text>
+      <text x="120" y="244" text-anchor="middle" font-size="11" fill="#1c7ed6" font-weight="700">VLAN 10 · 192.168.10.0/24 · GW .1</text>
+      <text x="340" y="244" text-anchor="middle" font-size="11" fill="#2b8a3e" font-weight="700">VLAN 20 · 192.168.20.0/24 · GW .1</text>
+    </svg>
+    <h3>Drei Varianten</h3>
+    <div class="grid3">
+      <div class="dn"><h4>Klassisch</h4>ein Router-Interface pro VLAN, je ein Access-Port am Switch.<div class="pro">+ einfach</div><div class="con">− braucht viele Ports</div></div>
+      <div class="dn"><h4>Router-on-a-Stick</h4>ein Trunk zum Router, darauf je VLAN ein <b>Subinterface</b>.<div class="pro">+ spart Ports</div><div class="con">− ein Kabel = Engpass</div></div>
+      <div class="dn"><h4>Layer-3-Switch</h4>Switch routet selbst über SVIs.<div class="pro">+ am schnellsten</div><div class="con">− teurer Switch</div></div>
+    </div>
+    <h3>Router-on-a-Stick</h3>
+<div class="cli"><span class="c">! Switch: Port zum Router als Trunk</span>
+<span class="p">S1(config)#</span> interface g0/1
+<span class="p">S1(config-if)#</span> switchport mode trunk
 
-  <h3>Layer-3-Switch</h3>
-<pre><code>MLS(config)# ip routing                        ! Routing einschalten!
-MLS(config)# interface vlan 10
-MLS(config-if)# ip address 192.168.10.1 255.255.255.0
-MLS(config-if)# no shutdown
-MLS(config)# interface vlan 20
-MLS(config-if)# ip address 192.168.20.1 255.255.255.0
-MLS(config-if)# no shutdown</code></pre>
-  <div class="warn-box"><strong>Achtung:</strong> Ohne <code>ip routing</code> verhält sich der Layer-3-Switch wie ein normaler Switch und routet nicht.</div>
-</section>
+<span class="c">! Router: physisches Interface an, OHNE IP</span>
+<span class="p">R1(config)#</span> interface g0/0
+<span class="p">R1(config-if)#</span> no shutdown
+<span class="p">R1(config-if)#</span> exit
+<span class="p">R1(config)#</span> interface g0/0.10
+<span class="p">R1(config-subif)#</span> encapsulation dot1Q 10
+<span class="p">R1(config-subif)#</span> ip address 192.168.10.1 255.255.255.0
+<span class="p">R1(config-subif)#</span> exit
+<span class="p">R1(config)#</span> interface g0/0.20
+<span class="p">R1(config-subif)#</span> encapsulation dot1Q 20
+<span class="p">R1(config-subif)#</span> ip address 192.168.20.1 255.255.255.0</div>
+    <ol class="steps" style="--sc:#ae3ec9">
+      <li><code>encapsulation dot1Q</code> <b>vor</b> der IP-Adresse, sonst Fehlermeldung.</li>
+      <li>Subinterface-Nummer (<code>.10</code>) frei wählbar, gleiche Zahl wie das VLAN ist übersichtlich. Entscheidend ist die Zahl hinter <code>dot1Q</code>.</li>
+      <li>Native VLAN am Router: <code>encapsulation dot1Q 99 native</code></li>
+      <li>PCs in VLAN 10: Gateway 192.168.10.1 · PCs in VLAN 20: Gateway 192.168.20.1</li>
+    </ol>
+    <h3>Layer-3-Switch</h3>
+<div class="cli"><span class="p">MLS(config)#</span> ip routing                   <span class="c">! Routing einschalten!</span>
+<span class="p">MLS(config)#</span> interface vlan 10
+<span class="p">MLS(config-if)#</span> ip address 192.168.10.1 255.255.255.0
+<span class="p">MLS(config-if)#</span> no shutdown
+<span class="p">MLS(config)#</span> interface vlan 20
+<span class="p">MLS(config-if)#</span> ip address 192.168.20.1 255.255.255.0
+<span class="p">MLS(config-if)#</span> no shutdown</div>
+    <div class="key"><b>Ohne <code>ip routing</code></b> verhält sich der L3-Switch wie ein normaler Switch.</div>
+  </div>
 
-<!-- ============================================== -->
-<!-- HAUPTTHEMA 7: ROUTING -->
-<!-- ============================================== -->
-<section id="routing" class="major">
-  <h2><span class="num">07</span> Routing: statisch und dynamisch</h2>
-  <p class="lead">Ein Router kennt von sich aus nur die Netze, die direkt an seinen Interfaces hängen. Alle anderen Netze muss man ihm beibringen: per Hand (statisch) oder per Routing-Protokoll (dynamisch).</p>
-
-  <h3>Routingtabelle lesen</h3>
-<pre><code>R1# show ip route
-C    192.168.10.0/24 is directly connected, GigabitEthernet0/0
-L    192.168.10.1/32 is directly connected, GigabitEthernet0/0
+  <!-- 7 Routing -->
+  <div class="topic card" data-t="7" data-c="--c-rt" data-name="Routing">
+    <div class="merk">Router kennt nur <span>direkt angeschlossene</span> Netze · alles andere: statisch oder dynamisch beibringen</div>
+    <h3>Routingtabelle lesen</h3>
+<div class="cli"><span class="p">R1#</span> show ip route
+C    192.168.1.0/24 is directly connected, GigabitEthernet0/0
+L    192.168.1.1/32 is directly connected, GigabitEthernet0/0
 C    10.0.0.0/30 is directly connected, Serial0/0/0
-S    192.168.20.0/24 [1/0] via 10.0.0.2
+S    192.168.2.0/24 [1/0] via 10.0.0.2
 S*   0.0.0.0/0 [1/0] via 10.0.0.2
-O    172.16.0.0/16 [110/65] via 10.0.0.2, Serial0/0/0</code></pre>
-  <table>
-    <tr><th>Code</th><th>Bedeutung</th></tr>
-    <tr><td><code>C</code></td><td>Connected: direkt angeschlossenes Netz (kommt automatisch, sobald Interface up mit IP)</td></tr>
-    <tr><td><code>L</code></td><td>Local: die eigene IP des Interfaces (/32)</td></tr>
-    <tr><td><code>S</code> / <code>S*</code></td><td>Statische Route / statische Default-Route</td></tr>
-    <tr><td><code>R</code></td><td>gelernt über RIP</td></tr>
-    <tr><td><code>O</code></td><td>gelernt über OSPF</td></tr>
-  </table>
-  <p>In <code>[1/0]</code> steht <strong>[Administrative Distanz / Metrik]</strong>.</p>
-
-  <h3>Statische Route</h3>
-  <div class="formula">ip route ZIELNETZ MASKE NEXT-HOP-IP &nbsp;(oder Ausgangsinterface)</div>
-<pre><code>R1(config)# ip route 192.168.20.0 255.255.255.0 10.0.0.2
-R1(config)# ip route 192.168.20.0 255.255.255.0 s0/0/0     ! Variante mit Interface</code></pre>
-  <ul>
-    <li>Zielnetz = <strong>Netzadresse</strong> des entfernten Netzes, nicht die IP eines PCs</li>
-    <li>Next Hop = IP des <strong>nächsten</strong> Routers, also im Transfernetz direkt gegenüber</li>
-  </ul>
-
-  <h3>Default-Route</h3>
-  <div class="formula">ip route 0.0.0.0 0.0.0.0 NEXT-HOP-IP</div>
-  <p>„Alles, was ich nicht kenne, schicke ich dorthin.“ Typisch am Router Richtung Internet oder in einem Stub-Netz mit nur einem Ausgang.</p>
-
-  <div class="warn-box"><strong>Rückweg nicht vergessen!</strong> Wenn R1 eine Route zu Netz B hat, braucht R2 auch eine Route zurück zu Netz A. Sonst kommt der ping an, aber die Antwort findet nicht zurück („Request timed out“).</div>
-
-  <h3>Longest Match</h3>
-  <p>Passen mehrere Routen auf ein Ziel, gewinnt die mit dem <strong>längsten Präfix</strong> (der genaueste Eintrag).</p>
-  <div class="key-box"><strong>Beispiel:</strong> Ziel 10.1.2.3. Einträge 10.0.0.0/8 via R2, 10.1.0.0/16 via R3, 0.0.0.0/0 via R4. Alle passen, gewählt wird <strong>10.1.0.0/16 → R3</strong>, weil /16 länger ist als /8 und /0.</div>
-
-  <h3>Administrative Distanz (Vertrauenswert)</h3>
-  <table>
-    <tr><th>Quelle</th><th>AD</th></tr>
-    <tr><td>Connected</td><td>0</td></tr>
-    <tr><td>Statisch</td><td>1</td></tr>
-    <tr><td>OSPF</td><td>110</td></tr>
-    <tr><td>RIP</td><td>120</td></tr>
-  </table>
-  <p>Kennt der Router dasselbe Netz aus zwei Quellen, nimmt er die mit der <strong>kleineren</strong> AD.</p>
-
-  <h3>Statisch vs. dynamisch</h3>
-  <div class="pros-cons">
-    <div class="pros">
-      <h4>Statisch</h4>
-      <ul>
-        <li>+ kein Protokoll-Overhead, sicher, vorhersehbar</li>
-        <li>+ gut für kleine Netze und Default-Routen</li>
-        <li>− jede Änderung per Hand</li>
-        <li>− fällt ein Weg aus, wird nicht umgeleitet</li>
-      </ul>
+O    172.16.0.0/16 [110/65] via 10.0.0.2, Serial0/0/0</div>
+    <div class="grid3">
+      <div class="dn"><h4>C · L</h4>Connected = direkt dran (automatisch, sobald Interface up + IP). Local = eigene IP (/32).</div>
+      <div class="dn"><h4>S · S*</h4>statische Route · statische Default-Route</div>
+      <div class="dn"><h4>R · O</h4>über RIP · über OSPF gelernt. <code>[110/65]</code> = [AD / Metrik]</div>
     </div>
-    <div class="cons">
-      <h4>Dynamisch (RIP, OSPF)</h4>
-      <ul>
-        <li>+ Router tauschen Routen selbst aus</li>
-        <li>+ passt sich bei Ausfall automatisch an</li>
-        <li>− Bandbreite und CPU für Updates</li>
-        <li>− komplexer, mögliche Fehlkonfiguration</li>
-      </ul>
+    <h3>Statische Route</h3>
+    <div class="merk"><span>ip route</span> ZIELNETZ MASKE NEXT-HOP</div>
+<div class="cli"><span class="p">R1(config)#</span> ip route 192.168.2.0 255.255.255.0 10.0.0.2
+<span class="p">R1(config)#</span> ip route 192.168.2.0 255.255.255.0 s0/0/0   <span class="c">! oder Ausgangsinterface</span>
+<span class="p">R1(config)#</span> ip route 0.0.0.0 0.0.0.0 10.0.0.2          <span class="c">! Default-Route</span></div>
+    <div class="grid">
+      <div class="dn"><h4>Zielnetz</h4>die <b>Netzadresse</b> des entfernten Netzes, nie die IP eines PCs.</div>
+      <div class="dn"><h4>Next Hop</h4>IP des <b>nächsten</b> Routers, im Transfernetz direkt gegenüber.</div>
     </div>
+    <div class="key"><b>Rückweg!</b> Hat R1 eine Route zu Netz B, braucht R2 eine Route zurück zu Netz A. Sonst kommt der ping an, die Antwort aber nicht zurück („Request timed out“).</div>
+    <h3>Welche Route gewinnt?</h3>
+    <ol class="steps" style="--sc:#0c8599">
+      <li><b>Longest Match:</b> das längste passende Präfix. Ziel 10.1.2.3, Einträge 10.0.0.0/8, 10.1.0.0/16, 0.0.0.0/0 → <b>10.1.0.0/16</b>.</li>
+      <li>Gleiches Netz aus zwei Quellen: kleinere <b>Administrative Distanz</b>: Connected 0 · Statisch 1 · OSPF 110 · RIP 120.</li>
+      <li>Gleiche Quelle: kleinere <b>Metrik</b> (RIP: Hops, OSPF: Kosten).</li>
+    </ol>
+    <h3>Statisch vs. dynamisch</h3>
+    <div class="grid">
+      <div class="dn"><h4>Statisch</h4><div class="pro">+ kein Overhead, sicher, vorhersehbar</div><div class="pro">+ ideal für kleine Netze, Default-Route</div><div class="con">− jede Änderung per Hand</div><div class="con">− kein Umleiten bei Ausfall</div></div>
+      <div class="dn"><h4>Dynamisch (RIP, OSPF)</h4><div class="pro">+ Router tauschen Routen selbst aus</div><div class="pro">+ passt sich bei Ausfall an</div><div class="con">− Bandbreite und CPU für Updates</div><div class="con">− komplexer</div></div>
+    </div>
+    <h3>RIP v2 · Distanzvektor · Metrik Hops (max. 15)</h3>
+<div class="cli"><span class="p">R1(config)#</span> router rip
+<span class="p">R1(config-router)#</span> version 2
+<span class="p">R1(config-router)#</span> no auto-summary
+<span class="p">R1(config-router)#</span> network 192.168.1.0     <span class="c">! jedes eigene, direkt angeschlossene Netz</span>
+<span class="p">R1(config-router)#</span> network 10.0.0.0
+<span class="p">R1(config-router)#</span> passive-interface g0/0  <span class="c">! keine Updates Richtung PCs</span></div>
+    <h3>OSPF · Link-State · Metrik Kosten (Bandbreite)</h3>
+<div class="cli"><span class="p">R1(config)#</span> router ospf 1               <span class="c">! Prozess-ID, nur lokal</span>
+<span class="p">R1(config-router)#</span> network 192.168.1.0 0.0.0.255 area 0
+<span class="p">R1(config-router)#</span> network 10.0.0.0 0.0.0.3 area 0
+<span class="p">R1(config-router)#</span> passive-interface g0/0</div>
+    <div class="merk">Wildcard = <span>255.255.255.255 − Maske</span> · /24 → 0.0.0.255 · /26 → 0.0.0.63 · /30 → 0.0.0.3</div>
+    <p class="small">Nachbarn prüfen: <code>show ip ospf neighbor</code> · gelernte Routen: <code>show ip route ospf</code></p>
   </div>
 
-  <h3>RIP v2 (Distanzvektor, Metrik = Hops, max. 15)</h3>
-<pre><code>R1(config)# router rip
-R1(config-router)# version 2
-R1(config-router)# no auto-summary
-R1(config-router)# network 192.168.10.0           ! jedes eigene, direkt angeschlossene Netz
-R1(config-router)# network 10.0.0.0
-R1(config-router)# passive-interface g0/0          ! keine Updates Richtung PCs</code></pre>
+  <!-- 8 DHCP -->
+  <div class="topic card" data-t="8" data-c="--c-dh" data-name="DHCP am Router">
+    <p>Der Router kann selbst DHCP-Server sein und verteilt die <b>4 Parameter</b>: IP-Adresse, Subnetzmaske, Standard-Gateway, DNS-Server.</p>
+<div class="cli"><span class="p">R1(config)#</span> ip dhcp excluded-address 192.168.10.1 192.168.10.9   <span class="c">! Router, Server, Drucker</span>
+<span class="p">R1(config)#</span> ip dhcp pool VLAN10
+<span class="p">R1(dhcp-config)#</span> network 192.168.10.0 255.255.255.0
+<span class="p">R1(dhcp-config)#</span> default-router 192.168.10.1
+<span class="p">R1(dhcp-config)#</span> dns-server 192.168.10.5</div>
+    <div class="grid">
+      <div class="dn"><h4>Ablauf DORA</h4>
+        <span class="bubble l">💻 <b>D</b>iscover (Broadcast): Gibt es einen DHCP-Server?</span>
+        <span class="bubble r">🗄 <b>O</b>ffer: Nimm 192.168.10.10!</span>
+        <span class="bubble l">💻 <b>R</b>equest: Die nehme ich.</span>
+        <span class="bubble r">🗄 <b>A</b>cknowledge: Gehört dir.</span><div class="clear"></div></div>
+      <div class="dn"><h4>Merke</h4>
+        • pro Netz/VLAN ein eigener Pool<br>
+        • <code>excluded-address</code> global, nicht im Pool<br>
+        • Prüfen: <code>show ip dhcp binding</code><br>
+        • Am PC: <code>ipconfig /renew</code><br>
+        • 169.254.x.x am PC = kein DHCP erreicht (APIPA)</div>
+    </div>
+    <div class="key"><b>DHCP-Server in anderem Netz?</b> Discover ist ein Broadcast und geht nicht durch Router. Am Gateway-Interface des Client-Netzes: <code>ip helper-address 192.168.99.5</code> (IP des Servers).</div>
+  </div>
 
-  <h3>OSPF (Link-State, Metrik = Kosten nach Bandbreite)</h3>
-<pre><code>R1(config)# router ospf 1                          ! 1 = Prozess-ID, nur lokal
-R1(config-router)# network 192.168.10.0 0.0.0.255 area 0
-R1(config-router)# network 10.0.0.0 0.0.0.3 area 0
-R1(config-router)# passive-interface g0/0</code></pre>
-  <div class="formula">Wildcard-Maske = 255.255.255.255 − Subnetzmaske</div>
-  <p>Beispiel: /24 → 0.0.0.255 · /26 → 0.0.0.63 · /30 → 0.0.0.3. Alle Router im selben Bereich nutzen <code>area 0</code>. Nachbarn prüfen mit <code>show ip ospf neighbor</code>.</p>
-</section>
-
-<!-- ============================================== -->
-<!-- HAUPTTHEMA 8: DHCP -->
-<!-- ============================================== -->
-<section id="dhcp" class="major">
-  <h2><span class="num">08</span> DHCP am Router</h2>
-  <p class="lead">Der Router kann selbst DHCP-Server sein und den PCs automatisch IP-Adresse, Subnetzmaske, Gateway und DNS-Server geben.</p>
-
-<pre><code>R1(config)# ip dhcp excluded-address 192.168.10.1 192.168.10.9   ! für Router, Server, Drucker
-R1(config)# ip dhcp pool VLAN10
-R1(dhcp-config)# network 192.168.10.0 255.255.255.0
-R1(dhcp-config)# default-router 192.168.10.1
-R1(dhcp-config)# dns-server 192.168.10.5</code></pre>
-  <ul>
-    <li>Pro Netz/VLAN einen eigenen Pool</li>
-    <li><code>excluded-address</code> kommt in die globale Konfiguration, nicht in den Pool</li>
-    <li>Ablauf DORA: <strong>D</strong>iscover (Broadcast) → <strong>O</strong>ffer → <strong>R</strong>equest → <strong>A</strong>cknowledge</li>
-    <li>Prüfen: <code>show ip dhcp binding</code> am Router, <code>ipconfig /renew</code> am PC</li>
-  </ul>
-  <div class="info-box"><strong>DHCP-Server in einem anderen Netz?</strong> DHCP-Discover ist ein Broadcast und geht nicht durch Router. Am Gateway-Interface des Client-Netzes deshalb ein Relay eintragen: <code>ip helper-address 192.168.99.5</code> (IP des DHCP-Servers).</div>
-  <div class="warn-box"><strong>APIPA:</strong> Bekommt ein PC eine 169.254.x.x-Adresse, hat er keinen DHCP-Server erreicht.</div>
-</section>
-
-<!-- ============================================== -->
-<!-- HAUPTTHEMA 9: KOMPLETTBEISPIEL -->
-<!-- ============================================== -->
-<section id="beispiel" class="major">
-  <h2><span class="num">09</span> Komplettbeispiel: zwei Router, drei Netze</h2>
-  <p class="lead">So sieht eine typische Aufgabe von vorne bis hinten aus: verkabeln, Adressplan, Router einstellen, Routen, testen.</p>
-
-  <div class="path"><span>PC-A</span><i>─</i><span>S1</span><i>─ g0/0</i><span>R1</span><i>s0/0/0 (DCE) ─── s0/0/0</i><span>R2</span><i>g0/0 ─</i><span>S2</span><i>─</i><span>PC-B</span></div>
-
-  <h3>1. Adressplan</h3>
-  <table>
-    <tr><th>Gerät</th><th>Interface</th><th>IP / Maske</th><th>Gateway</th></tr>
-    <tr><td>R1</td><td>g0/0</td><td>192.168.1.1 /24</td><td>–</td></tr>
-    <tr><td>R1</td><td>s0/0/0</td><td>10.0.0.1 /30</td><td>–</td></tr>
-    <tr><td>R2</td><td>s0/0/0</td><td>10.0.0.2 /30</td><td>–</td></tr>
-    <tr><td>R2</td><td>g0/0</td><td>192.168.2.1 /24</td><td>–</td></tr>
-    <tr><td>PC-A</td><td>NIC</td><td>192.168.1.10 /24</td><td>192.168.1.1</td></tr>
-    <tr><td>PC-B</td><td>NIC</td><td>192.168.2.10 /24</td><td>192.168.2.1</td></tr>
-  </table>
-
-  <h3>2. Verkabeln</h3>
-  <ul>
-    <li>PC ↔ Switch und Switch ↔ Router: Straight-Through</li>
-    <li>R1 ↔ R2: Serial DCE an R1 (dort kommt die <code>clock rate</code> hin)</li>
-  </ul>
-
-  <h3>3. R1 konfigurieren</h3>
-<pre><code>enable
+  <!-- 9 Komplettbeispiel -->
+  <div class="topic card" data-t="9" data-c="--c-bsp" data-name="Komplettbeispiel">
+    <p>Typische Aufgabe von vorne bis hinten: verkabeln, Adressplan, Router einstellen, Routen, testen.</p>
+    <svg class="dg" viewBox="0 0 620 170" role="img" aria-label="Zwei Router, drei Netze">
+      <rect class="box" x="10" y="50" width="70" height="40" rx="8"/><text x="45" y="75" text-anchor="middle" font-weight="700" font-size="13">PC-A</text>
+      <line x1="80" y1="70" x2="120" y2="70" stroke="#5c6b80" stroke-width="2.5"/>
+      <rect x="120" y="50" width="60" height="40" rx="8" fill="#f3f0ff" stroke="#7048e8" stroke-width="1.5"/><text x="150" y="75" text-anchor="middle" font-weight="700" font-size="13">S1</text>
+      <line x1="180" y1="70" x2="225" y2="70" stroke="#5c6b80" stroke-width="2.5"/>
+      <rect x="225" y="45" width="70" height="50" rx="10" fill="#e3fafc" stroke="#0c8599" stroke-width="2"/><text x="260" y="75" text-anchor="middle" font-weight="800" font-size="14">R1</text>
+      <line x1="295" y1="70" x2="345" y2="70" stroke="#d64545" stroke-width="3" stroke-dasharray="7 4"/>
+      <text x="320" y="60" text-anchor="middle" font-size="10" fill="#d64545" font-weight="700">Serial</text>
+      <rect x="345" y="45" width="70" height="50" rx="10" fill="#e3fafc" stroke="#0c8599" stroke-width="2"/><text x="380" y="75" text-anchor="middle" font-weight="800" font-size="14">R2</text>
+      <line x1="415" y1="70" x2="460" y2="70" stroke="#5c6b80" stroke-width="2.5"/>
+      <rect x="460" y="50" width="60" height="40" rx="8" fill="#f3f0ff" stroke="#7048e8" stroke-width="1.5"/><text x="490" y="75" text-anchor="middle" font-weight="700" font-size="13">S2</text>
+      <line x1="520" y1="70" x2="540" y2="70" stroke="#5c6b80" stroke-width="2.5"/>
+      <rect class="box" x="540" y="50" width="70" height="40" rx="8"/><text x="575" y="75" text-anchor="middle" font-weight="700" font-size="13">PC-B</text>
+      <text x="200" y="40" text-anchor="middle" font-size="10" class="mute">g0/0 .1</text>
+      <text x="300" y="108" text-anchor="middle" font-size="10" class="mute">s0/0/0 .1 (DCE)</text>
+      <text x="345" y="122" text-anchor="middle" font-size="10" class="mute">s0/0/0 .2</text>
+      <text x="438" y="40" text-anchor="middle" font-size="10" class="mute">g0/0 .1</text>
+      <rect x="10" y="135" width="250" height="24" rx="6" fill="#d3f9d8"/><text x="135" y="151" text-anchor="middle" font-size="11" font-weight="700" fill="#2b8a3e">LAN A · 192.168.1.0/24</text>
+      <rect x="270" y="135" width="100" height="24" rx="6" fill="#fde9e9"/><text x="320" y="151" text-anchor="middle" font-size="11" font-weight="700" fill="#c92a2a">10.0.0.0/30</text>
+      <rect x="380" y="135" width="230" height="24" rx="6" fill="#d0ebff"/><text x="495" y="151" text-anchor="middle" font-size="11" font-weight="700" fill="#1c7ed6">LAN B · 192.168.2.0/24</text>
+    </svg>
+    <h3>1 · Adressplan</h3>
+    <table>
+      <tr><th>Gerät</th><th>Interface</th><th>IP / Maske</th><th>Gateway</th></tr>
+      <tr><td>R1</td><td>g0/0</td><td>192.168.1.1 /24</td><td>–</td></tr>
+      <tr><td>R1</td><td>s0/0/0</td><td>10.0.0.1 /30</td><td>–</td></tr>
+      <tr><td>R2</td><td>s0/0/0</td><td>10.0.0.2 /30</td><td>–</td></tr>
+      <tr><td>R2</td><td>g0/0</td><td>192.168.2.1 /24</td><td>–</td></tr>
+      <tr><td>PC-A</td><td>NIC</td><td>192.168.1.10 /24</td><td>192.168.1.1</td></tr>
+      <tr><td>PC-B</td><td>NIC</td><td>192.168.2.10 /24</td><td>192.168.2.1</td></tr>
+    </table>
+    <h3>2 · Verkabeln</h3>
+    <p>PC ↔ Switch und Switch ↔ Router: Straight-Through. R1 ↔ R2: Serial, DCE an R1.</p>
+    <h3>3 · Konfigurieren</h3>
+    <div class="grid">
+<div class="cli">enable
 conf t
 hostname R1
 interface g0/0
@@ -961,10 +676,8 @@ interface s0/0/0
 exit
 ip route 192.168.2.0 255.255.255.0 10.0.0.2
 end
-copy run start</code></pre>
-
-  <h3>4. R2 konfigurieren</h3>
-<pre><code>enable
+copy run start</div>
+<div class="cli">enable
 conf t
 hostname R2
 interface g0/0
@@ -976,170 +689,561 @@ interface s0/0/0
 exit
 ip route 192.168.1.0 255.255.255.0 10.0.0.1
 end
-copy run start</code></pre>
-
-  <h3>5. Testen</h3>
-  <ol>
-    <li><code>show ip interface brief</code> auf beiden Routern: alle genutzten Interfaces <strong>up / up</strong></li>
-    <li>PC-A: <code>ping 192.168.1.1</code> (eigenes Gateway)</li>
-    <li>R1: <code>ping 10.0.0.2</code> (Router gegenüber)</li>
-    <li>PC-A: <code>ping 192.168.2.10</code> (Ziel)</li>
-    <li>Klappt es nicht: <code>tracert 192.168.2.10</code> zeigt, bis zu welchem Router es geht</li>
-  </ol>
-  <div class="key-box"><strong>Tipp:</strong> Immer von innen nach außen testen: eigenes Gateway → Transfernetz → fremdes Netz. So findet man die Stelle, an der es hakt.</div>
-</section>
-
-<!-- ============================================== -->
-<!-- HAUPTTHEMA 10: FEHLERSUCHE -->
-<!-- ============================================== -->
-<section id="fehler" class="major">
-  <h2><span class="num">10</span> Prüfen und Fehlersuche</h2>
-  <p class="lead">Die wichtigsten show-Befehle und die Fehler, die in Packet Tracer und in der Arbeit am häufigsten vorkommen.</p>
-
-  <h3>show-Befehle</h3>
-  <table>
-    <tr><th>Befehl</th><th>Wofür</th></tr>
-    <tr><td><code>show ip interface brief</code></td><td>alle Interfaces mit IP und Status auf einen Blick</td></tr>
-    <tr><td><code>show running-config</code></td><td>komplette aktuelle Konfiguration</td></tr>
-    <tr><td><code>show ip route</code></td><td>Routingtabelle</td></tr>
-    <tr><td><code>show vlan brief</code></td><td>VLANs und Access-Ports</td></tr>
-    <tr><td><code>show interfaces trunk</code></td><td>Trunks und erlaubte VLANs</td></tr>
-    <tr><td><code>show mac address-table</code></td><td>MAC-Tabelle des Switches</td></tr>
-    <tr><td><code>show ip dhcp binding</code></td><td>vergebene DHCP-Adressen</td></tr>
-    <tr><td><code>show ip ospf neighbor</code></td><td>OSPF-Nachbarn</td></tr>
-    <tr><td><code>show cdp neighbors</code></td><td>welche Cisco-Geräte an welchem Port hängen</td></tr>
-  </table>
-
-  <h3>Interface-Status lesen</h3>
-  <table>
-    <tr><th>Status / Protocol</th><th>Bedeutung</th><th>Lösung</th></tr>
-    <tr><td>up / up</td><td>alles gut</td><td>–</td></tr>
-    <tr><td>administratively down / down</td><td>Interface ausgeschaltet</td><td><code>no shutdown</code></td></tr>
-    <tr><td>down / down</td><td>kein Kabel oder Gegenseite aus</td><td>Kabel, Port, Gegenseite prüfen</td></tr>
-    <tr><td>up / down</td><td>Kabel ok, Schicht 2 klappt nicht</td><td>bei Serial: <code>clock rate</code> fehlt, Kapselung ungleich</td></tr>
-  </table>
-
-  <h3>Am PC (Command Prompt)</h3>
-  <table>
-    <tr><th>Befehl</th><th>Wofür</th></tr>
-    <tr><td><code>ipconfig</code> / <code>ipconfig /all</code></td><td>eigene IP, Maske, Gateway, MAC</td></tr>
-    <tr><td><code>ping ZIEL</code></td><td>erreichbar? (ICMP Echo Request / Reply)</td></tr>
-    <tr><td><code>tracert ZIEL</code></td><td>über welche Router geht der Weg?</td></tr>
-    <tr><td><code>arp -a</code></td><td>ARP-Tabelle (IP ↔ MAC)</td></tr>
-    <tr><td><code>telnet IP</code> / <code>ssh -l user IP</code></td><td>Fernzugriff auf Router/Switch</td></tr>
-  </table>
-
-  <h3>Typische Fehler</h3>
-  <div class="warn-box"><strong>1.</strong> <code>no shutdown</code> am Router-Interface vergessen.</div>
-  <div class="warn-box"><strong>2.</strong> Falsches oder fehlendes Default Gateway am PC, oder Gateway aus einem anderen Netz.</div>
-  <div class="warn-box"><strong>3.</strong> Subnetzmaske am PC und am Router unterschiedlich.</div>
-  <div class="warn-box"><strong>4.</strong> Statische Route nur in eine Richtung, Rückroute fehlt.</div>
-  <div class="warn-box"><strong>5.</strong> In <code>ip route</code> die IP eines PCs statt der Netzadresse, oder ein Next Hop, der nicht direkt erreichbar ist.</div>
-  <div class="warn-box"><strong>6.</strong> <code>clock rate</code> fehlt auf der DCE-Seite der seriellen Leitung.</div>
-  <div class="warn-box"><strong>7.</strong> PC-Port im falschen VLAN, VLAN auf dem zweiten Switch nicht angelegt oder auf dem Trunk nicht erlaubt.</div>
-  <div class="warn-box"><strong>8.</strong> Port zum Router nicht als Trunk eingestellt (Router-on-a-Stick), oder <code>encapsulation dot1Q</code> mit falscher VLAN-Nummer.</div>
-  <div class="warn-box"><strong>9.</strong> Falscher Kabeltyp, z. B. Straight-Through zwischen zwei Switches ohne Auto-MDIX.</div>
-  <div class="warn-box"><strong>10.</strong> Nicht gespeichert: nach <code>reload</code> ist alles weg.</div>
-  <div class="info-box"><strong>Erster ping „schlägt fehl“?</strong> Der erste ping in Packet Tracer verliert oft 1 Paket, weil erst ARP laufen muss. Einfach nochmal pingen.</div>
-</section>
-
-<!-- ============================================== -->
-<!-- REFRESHER -->
-<!-- ============================================== -->
-<div id="refresher">
-
-<div class="refresher-block">
-  <h2>Subnetting für den Adressplan <span class="tag">Refresher</span></h2>
-  <div class="refresher-grid">
-    <div class="refresher-card">
-      <h3>Rechenrezept</h3>
-      <ul>
-        <li>Hostbits n = 32 − Präfix</li>
-        <li>Hosts = 2ⁿ − 2</li>
-        <li>Blockgröße = 256 − Maskenwert</li>
-        <li>Netzadresse: alle Hostbits 0</li>
-        <li>Broadcast: alle Hostbits 1</li>
-        <li>Gateway üblich: erste nutzbare Adresse</li>
-      </ul>
+copy run start</div>
     </div>
-    <div class="refresher-card">
-      <h3>Beispiel 192.168.1.84 /26</h3>
-      <ul>
-        <li>Block 256 − 192 = 64 → Netze .0, .64, .128, .192</li>
-        <li>Netz 192.168.1.64</li>
-        <li>Hosts .65 bis .126 (62 Stück)</li>
-        <li>Broadcast 192.168.1.127</li>
-      </ul>
+    <h3>4 · Testen: von innen nach außen</h3>
+    <ol class="steps" style="--sc:#d9480f">
+      <li><code>show ip interface brief</code> auf beiden Routern: alles <b>up / up</b>?</li>
+      <li>PC-A: <code>ping 192.168.1.1</code> (eigenes Gateway)</li>
+      <li>R1: <code>ping 10.0.0.2</code> (Router gegenüber)</li>
+      <li>PC-A: <code>ping 192.168.2.10</code> (Ziel)</li>
+      <li>Klappt nicht? <code>tracert 192.168.2.10</code> zeigt, bis wohin es geht.</li>
+    </ol>
+  </div>
+
+  <!-- 10 Fehlersuche -->
+  <div class="topic card" data-t="10" data-c="--c-err" data-name="Fehlersuche">
+    <h3>show-Befehle</h3>
+    <table>
+      <tr><th>Befehl</th><th>wofür</th></tr>
+      <tr><td><code>show ip interface brief</code></td><td>alle Interfaces mit IP und Status</td></tr>
+      <tr><td><code>show running-config</code></td><td>komplette aktuelle Konfiguration</td></tr>
+      <tr><td><code>show ip route</code></td><td>Routingtabelle</td></tr>
+      <tr><td><code>show vlan brief</code></td><td>VLANs und Access-Ports</td></tr>
+      <tr><td><code>show interfaces trunk</code></td><td>Trunks und erlaubte VLANs</td></tr>
+      <tr><td><code>show mac address-table</code></td><td>MAC-Tabelle des Switches</td></tr>
+      <tr><td><code>show ip dhcp binding</code></td><td>vergebene DHCP-Adressen</td></tr>
+      <tr><td><code>show cdp neighbors</code></td><td>welches Cisco-Gerät an welchem Port</td></tr>
+    </table>
+    <h3>Status lesen</h3>
+<div class="cli"><span class="p">R1#</span> show ip interface brief
+Interface        IP-Address    OK? Method Status                Protocol
+GigabitEthernet0/0 192.168.1.1 YES manual up                    up
+GigabitEthernet0/1 unassigned  YES unset  administratively down down
+Serial0/0/0      10.0.0.1      YES manual up                    down</div>
+    <table>
+      <tr><th>Status / Protocol</th><th>heißt</th><th>Lösung</th></tr>
+      <tr><td>up / up</td><td>alles gut</td><td>–</td></tr>
+      <tr><td>administratively down / down</td><td>ausgeschaltet</td><td><code>no shutdown</code></td></tr>
+      <tr><td>down / down</td><td>kein Kabel, Gegenseite aus</td><td>Kabel, Port, Gegenseite</td></tr>
+      <tr><td>up / down</td><td>Kabel ok, Schicht 2 nicht</td><td>Serial: <code>clock rate</code> fehlt</td></tr>
+    </table>
+    <h3>Am PC</h3>
+    <div class="grid3">
+      <div class="dn"><h4><code>ipconfig /all</code></h4>IP, Maske, Gateway, MAC, DNS</div>
+      <div class="dn"><h4><code>ping</code> / <code>tracert</code></h4>erreichbar? (ICMP) · über welche Router?</div>
+      <div class="dn"><h4><code>arp -a</code></h4>ARP-Tabelle IP ↔ MAC</div>
+    </div>
+    <h3>Die 10 häufigsten Fehler</h3>
+    <ol class="steps" style="--sc:#e67700">
+      <li><code>no shutdown</code> am Router vergessen</li>
+      <li>Gateway am PC fehlt, ist falsch oder liegt in einem anderen Netz</li>
+      <li>Maske an PC und Router unterschiedlich</li>
+      <li>Route nur in eine Richtung, Rückweg fehlt</li>
+      <li>In <code>ip route</code> eine PC-IP statt der Netzadresse, oder Next Hop nicht direkt erreichbar</li>
+      <li><code>clock rate</code> fehlt auf der DCE-Seite</li>
+      <li>Port im falschen VLAN, VLAN auf zweitem Switch nicht angelegt oder auf dem Trunk nicht erlaubt</li>
+      <li>Port zum Router kein Trunk, oder <code>dot1Q</code> mit falscher VLAN-Nummer</li>
+      <li>Falscher Kabeltyp</li>
+      <li>Nicht gespeichert: nach <code>reload</code> alles weg</li>
+    </ol>
+    <div class="key"><b>Erster ping verliert ein Paket?</b> Normal: erst muss ARP laufen. Einfach nochmal pingen.</div>
+  </div>
+
+  <div class="tnav"><button class="btn ghost" id="tPrev">← Zurück</button><button class="btn" id="tNext">Weiter →</button></div>
+</section>
+
+<!-- KARTEIKARTEN -->
+<section class="view" id="v-karten">
+  <div class="card">
+    <div class="chips" id="fcChips"></div>
+    <div class="row" style="justify-content:space-between">
+      <span class="small" id="fcInfo"></span>
+      <span class="row"><label class="small"><input type="checkbox" id="fcOnlyOpen" checked> nur offene</label>
+      <button class="btn ghost" id="fcShuffle">Mischen</button><button class="btn ghost" id="fcReset">Zurücksetzen</button></span>
+    </div>
+    <div class="bar" style="margin-top:8px"><div id="fcBar"></div></div>
+    <div class="fc" id="fc"><div class="fcin">
+      <div class="face front"><span class="tag pill" id="fcTag1"></span><div class="q" id="fcQ"></div><div class="hint">Tippen zum Umdrehen</div></div>
+      <div class="face back"><span class="tag pill" id="fcTag2"></span><div class="a" id="fcA"></div></div>
+    </div></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn bad" id="fcNo">Nochmal</button>
+      <button class="btn ok" id="fcYes">Wusste ich</button>
     </div>
   </div>
-  <table>
-    <tr><th>Präfix</th><th>/24</th><th>/25</th><th>/26</th><th>/27</th><th>/28</th><th>/29</th><th>/30</th></tr>
-    <tr><td>Maske</td><td>.0</td><td>.128</td><td>.192</td><td>.224</td><td>.240</td><td>.248</td><td>.252</td></tr>
-    <tr><td>Block</td><td>256</td><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td></tr>
-    <tr><td>Hosts</td><td>254</td><td>126</td><td>62</td><td>30</td><td>14</td><td>6</td><td>2</td></tr>
-    <tr><td>Wildcard</td><td>.255</td><td>.127</td><td>.63</td><td>.31</td><td>.15</td><td>.7</td><td>.3</td></tr>
-  </table>
-  <h4>VLSM: größtes Netz zuerst</h4>
-  <p>192.168.10.0/24 für 100, 50 und 20 Hosts plus ein Transfernetz:</p>
-  <table>
-    <tr><th>Bedarf</th><th>Präfix</th><th>Netz</th><th>Hosts</th><th>Broadcast</th></tr>
-    <tr><td>100 Hosts</td><td>/25</td><td>192.168.10.0</td><td>.1 – .126</td><td>.127</td></tr>
-    <tr><td>50 Hosts</td><td>/26</td><td>192.168.10.128</td><td>.129 – .190</td><td>.191</td></tr>
-    <tr><td>20 Hosts</td><td>/27</td><td>192.168.10.192</td><td>.193 – .222</td><td>.223</td></tr>
-    <tr><td>Router ↔ Router</td><td>/30</td><td>192.168.10.224</td><td>.225 – .226</td><td>.227</td></tr>
-  </table>
-</div>
-
-<div class="refresher-block">
-  <h2>Geräte und Schichten <span class="tag">Refresher</span></h2>
-  <div class="refresher-grid">
-    <div class="refresher-card">
-      <h3>Switch (Schicht 2)</h3>
-      <p>Leitet nach <strong>MAC-Adresse</strong> weiter, lernt Quell-MACs in die MAC-Tabelle, flutet bei unbekanntem Ziel. Verbindet Geräte <strong>im selben Netz</strong>.</p>
-    </div>
-    <div class="refresher-card">
-      <h3>Router (Schicht 3)</h3>
-      <p>Leitet nach <strong>IP-Adresse</strong> weiter, verbindet <strong>verschiedene Netze</strong>, trennt Broadcast-Domänen. Ist das Standard-Gateway der PCs.</p>
-    </div>
-    <div class="refresher-card">
-      <h3>Beim Routing</h3>
-      <p>Die <strong>MAC-Adressen</strong> wechseln an jedem Router (Quelle = wer sendet, Ziel = nächster Empfänger). Die <strong>IP-Adressen</strong> bleiben von Anfang bis Ende gleich.</p>
-    </div>
-    <div class="refresher-card">
-      <h3>ARP</h3>
-      <p>Sucht zur bekannten IP die MAC. Liegt das Ziel in einem anderen Netz, fragt der PC nach der MAC des <strong>Gateways</strong>.</p>
-    </div>
-  </div>
-</div>
-
-</div>
-
-<!-- ============================================== -->
-<!-- MERKSÄTZE -->
-<!-- ============================================== -->
-<section id="merksaetze" class="summary">
-  <h2><span class="num" style="color:#FAC775;">★</span> Merksätze</h2>
-  <ul>
-    <li><strong>Kabel:</strong> gleiche Gruppe (PC/Router oder Switch/Switch) = Crossover, verschiedene = Straight-Through, Konfiguration ohne IP = Konsolenkabel</li>
-    <li><strong>Modi:</strong> <code>&gt;</code> → <code>enable</code> → <code>#</code> → <code>conf t</code> → <code>(config)#</code> → <code>interface …</code> → <code>(config-if)#</code></li>
-    <li><strong>Router-Interface:</strong> <code>ip address IP MASKE</code> + <code>no shutdown</code>, ein Netz pro Interface</li>
-    <li><strong>Speichern:</strong> <code>copy running-config startup-config</code>, sonst nach Neustart alles weg</li>
-    <li><strong>Serial:</strong> <code>clock rate 64000</code> nur auf der DCE-Seite, Transfernetz /30</li>
-    <li><strong>VLAN:</strong> eigenes Netz, eigene Broadcast-Domäne · Access = 1 VLAN, Trunk = viele VLANs mit 802.1Q-Tag</li>
-    <li><strong>802.1Q:</strong> 4 Byte nach der Quell-MAC, VLAN-ID 12 Bit (1–4094), Native VLAN läuft ohne Tag</li>
-    <li><strong>Router-on-a-Stick:</strong> Trunk zum Router, <code>interface g0/0.10</code> + <code>encapsulation dot1Q 10</code> + IP</li>
-    <li><strong>Statische Route:</strong> <code>ip route ZIELNETZ MASKE NEXT-HOP</code> · Default-Route <code>0.0.0.0 0.0.0.0</code> · Rückweg nicht vergessen</li>
-    <li><strong>Longest Match:</strong> längstes passendes Präfix gewinnt · bei Gleichstand kleinere AD (C 0, S 1, OSPF 110, RIP 120)</li>
-    <li><strong>OSPF:</strong> <code>network NETZ WILDCARD area 0</code>, Wildcard = 255.255.255.255 − Maske</li>
-    <li><strong>Testen:</strong> <code>show ip int brief</code>, dann ping von innen nach außen, <code>tracert</code> zeigt wo es hakt</li>
-  </ul>
 </section>
 
-<footer>
-  Lernzettel IT Hardware · Netze · Cisco IOS · VLAN · Routing
-</footer>
+<!-- QUIZ -->
+<section class="view" id="v-quiz">
+  <div class="card">
+    <div class="chips" id="qzChips"></div>
+    <div class="row" style="justify-content:space-between"><span class="small" id="qzInfo"></span><button class="btn ghost" id="qzRestart">Neu starten</button></div>
+    <h2 id="qzQ" style="margin-top:12px"></h2>
+    <div id="qzO"></div>
+    <div id="qzE"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="qzNext" style="display:none">Weiter</button></div>
+  </div>
+</section>
 
-</div>
+<!-- CLI-TRAINER -->
+<section class="view" id="v-cli">
+  <div class="card">
+    <h2>Tipp den Befehl wie am Router</h2>
+    <div class="small">Abkürzungen wie am echten Gerät sind erlaubt (<code>conf t</code>, <code>int g0/0</code>, <code>no shut</code>). Enter = prüfen.</div>
+    <div class="chips" id="cliChips" style="margin-top:12px"></div>
+    <div id="cliBox"></div>
+    <div class="small" style="margin-top:10px" id="cliStreak"></div>
+  </div>
+</section>
 
+<!-- SUBNETZ -->
+<section class="view" id="v-ip">
+  <div class="card">
+    <div class="chips" id="ipModes"></div>
+    <div id="ipBox"></div>
+    <div class="small" style="margin-top:10px" id="ipStreak"></div>
+  </div>
+</section>
+
+<!-- PROBE-KA -->
+<section class="view" id="v-ka">
+  <div class="card">
+    <h2>Probe-KA</h2>
+    <div class="small">Erst selbst auf Papier lösen (Befehle mit Prompt!), dann aufklappen.</div>
+  </div>
+  <div id="kaBox"></div>
+</section>
+
+<!-- GLOSSAR -->
+<section class="view" id="v-glossar">
+  <div class="card">
+    <h2>Begriffe &amp; Abkürzungen</h2>
+    <input type="text" id="glSearch" placeholder="Suchen…" style="width:100%;margin:10px 0">
+    <table id="glTable"></table>
+  </div>
+</section>
+</main>
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('itcisco_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('itcisco_'+k,JSON.stringify(v))}catch(e){}}};
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function chipRow(box,list,cur,onPick){const b=$(box);b.innerHTML='';list.forEach(([k,t])=>{const x=document.createElement('button');x.className='chip'+(k===cur?' on':'');x.textContent=t;x.onclick=()=>onPick(k);b.appendChild(x)})}
+
+/* ---------- nav ---------- */
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  window.scrollTo(0,0); try{history.replaceState(null,'','#'+v)}catch(e){} }
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+const h=(location.hash||'').slice(1); if(h && document.getElementById('v-'+h)) show(h);
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>show(t.dataset.go));
+
+/* ---------- checklist ---------- */
+const CK=[
+ ["Kabel","Richtiges Kabel für jede Verbindung wählen (Straight, Crossover, Konsole, Serial)"],
+ ["Kabel","Interface-Namen lesen (Fa0/1, Gi0/0, Se0/0/0) und Link-Lämpchen deuten"],
+ ["IOS","Modi am Prompt erkennen und wechseln (enable, conf t, interface, exit, end)"],
+ ["IOS","running-config und startup-config unterscheiden, Konfiguration speichern"],
+ ["Basis","Hostname, enable secret, Console- und VTY-Passwörter setzen"],
+ ["Basis","SSH einrichten (Domain, RSA-Schlüssel, Benutzer, transport input ssh)"],
+ ["Interface","Router-Interface mit IP versehen und einschalten"],
+ ["Interface","Serielle Verbindung mit clock rate und /30-Transfernetz einrichten"],
+ ["Interface","PC richtig einstellen (IP, Maske, Gateway) und Switch-SVI vergeben"],
+ ["VLAN","Zweck von VLANs erklären, Access- und Trunk-Port unterscheiden"],
+ ["VLAN","VLANs anlegen, Ports zuweisen, Trunk mit Native VLAN einrichten"],
+ ["VLAN","802.1Q-Tag beschreiben (4 Byte, 12 Bit VLAN-ID)"],
+ ["Inter-VLAN","Router-on-a-Stick mit Subinterfaces und encapsulation dot1Q konfigurieren"],
+ ["Inter-VLAN","Varianten vergleichen (klassisch, Router-on-a-Stick, Layer-3-Switch)"],
+ ["Routing","Routingtabelle lesen (C, L, S, R, O, AD/Metrik)"],
+ ["Routing","Statische Routen und Default-Route setzen, Rückweg beachten"],
+ ["Routing","Longest Match und Administrative Distanz anwenden"],
+ ["Routing","RIP v2 und OSPF (Wildcard-Maske, area 0) einrichten, statisch vs. dynamisch bewerten"],
+ ["DHCP","DHCP-Pool am Router einrichten, DORA, ip helper-address"],
+ ["Fehler","Mit show-Befehlen, ping und tracert Fehler finden und beheben"]
+];
+function renderCK(){const st=store.get('ck',{});const box=$('#checklist');box.innerHTML='';let n=0;
+ CK.forEach((c,i)=>{const d=document.createElement('label');d.className='check';
+  d.innerHTML=`<input type="checkbox" ${st[i]?'checked':''}><span><span class="pill">${c[0]}</span> ${esc(c[1])}</span>`;
+  d.querySelector('input').onchange=e=>{st[i]=e.target.checked;store.set('ck',st);renderCK()};box.appendChild(d);if(st[i])n++});
+ $('#ckbar').style.width=(100*n/CK.length)+'%';$('#cktxt').textContent=`${n} von ${CK.length} sitzen`;}
+renderCK();
+
+/* ---------- Lernzettel topic tabs ---------- */
+const topics=[...document.querySelectorAll('.topic')];let curT=0;
+function renderTabs(){const b=$('#ttabs');b.innerHTML='';topics.forEach((t,i)=>{const c=getComputedStyle(document.documentElement).getPropertyValue(t.dataset.c).trim();
+  const x=document.createElement('button');x.className='ttab'+(i===curT?' on':'');x.style.color=i===curT?c:'';
+  x.innerHTML=`<span class="n" style="background:${c}">${i+1}</span><span style="color:var(--ink);font-weight:600;font-size:.95rem">${t.dataset.name}</span>`;x.onclick=()=>setT(i);b.appendChild(x)});
+ topics.forEach((t,i)=>{t.classList.toggle('on',i===curT);if(!t.querySelector('.thead')){const c=getComputedStyle(document.documentElement).getPropertyValue(t.dataset.c).trim();
+   const h=document.createElement('div');h.className='thead';h.innerHTML=`<span class="n" style="background:${c}">${i+1}</span><h2>${t.dataset.name}</h2>`;t.prepend(h)}});
+ $('#tPrev').style.visibility=curT===0?'hidden':'visible';$('#tNext').textContent=curT===topics.length-1?'Zu den Karteikarten →':'Weiter: '+topics[Math.min(curT+1,topics.length-1)].dataset.name.replace('&amp;','&')+' →';}
+function setT(i){curT=i;renderTabs();window.scrollTo({top:0,behavior:'smooth'})}
+$('#tPrev').onclick=()=>setT(Math.max(0,curT-1));
+$('#tNext').onclick=()=>{if(curT===topics.length-1)show('karten');else setT(curT+1)};
+renderTabs();
+
+/* ---------- flashcards ---------- */
+const FC=[
+["Kabel","Welches Kabel zwischen PC und Switch?","Straight-Through (1:1)\nverschiedene Gruppen"],
+["Kabel","Welches Kabel zwischen zwei Switches?","Crossover\ngleiche Gruppe"],
+["Kabel","Welches Kabel zwischen PC und Router (direkt)?","Crossover\nPC und Router gehören zur gleichen Gruppe"],
+["Kabel","Womit konfiguriert man einen neuen Router ohne IP?","Konsolenkabel (Rollover) vom PC an den Console-Port, dann Terminal-Programm"],
+["Kabel","Was ist das DCE-Ende eines Serial-Kabels?","Die Seite, die den Takt vorgibt. Dort kommt clock rate 64000 hin."],
+["Kabel","Was bedeutet Fa0/1?","FastEthernet, Steckplatz 0, Port 1 (100 Mbit/s)"],
+["Kabel","Link-Lämpchen am Router rot, Kabel stimmt. Ursache?","Interface ist administratively down: no shutdown fehlt."],
+["IOS","Woran erkennst du den Modus?","Am Prompt:\n> User EXEC\n# Privileged EXEC\n(config)# Global\n(config-if)# Interface"],
+["IOS","Wie kommst du von R1> nach R1(config)#?","enable\nconfigure terminal"],
+["IOS","exit vs. end?","exit: eine Ebene zurück\nend (Strg+Z): direkt zurück zu #"],
+["IOS","running-config vs. startup-config?","running: RAM, läuft gerade, nach Neustart weg\nstartup: NVRAM, wird beim Start geladen"],
+["IOS","Wie speicherst du die Konfiguration?","copy running-config startup-config\n(copy run start, write)"],
+["IOS","Wie rufst du show im config-Modus auf?","do davor, z. B. do show ip int brief"],
+["Basis","enable password vs. enable secret?","password: Klartext\nsecret: Hash, immer secret nehmen. Sind beide gesetzt, gilt secret."],
+["Basis","Was fehlt, wenn das Line-Passwort nie abgefragt wird?","login unter line console 0 bzw. line vty 0 4"],
+["Basis","Was bewirkt service password-encryption?","Verschleiert alle Klartext-Passwörter in der Konfiguration."],
+["Basis","Was braucht SSH auf dem Router?","hostname, ip domain-name, crypto key generate rsa, username … secret …, line vty: transport input ssh + login local"],
+["Basis","Warum SSH statt Telnet?","Telnet überträgt alles im Klartext (auch Passwörter), SSH verschlüsselt."],
+["Basis","Wozu no ip domain-lookup?","Damit Tippfehler nicht als Hostname per DNS gesucht werden (spart Wartezeit)."],
+["Interface","Welche 2 Befehle braucht ein Router-Interface mindestens?","ip address IP MASKE\nno shutdown"],
+["Interface","Welche Maske für ein Transfernetz zwischen zwei Routern?","/30 = 255.255.255.252\ngenau 2 nutzbare Adressen"],
+["Interface","Welche IP trägt ein PC als Default Gateway ein?","Die IP des Router-Interfaces in seinem eigenen Netz."],
+["Interface","Wozu bekommt ein Layer-2-Switch eine IP?","Nur zur Verwaltung (Telnet/SSH, ping). Über interface vlan 1 + ip default-gateway."],
+["VLAN","Was ist ein VLAN?","Logisches Netz auf einem Switch. Eigene Broadcast-Domäne, eigenes IP-Netz."],
+["VLAN","Access-Port vs. Trunk-Port?","Access: ein VLAN, Endgerät, ohne Tag\nTrunk: mehrere VLANs, Switch/Router, mit 802.1Q-Tag"],
+["VLAN","Wie groß ist der 802.1Q-Tag und wo steht er?","4 Byte, zwischen Quell-MAC und Type"],
+["VLAN","Wie viele Bit hat die VLAN-ID? Welche IDs sind nutzbar?","12 Bit, nutzbar 1 bis 4094"],
+["VLAN","Was ist das Native VLAN?","VLAN, dessen Frames ohne Tag über den Trunk laufen. Standard VLAN 1, beidseitig gleich einstellen."],
+["VLAN","Befehle: Port fa0/5 in VLAN 20?","interface fa0/5\nswitchport mode access\nswitchport access vlan 20"],
+["VLAN","Warum taucht ein Trunk-Port nicht in show vlan brief auf?","show vlan brief zeigt nur Access-Ports. Trunks: show interfaces trunk"],
+["VLAN","Können PCs aus VLAN 10 und VLAN 20 ohne Router kommunizieren?","Nein. Verschiedene Netze, dafür braucht es Schicht 3 (Router oder L3-Switch)."],
+["Inter-VLAN","Was ist Router-on-a-Stick?","Ein Trunk zum Router, darauf ein Subinterface pro VLAN mit encapsulation dot1Q und IP."],
+["Inter-VLAN","Befehle Subinterface für VLAN 10?","interface g0/0.10\nencapsulation dot1Q 10\nip address 192.168.10.1 255.255.255.0"],
+["Inter-VLAN","Was muss am Layer-3-Switch zuerst an?","ip routing"],
+["Routing","Was bedeuten C, L, S, O, R in der Routingtabelle?","C connected · L local · S statisch · O OSPF · R RIP"],
+["Routing","Aufbau einer statischen Route?","ip route ZIELNETZ MASKE NEXT-HOP\n(oder Ausgangsinterface)"],
+["Routing","Wie lautet eine Default-Route?","ip route 0.0.0.0 0.0.0.0 NEXT-HOP"],
+["Routing","ping kommt an, aber keine Antwort zurück. Typische Ursache?","Rückroute auf dem anderen Router fehlt."],
+["Routing","Was ist Longest Match?","Bei mehreren passenden Routen gewinnt die mit dem längsten Präfix (genaueste)."],
+["Routing","Administrative Distanz: Connected, Statisch, OSPF, RIP?","0 · 1 · 110 · 120\nkleiner = vertrauenswürdiger"],
+["Routing","Wie berechnet man die Wildcard-Maske?","255.255.255.255 − Subnetzmaske\n/24 → 0.0.0.255, /30 → 0.0.0.3"],
+["Routing","Metrik RIP vs. OSPF?","RIP: Hop-Anzahl (max. 15)\nOSPF: Kosten nach Bandbreite"],
+["Routing","Je ein Vor- und Nachteil statisches Routing?","+ kein Overhead, sicher, vorhersehbar\n− jede Änderung per Hand, kein automatisches Umleiten"],
+["DHCP","Welche 4 Parameter verteilt DHCP?","IP-Adresse, Subnetzmaske, Standard-Gateway, DNS-Server"],
+["DHCP","Ablauf DHCP?","DORA: Discover (Broadcast), Offer, Request, Acknowledge"],
+["DHCP","Wozu ip helper-address?","DHCP-Relay: leitet DHCP-Broadcasts an einen Server in einem anderen Netz weiter."],
+["DHCP","PC hat 169.254.x.x. Was ist los?","APIPA: kein DHCP-Server erreicht."],
+["Fehler","Status administratively down / down?","Interface ist aus: no shutdown"],
+["Fehler","Serial-Interface up / down?","Kabel ok, Schicht 2 klappt nicht. Meist clock rate auf DCE-Seite vergessen."],
+["Fehler","Reihenfolge beim Testen?","Von innen nach außen: eigenes Gateway → Router gegenüber → Ziel. Dann tracert."]
+];
+const fcTopics=['Alle',...new Set(FC.map(c=>c[0]))];
+let fcTopic='Alle',fcOrder=[],fcPos=0,fcKnown=new Set(store.get('fcKnown',[]));
+function fcBuild(){const only=$('#fcOnlyOpen').checked;fcOrder=FC.map((c,i)=>i).filter(i=>(fcTopic==='Alle'||FC[i][0]===fcTopic)&&(!only||!fcKnown.has(i)));fcOrder=shuffle(fcOrder);fcPos=0;fcRender()}
+function fcRender(){const all=FC.map((c,i)=>i).filter(i=>fcTopic==='Alle'||FC[i][0]===fcTopic);const kn=all.filter(i=>fcKnown.has(i)).length;
+ $('#fcBar').style.width=(100*kn/all.length)+'%';$('#fcInfo').textContent=`${kn}/${all.length} gewusst · ${Math.max(0,fcOrder.length-fcPos)} im Stapel`;
+ $('#fc').classList.remove('flip');
+ if(fcPos>=fcOrder.length){$('#fcQ').textContent=kn===all.length?'Alles gewusst!':'Stapel durch. Nochmal mischen.';$('#fcA').textContent='';$('#fcTag1').textContent=$('#fcTag2').textContent='';return}
+ const c=FC[fcOrder[fcPos]];$('#fcTag1').textContent=$('#fcTag2').textContent=c[0];
+ setTimeout(()=>{$('#fcQ').textContent=c[1];$('#fcA').textContent=c[2]},120);}
+function fcChips(){chipRow('#fcChips',fcTopics.map(t=>[t,t]),fcTopic,t=>{fcTopic=t;fcChips();fcBuild()})}
+$('#fc').onclick=()=>$('#fc').classList.toggle('flip');
+$('#fcYes').onclick=()=>{if(fcPos<fcOrder.length){fcKnown.add(fcOrder[fcPos]);store.set('fcKnown',[...fcKnown]);fcPos++;fcRender()}};
+$('#fcNo').onclick=()=>{if(fcPos<fcOrder.length){const i=fcOrder[fcPos];fcKnown.delete(i);store.set('fcKnown',[...fcKnown]);fcOrder.splice(fcPos,1);fcOrder.splice(Math.min(fcOrder.length,fcPos+3),0,i);fcRender()}};
+$('#fcShuffle').onclick=fcBuild;$('#fcOnlyOpen').onchange=fcBuild;
+$('#fcReset').onclick=()=>{fcKnown=new Set();store.set('fcKnown',[]);fcBuild()};
+fcChips();fcBuild();
+
+/* ---------- quiz ---------- */
+const QZ=[
+["Kabel","Welches Kabel verbindet Switch und Router?",["Crossover","Straight-Through","Konsolenkabel","Serial"],1,"Verschiedene Gruppen (Verteiler ↔ Endpunkt) = Straight-Through."],
+["Kabel","Welches Kabel verbindet zwei Router über Ethernet direkt?",["Straight-Through","Crossover","Konsolenkabel","Rollover"],1,"Gleiche Gruppe = Crossover."],
+["Kabel","Wofür ist das Konsolenkabel?",["Router ↔ Router","Erstkonfiguration über den Console-Port","PC ↔ Switch im Betrieb","Glasfaser-Backbone"],1,"Damit erreicht man das Gerät auch ohne IP-Adresse."],
+["Kabel","Ein Router-Port bleibt rot, obwohl das Kabel stimmt. Was fehlt am wahrscheinlichsten?",["clock rate","no shutdown","ip routing","switchport mode trunk"],1,"Router-Interfaces sind ab Werk aus."],
+["IOS","Welcher Prompt gehört zum privilegierten Modus?",["R1>","R1#","R1(config)#","R1(config-if)#"],1,"# = Privileged EXEC, erreicht mit enable."],
+["IOS","In welchem Modus gibst du hostname R1 ein?",["R1>","R1#","R1(config)#","R1(config-if)#"],2,"Globale Einstellungen gehören in den globalen Konfigurationsmodus."],
+["IOS","Wo liegt die startup-config?",["RAM","NVRAM","Flash","ROM"],1,"running-config im RAM, startup-config im NVRAM."],
+["IOS","Du hast alles konfiguriert und machst reload ohne zu speichern. Was passiert?",["Alles bleibt","Alle Änderungen seit dem letzten Speichern sind weg","Nur die IPs bleiben","Router startet nicht"],1,"Nach Neustart wird die startup-config geladen."],
+["Basis","Welcher Befehl speichert das Passwort für den #-Modus als Hash?",["enable password","enable secret","password","service password-encryption"],1,"enable secret ist gehasht und hat Vorrang."],
+["Basis","Unter line vty 0 4 steht password cisco, aber Telnet fragt nicht nach dem Passwort. Was fehlt?",["login","enable","transport input telnet","service password-encryption"],0,"Ohne login wird das Passwort nicht abgefragt."],
+["Basis","Was ist für SSH NICHT nötig?",["ip domain-name","crypto key generate rsa","lokaler Benutzer","clock rate"],3,"clock rate gehört zu seriellen Interfaces."],
+["Interface","Welche Maske ist typisch für ein Transfernetz zwischen zwei Routern?",["255.255.255.0","255.255.255.252","255.255.0.0","255.255.255.128"],1,"/30: genau 2 Hosts."],
+["Interface","Auf welcher Seite der Serial-Leitung kommt clock rate hin?",["DTE","DCE","auf beiden","auf keiner"],1,"Die DCE-Seite gibt den Takt vor."],
+["Interface","PC 192.168.10.10/24 hängt an R1 g0/0 (192.168.10.1). Welches Gateway?",["192.168.10.0","192.168.10.1","192.168.10.255","die IP des anderen Routers"],1,"Gateway = Router-Interface im eigenen Netz."],
+["VLAN","Was trennt ein VLAN?",["Kollisionsdomänen nur","Broadcast-Domänen","Stromkreise","MAC-Adressen"],1,"Jedes VLAN ist eine eigene Broadcast-Domäne."],
+["VLAN","Wie viele Bit hat die VLAN-ID im 802.1Q-Tag?",["8","10","12","16"],2,"12 Bit, nutzbar 1 bis 4094."],
+["VLAN","Wie laufen Frames des Native VLAN über den Trunk?",["mit Tag","ohne Tag","verschlüsselt","gar nicht"],1,"Native VLAN = untagged."],
+["VLAN","An einem Port hängt ein PC. Welcher Modus?",["trunk","access","dynamic","native"],1,"Endgerät = Access-Port mit genau einem VLAN."],
+["VLAN","PC1 in VLAN 10 an S1, PC2 in VLAN 10 an S2, Trunk dazwischen. Kein ping. Was ist wahrscheinlich?",["VLAN 10 fehlt auf S2 oder ist auf dem Trunk nicht erlaubt","PCs brauchen einen Router","Crossover fehlt","clock rate fehlt"],0,"Gleiches VLAN = gleiches Netz, braucht keinen Router, aber das VLAN muss überall existieren."],
+["VLAN","Welcher Befehl zeigt Trunk-Ports?",["show vlan brief","show interfaces trunk","show ip route","show trunk vlan"],1,"show vlan brief zeigt nur Access-Ports."],
+["Inter-VLAN","Was steht beim Router-on-a-Stick vor der IP-Adresse im Subinterface?",["switchport mode trunk","encapsulation dot1Q VLAN-ID","no shutdown","ip routing"],1,"Ohne encapsulation nimmt das Subinterface keine IP an."],
+["Inter-VLAN","Welcher Port am Switch führt zum Router beim Router-on-a-Stick?",["Access-Port VLAN 1","Trunk-Port","Konsolenport","Serial-Port"],1,"Über den einen Link laufen alle VLANs getaggt."],
+["Inter-VLAN","Was muss am Layer-3-Switch für Inter-VLAN-Routing eingeschaltet werden?",["ip routing","router rip","switchport mode trunk","encapsulation dot1Q"],0,"Ohne ip routing routet der L3-Switch nicht."],
+["Routing","Was bedeutet S* in der Routingtabelle?",["statische Default-Route","Subinterface","Standby","Switch-Route"],0,"S = statisch, * = Kandidat für Default."],
+["Routing","Welche statische Route ist richtig für Netz 192.168.2.0/24 über 10.0.0.2?",["ip route 192.168.2.10 255.255.255.0 10.0.0.2","ip route 192.168.2.0 255.255.255.0 10.0.0.2","ip route 10.0.0.2 255.255.255.0 192.168.2.0","route add 192.168.2.0"],1,"Zielnetz (Netzadresse), Maske, Next Hop."],
+["Routing","Ziel 10.1.2.3. Routen: 10.0.0.0/8 via A, 10.1.0.0/16 via B, 0.0.0.0/0 via C. Wohin?",["A","B","C","verworfen"],1,"Longest Match: /16 ist am genauesten."],
+["Routing","Dasselbe Netz ist per OSPF und statisch bekannt. Welche Route nutzt der Router?",["OSPF","statisch","beide abwechselnd","keine"],1,"Statisch AD 1 < OSPF AD 110."],
+["Routing","Wildcard-Maske zu 255.255.255.224?",["0.0.0.31","0.0.0.32","0.0.0.224","255.255.255.31"],0,"255 − 224 = 31."],
+["Routing","Was gilt für RIP?",["Metrik Kosten, Link-State","Metrik Hops, max. 15","braucht Wildcard-Masken","AD 110"],1,"RIP ist Distanzvektor mit Hop-Count."],
+["Routing","PC-A erreicht PC-B nicht. R1 hat Route zu Netz B, R2 hat keine Route zu Netz A. Was passiert?",["Paket kommt nicht an","Paket kommt an, Antwort kommt nicht zurück","alles funktioniert","Router stürzt ab"],1,"Der Rückweg fehlt."],
+["DHCP","Welcher Befehl nimmt Adressen von der DHCP-Vergabe aus?",["ip dhcp pool","ip dhcp excluded-address","default-router","ip helper-address"],1,"excluded-address im globalen Modus."],
+["DHCP","Was steht im DHCP-Pool hinter default-router?",["Netzadresse","Gateway-IP für die Clients","DNS-Server","DHCP-Server-IP"],1,"default-router = Standard-Gateway der Clients."],
+["DHCP","DHCP-Server steht in einem anderen Netz. Was brauchst du am Router?",["ip routing","ip helper-address","clock rate","native vlan"],1,"Relay leitet die DHCP-Broadcasts weiter."],
+["Fehler","show ip int brief: Serial0/0/0 up / down. Ursache?",["no shutdown fehlt","clock rate fehlt auf DCE-Seite","falsche IP","VLAN fehlt"],1,"Physisch ok, Schicht 2 nicht: typisch fehlender Takt."],
+["Fehler","Welcher Befehl zeigt am PC, über welche Router ein Paket läuft?",["ping","ipconfig","tracert","arp -a"],2,"tracert listet jeden Hop."]
+];
+const qzTopics=['Alle',...new Set(QZ.map(q=>q[0]))];let qzTopic='Alle',qzList=[],qzI=0,qzScore=0;
+function qzStart(){qzList=shuffle(QZ.filter(q=>qzTopic==='Alle'||q[0]===qzTopic));qzI=0;qzScore=0;qzRender()}
+function qzRender(){$('#qzNext').style.display='none';$('#qzE').innerHTML='';
+ if(qzI>=qzList.length){$('#qzQ').textContent=`Fertig: ${qzScore} / ${qzList.length} richtig`;$('#qzO').innerHTML='';$('#qzInfo').textContent='';return}
+ const q=qzList[qzI];$('#qzInfo').textContent=`Frage ${qzI+1}/${qzList.length} · ${qzScore} richtig · ${q[0]}`;$('#qzQ').textContent=q[1];
+ const o=$('#qzO');o.innerHTML='';const idx=shuffle(q[2].map((_,i)=>i));
+ idx.forEach(i=>{const b=document.createElement('button');b.className='opt';b.textContent=q[2][i];b.onclick=()=>{
+   if(o.dataset.done)return;o.dataset.done=1;const ok=i===q[3];if(ok)qzScore++;
+   [...o.children].forEach((c,k)=>{if(idx[k]===q[3])c.classList.add('ok');else if(c===b)c.classList.add('bad')});
+   $('#qzE').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Richtig.':'Falsch.'}</b> ${esc(q[4])}</div>`;$('#qzNext').style.display='';};o.appendChild(b)});
+ delete o.dataset.done;}
+function qzChips(){chipRow('#qzChips',qzTopics.map(t=>[t,t]),qzTopic,t=>{qzTopic=t;qzChips();qzStart()})}
+$('#qzNext').onclick=()=>{qzI++;qzRender()};$('#qzRestart').onclick=qzStart;qzChips();qzStart();
+
+/* ---------- CLI-Trainer ---------- */
+/* Werte in {…} müssen genau stimmen, Schlüsselwörter dürfen abgekürzt werden */
+const CLI=[
+["IOS","R1>","In den privilegierten Modus wechseln",["enable"]],
+["IOS","R1#","In den globalen Konfigurationsmodus wechseln",["configure terminal"]],
+["IOS","R1(config-if)#","Direkt zurück in den privilegierten Modus",["end"]],
+["IOS","R1(config-if)#","Eine Ebene zurück in den globalen Modus",["exit"]],
+["IOS","R1#","Laufende Konfiguration dauerhaft speichern",["copy running-config startup-config","write memory","write"]],
+["IOS","R1#","Laufende Konfiguration anzeigen",["show running-config"]],
+["IOS","R1#","Gerät neu starten",["reload"]],
+["Basis","Router(config)#","Das Gerät R1 nennen",["hostname {r1}"]],
+["Basis","R1(config)#","Verschlüsseltes Passwort class für den privilegierten Modus setzen",["enable secret {class}"]],
+["Basis","R1(config)#","In die Konsolen-Line wechseln",["line console {0}"]],
+["Basis","R1(config)#","In die VTY-Lines 0 bis 4 wechseln",["line vty {0} {4}"]],
+["Basis","R1(config-line)#","Passwort cisco setzen",["password {cisco}"]],
+["Basis","R1(config-line)#","Passwortabfrage einschalten",["login"]],
+["Basis","R1(config-line)#","Anmeldung mit lokalem Benutzer und Passwort verlangen",["login local"]],
+["Basis","R1(config)#","Alle Klartext-Passwörter in der Config verschlüsseln",["service password-encryption"]],
+["Basis","R1(config)#","DNS-Suche bei Tippfehlern abschalten",["no ip domain-lookup"]],
+["Basis","R1(config)#","Domainname schule.local setzen (für SSH)",["ip domain-name {schule.local}"]],
+["Basis","R1(config)#","RSA-Schlüssel für SSH erzeugen",["crypto key generate rsa"]],
+["Basis","R1(config)#","Benutzer admin mit verschlüsseltem Passwort geheim anlegen",["username {admin} secret {geheim}"]],
+["Basis","R1(config-line)#","Als Fernzugriff nur SSH erlauben",["transport input ssh"]],
+["Interface","R1(config)#","In das Interface GigabitEthernet0/0 wechseln",["interface {g0/0}"]],
+["Interface","R1(config-if)#","IP-Adresse 192.168.10.1 mit Maske /24 setzen",["ip address {192.168.10.1} {255.255.255.0}"]],
+["Interface","R1(config-if)#","Interface einschalten",["no shutdown"]],
+["Interface","R1(config)#","In das Interface Serial0/0/0 wechseln",["interface {se0/0/0}"]],
+["Interface","R1(config-if)#","IP 10.0.0.1 im /30-Transfernetz setzen",["ip address {10.0.0.1} {255.255.255.252}"]],
+["Interface","R1(config-if)#","Takt 64000 auf der DCE-Seite einstellen",["clock rate {64000}"]],
+["Interface","R1(config-if)#","Beschreibung LAN-A eintragen",["description {lan-a}"]],
+["Interface","S1(config)#","In das Verwaltungs-Interface von VLAN 1 wechseln",["interface vlan {1}"]],
+["Interface","S1(config)#","Standard-Gateway 192.168.10.1 für den Switch setzen",["ip default-gateway {192.168.10.1}"]],
+["VLAN","S1(config)#","VLAN 10 anlegen",["vlan {10}"]],
+["VLAN","S1(config-vlan)#","Dem VLAN den Namen Verwaltung geben",["name {verwaltung}"]],
+["VLAN","S1(config)#","In den Port FastEthernet0/5 wechseln",["interface {fa0/5}"]],
+["VLAN","S1(config-if)#","Port als Access-Port festlegen",["switchport mode access"]],
+["VLAN","S1(config-if)#","Port dem VLAN 20 zuweisen",["switchport access vlan {20}"]],
+["VLAN","S1(config)#","Die Ports Fa0/1 bis Fa0/10 gemeinsam auswählen",["interface range {fa0/1-10}"]],
+["VLAN","S1(config-if)#","Port als Trunk festlegen",["switchport mode trunk"]],
+["VLAN","S1(config-if)#","Native VLAN 99 auf dem Trunk einstellen",["switchport trunk native vlan {99}"]],
+["VLAN","S1(config-if)#","Auf dem Trunk nur VLAN 10 und 20 erlauben",["switchport trunk allowed vlan {10,20}"]],
+["VLAN","S1#","VLANs mit ihren Access-Ports anzeigen",["show vlan brief"]],
+["VLAN","S1#","Trunk-Ports anzeigen",["show interfaces trunk"]],
+["Inter-VLAN","R1(config)#","Subinterface für VLAN 10 auf g0/0 anlegen",["interface {g0/0.10}"]],
+["Inter-VLAN","R1(config-subif)#","Subinterface dem VLAN 10 zuordnen",["encapsulation dot1q {10}"]],
+["Inter-VLAN","R1(config-subif)#","Gateway-IP 192.168.10.1/24 für VLAN 10 setzen",["ip address {192.168.10.1} {255.255.255.0}"]],
+["Inter-VLAN","MLS(config)#","Routing auf dem Layer-3-Switch einschalten",["ip routing"]],
+["Inter-VLAN","MLS(config)#","SVI für VLAN 20 anlegen",["interface vlan {20}"]],
+["Routing","R1(config)#","Statische Route zu 192.168.2.0/24 über 10.0.0.2",["ip route {192.168.2.0} {255.255.255.0} {10.0.0.2}"]],
+["Routing","R1(config)#","Statische Route zu 172.16.0.0/16 über 10.0.0.6",["ip route {172.16.0.0} {255.255.0.0} {10.0.0.6}"]],
+["Routing","R1(config)#","Default-Route über 10.0.0.2",["ip route {0.0.0.0} {0.0.0.0} {10.0.0.2}"]],
+["Routing","R1#","Routingtabelle anzeigen",["show ip route"]],
+["Routing","R1#","Kurzübersicht aller Interfaces mit IP und Status",["show ip interface brief"]],
+["Routing","R1(config)#","OSPF mit Prozess-ID 1 starten",["router ospf {1}"]],
+["Routing","R1(config-router)#","Netz 192.168.1.0/24 in OSPF Area 0 aufnehmen",["network {192.168.1.0} {0.0.0.255} area {0}"]],
+["Routing","R1(config-router)#","Transfernetz 10.0.0.0/30 in OSPF Area 0 aufnehmen",["network {10.0.0.0} {0.0.0.3} area {0}"]],
+["Routing","R1(config)#","RIP starten",["router rip"]],
+["Routing","R1(config-router)#","RIP Version 2 verwenden",["version {2}"]],
+["Routing","R1(config-router)#","Automatische Zusammenfassung abschalten",["no auto-summary"]],
+["Routing","R1(config-router)#","Netz 192.168.1.0 in RIP aufnehmen",["network {192.168.1.0}"]],
+["Routing","R1(config-router)#","Keine Routing-Updates über g0/0 senden",["passive-interface {g0/0}"]],
+["DHCP","R1(config)#","Adressen 192.168.10.1 bis .9 von der DHCP-Vergabe ausnehmen",["ip dhcp excluded-address {192.168.10.1} {192.168.10.9}"]],
+["DHCP","R1(config)#","DHCP-Pool mit dem Namen LAN10 anlegen",["ip dhcp pool {lan10}"]],
+["DHCP","R1(dhcp-config)#","Netz 192.168.10.0/24 für den Pool festlegen",["network {192.168.10.0} {255.255.255.0}"]],
+["DHCP","R1(dhcp-config)#","Gateway 192.168.10.1 an die Clients verteilen",["default-router {192.168.10.1}"]],
+["DHCP","R1(dhcp-config)#","DNS-Server 192.168.10.5 an die Clients verteilen",["dns-server {192.168.10.5}"]],
+["DHCP","R1(config-if)#","DHCP-Anfragen an den Server 192.168.99.5 weiterleiten",["ip helper-address {192.168.99.5}"]],
+["DHCP","R1#","Vergebene DHCP-Adressen anzeigen",["show ip dhcp binding"]]
+];
+$('#cdCli').textContent=CLI.length;
+const IFRX='(\\d+\\/\\d+(?:\\/\\d+)?(?:\\.\\d+)?)';
+function cliNorm(s){s=String(s).toLowerCase().trim().replace(/\s+/g,' ');
+ s=s.replace(/(\d)\s*-\s*(\d)/g,'$1-$2').replace(/\s*,\s*/g,',');
+ s=s.replace(new RegExp('\\b(gigabitethernet|gigabit|gig|gi|g) ?'+IFRX,'g'),'g$2');
+ s=s.replace(new RegExp('\\b(fastethernet|fast|fa|f) ?'+IFRX,'g'),'fa$2');
+ s=s.replace(new RegExp('\\b(serial|ser|se|s) ?'+IFRX,'g'),'se$2');
+ return s}
+function cliMatch(input,canon){const u=cliNorm(input).split(' ').filter(Boolean);
+ const c=canon.split(' ').map(t=>t.startsWith('{')?{v:cliNorm(t.slice(1,-1))}:{k:t});
+ if(u.length!==c.length)return false;
+ return c.every((t,i)=>t.v!==undefined?u[i]===t.v:(u[i].length>0&&t.k.startsWith(u[i])));}
+const cliPlain=c=>c.replace(/[{}]/g,'');
+let cliTopic='Alle',cliCur=null,cliLast=-1,cliStreak=store.get('cliStreak',0),cliBest=store.get('cliBest',0);
+const cliTopics=['Alle',...new Set(CLI.map(c=>c[0]))];
+function cliChips(){chipRow('#cliChips',cliTopics.map(t=>[t,t]),cliTopic,t=>{cliTopic=t;cliChips();cliNew()})}
+function cliStreakUpd(ok){if(ok){cliStreak++;if(cliStreak>cliBest){cliBest=cliStreak;store.set('cliBest',cliBest)}}else cliStreak=0;store.set('cliStreak',cliStreak);
+ $('#cliStreak').textContent=`Serie: ${cliStreak} richtig am Stück · Rekord: ${cliBest}`}
+function cliNew(){const pool=CLI.map((c,i)=>i).filter(i=>cliTopic==='Alle'||CLI[i][0]===cliTopic);
+ let i=pick(pool);if(pool.length>1)while(i===cliLast)i=pick(pool);cliLast=i;cliCur=CLI[i];
+ $('#cliBox').innerHTML=`<h3><span class="pill">${esc(cliCur[0])}</span> ${esc(cliCur[2])}</h3>
+  <div class="termrow"><span class="p">${esc(cliCur[1])}</span><input type="text" id="cliIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Befehl eingeben…"></div>
+  <div class="row"><button class="btn" id="cliCheck">Prüfen</button><button class="btn ghost" id="cliShow">Lösung zeigen</button><button class="btn ghost" id="cliNext">Nächster →</button></div><div id="cliFb"></div>`;
+ const inp=$('#cliIn');let done=false;
+ const check=()=>{const ok=cliCur[3].some(c=>cliMatch(inp.value,c));inp.classList.remove('okf','badf');inp.classList.add(ok?'okf':'badf');
+  if(!done){cliStreakUpd(ok);done=true}
+  $('#cliFb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Richtig.':'Noch nicht.'}</b> Lösung: <code>${esc(cliPlain(cliCur[3][0]))}</code>${cliCur[3].length>1?' (auch: '+cliCur[3].slice(1).map(c=>'<code>'+esc(cliPlain(c))+'</code>').join(', ')+')':''}</div>`};
+ inp.onkeydown=e=>{if(e.key==='Enter'){if(inp.classList.contains('okf'))cliNew();else check()}};
+ $('#cliCheck').onclick=check;$('#cliNext').onclick=cliNew;
+ $('#cliShow').onclick=()=>{if(!done){cliStreakUpd(false);done=true}$('#cliFb').innerHTML=`<div class="fb bad">Lösung: <code>${esc(cliPlain(cliCur[3][0]))}</code></div>`};
+ inp.focus({preventScroll:true});}
+cliChips();cliNew();cliStreakUpd(null);$('#cliStreak').textContent=`Serie: ${cliStreak} richtig am Stück · Rekord: ${cliBest}`;
+
+/* ---------- Subnetz-Trainer ---------- */
+const ip2i=s=>{const p=String(s).trim().split('.');if(p.length!==4)return null;let v=0;for(const x of p){if(!/^\d{1,3}$/.test(x)||+x>255)return null;v=v*256+(+x)}return v>>>0};
+const i2ip=v=>[v>>>24,(v>>>16)&255,(v>>>8)&255,v&255].join('.');
+const maskI=p=>p===0?0:((0xFFFFFFFF<<(32-p))>>>0);
+const normN=s=>String(s).trim().replace(/[.\s]/g,'');
+function randIP(){const f=pick([10,172,192]);let a;
+ if(f===10)a=[10,rnd(0,255),rnd(0,255),rnd(1,254)];else if(f===172)a=[172,rnd(16,31),rnd(0,255),rnd(1,254)];else a=[192,168,rnd(0,255),rnd(1,254)];return ip2i(a.join('.'))}
+function calc(ip,p){const m=maskI(p),n=(ip&m)>>>0,b=(n|(~m>>>0))>>>0;return{m,n,b,first:n+1,last:b-1,hosts:Math.pow(2,32-p)-2}}
+function field(id,label,w){return `<label style="display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)">${label}<input type="text" id="${id}" autocomplete="off" style="width:${w||170}px"></label>`}
+function mark(el,ok){el.classList.remove('okf','badf');el.classList.add(ok?'okf':'badf')}
+const IPM={calc:'Netz/Broadcast/Hosts',need:'Hosts gesucht → Präfix',wild:'Wildcard-Maske',trans:'Transfernetz /30'};
+let ipMode='calc',ipStreak=store.get('ipStreak',0),ipBest=store.get('ipBest',0);
+function ipChips(){chipRow('#ipModes',Object.entries(IPM),ipMode,k=>{ipMode=k;ipChips();ipNew()})}
+function ipStreakUpd(ok){if(ok){ipStreak++;if(ipStreak>ipBest){ipBest=ipStreak;store.set('ipBest',ipBest)}}else ipStreak=0;store.set('ipStreak',ipStreak);
+ $('#ipStreak').textContent=`Serie: ${ipStreak} richtig am Stück · Rekord: ${ipBest}`}
+function ipNew(){const box=$('#ipBox');let html='',check,sol;
+ if(ipMode==='calc'){const p=pick([16,20,22,23,24,25,26,26,27,27,28,29]);const ip=randIP();const c=calc(ip,p);
+  html=`<h3>Gegeben: <code>${i2ip(ip)}/${p}</code></h3><div class="fields">${field('a1','Netzadresse')}${field('a2','Broadcast')}${field('a3','erste Host-IP (Gateway)')}${field('a4','letzte Host-IP')}${field('a5','Anzahl Hosts',110)}</div>`;
+  check=()=>{const r=[['a1',ip2i($('#a1').value)===c.n],['a2',ip2i($('#a2').value)===c.b],['a3',ip2i($('#a3').value)===c.first],['a4',ip2i($('#a4').value)===c.last],['a5',normN($('#a5').value)===String(c.hosts)]];r.forEach(([id,ok])=>mark($('#'+id),ok));return r.every(x=>x[1])};
+  sol=`Maske ${i2ip(c.m)} · Netz ${i2ip(c.n)} · Broadcast ${i2ip(c.b)} · Hosts ${i2ip(c.first)} bis ${i2ip(c.last)} · 2^${32-p} − 2 = ${c.hosts}`}
+ else if(ipMode==='need'){const need=pick([2,5,6,12,14,20,25,30,40,50,60,62,70,100,120,126,150,200,254,300,500,1000]);let p=30;while(Math.pow(2,32-p)-2<need)p--;
+  html=`<h3>Ein Netz braucht <b>${need}</b> Hosts. Kleinstes passendes Präfix und Maske?</h3><div class="fields">${field('b1','Präfix (z. B. 26)',110)}${field('b2','Subnetzmaske')}</div>`;
+  check=()=>{const r=[['b1',normN($('#b1').value).replace('/','')===String(p)],['b2',ip2i($('#b2').value)===maskI(p)]];r.forEach(([id,ok])=>mark($('#'+id),ok));return r.every(x=>x[1])};
+  sol=`/${p} = ${i2ip(maskI(p))} → 2^${32-p} − 2 = ${Math.pow(2,32-p)-2} Hosts (/${p+1} hätte nur ${Math.pow(2,31-p)-2})`}
+ else if(ipMode==='wild'){const p=pick([8,16,20,22,23,24,25,26,27,28,29,30]);const m=maskI(p),w=(~m)>>>0;
+  html=`<h3>Wildcard-Maske für OSPF zu <code>${i2ip(m)}</code> (/${p})?</h3><div class="fields">${field('w1','Wildcard-Maske')}</div>`;
+  check=()=>{const ok=ip2i($('#w1').value)===w;mark($('#w1'),ok);return ok};
+  sol=`255.255.255.255 − ${i2ip(m)} = ${i2ip(w)}`}
+ else{const base=ip2i(`10.${rnd(0,255)}.${rnd(0,255)}.0`)+4*rnd(0,63);const c=calc(base,30);
+  html=`<h3>Transfernetz <code>${i2ip(c.n)}/30</code> zwischen R1 und R2. Welche IPs bekommen die Router, welche Maske?</h3><div class="fields">${field('t1','IP R1 (kleinere)')}${field('t2','IP R2 (größere)')}${field('t3','Subnetzmaske')}</div>`;
+  check=()=>{const r=[['t1',ip2i($('#t1').value)===c.first],['t2',ip2i($('#t2').value)===c.last],['t3',ip2i($('#t3').value)===maskI(30)]];r.forEach(([id,ok])=>mark($('#'+id),ok));return r.every(x=>x[1])};
+  sol=`Netz ${i2ip(c.n)}, R1 ${i2ip(c.first)}, R2 ${i2ip(c.last)}, Broadcast ${i2ip(c.b)}, Maske 255.255.255.252`}
+ box.innerHTML=html+`<div class="row" style="margin-top:12px"><button class="btn" id="ipCheck">Prüfen</button><button class="btn ghost" id="ipSol">Lösung</button><button class="btn ghost" id="ipNext">Neue Aufgabe</button></div><div id="ipFb"></div>`;
+ let done=false;
+ $('#ipCheck').onclick=()=>{const ok=check();if(!done){ipStreakUpd(ok);done=true}$('#ipFb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Alles richtig.':'Noch nicht alles richtig.'}</b>${ok?' '+esc(sol):''}</div>`};
+ $('#ipSol').onclick=()=>{if(!done){ipStreakUpd(false);done=true}$('#ipFb').innerHTML=`<div class="fb bad">${esc(sol)}</div>`};
+ $('#ipNext').onclick=ipNew;
+ box.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')$('#ipCheck').click()});}
+ipChips();ipNew();$('#ipStreak').textContent=`Serie: ${ipStreak} richtig am Stück · Rekord: ${ipBest}`;
+
+/* ---------- Probe-KA ---------- */
+const KA=[
+["Aufgabe 1: Verkabelung",`Geben Sie für jede Verbindung den Kabeltyp an:<ol><li>PC1 ↔ S1</li><li>S1 ↔ S2</li><li>S1 ↔ R1 (g0/0)</li><li>R1 ↔ R2 (WAN)</li><li>Laptop ↔ R1 zur Erstkonfiguration</li><li>PC2 ↔ R2 direkt</li></ol>`,
+`<ol><li>Straight-Through</li><li>Crossover</li><li>Straight-Through</li><li>Serial (DCE/DTE)</li><li>Konsolenkabel (Rollover) an den Console-Port</li><li>Crossover (PC und Router = gleiche Gruppe)</li></ol>`],
+["Aufgabe 2: Grundkonfiguration",`Ein neuer Router zeigt <code>Router&gt;</code>. Geben Sie alle Befehle (mit Prompt) an, um:<ol><li>den Namen R1 zu setzen</li><li>das verschlüsselte Passwort <i>class</i> für den privilegierten Modus zu setzen</li><li>die Konsole mit <i>cisco</i> zu schützen</li><li>die Konfiguration zu speichern</li></ol>`,
+`<div class="cli">Router&gt; enable
+Router# configure terminal
+Router(config)# hostname R1
+R1(config)# enable secret class
+R1(config)# line console 0
+R1(config-line)# password cisco
+R1(config-line)# login
+R1(config-line)# end
+R1# copy running-config startup-config</div>`],
+["Aufgabe 3: VLANs",`An S1 sollen PCs an Fa0/1 bis Fa0/10 ins VLAN 10 (Verwaltung) und PCs an Fa0/11 bis Fa0/20 ins VLAN 20 (Schueler). G0/1 führt zu S2.<ol><li>Legen Sie die VLANs an.</li><li>Weisen Sie die Ports zu.</li><li>Richten Sie G0/1 als Trunk mit Native VLAN 99 ein.</li><li>Mit welchem Befehl prüfen Sie die Zuordnung der Ports?</li></ol>`,
+`<div class="cli">S1(config)# vlan 10
+S1(config-vlan)# name Verwaltung
+S1(config-vlan)# vlan 20
+S1(config-vlan)# name Schueler
+S1(config-vlan)# vlan 99
+S1(config-vlan)# exit
+S1(config)# interface range fa0/1 - 10
+S1(config-if-range)# switchport mode access
+S1(config-if-range)# switchport access vlan 10
+S1(config-if-range)# exit
+S1(config)# interface range fa0/11 - 20
+S1(config-if-range)# switchport mode access
+S1(config-if-range)# switchport access vlan 20
+S1(config-if-range)# exit
+S1(config)# interface g0/1
+S1(config-if)# switchport mode trunk
+S1(config-if)# switchport trunk native vlan 99</div>Prüfen: <code>show vlan brief</code> (Access-Ports) und <code>show interfaces trunk</code>. Auf S2 müssen die gleichen VLANs angelegt werden.`],
+["Aufgabe 4: Router-on-a-Stick",`VLAN 10 nutzt 192.168.10.0/24, VLAN 20 nutzt 192.168.20.0/24. R1 hängt mit g0/0 an S1 g0/2. Der Router bekommt jeweils die erste nutzbare Adresse.<ol><li>Konfigurieren Sie S1 g0/2 und R1.</li><li>Geben Sie für einen PC in VLAN 20 IP, Maske und Gateway an.</li><li>Nennen Sie einen Nachteil dieser Lösung.</li></ol>`,
+`<div class="cli">S1(config)# interface g0/2
+S1(config-if)# switchport mode trunk
+
+R1(config)# interface g0/0
+R1(config-if)# no shutdown
+R1(config-if)# interface g0/0.10
+R1(config-subif)# encapsulation dot1Q 10
+R1(config-subif)# ip address 192.168.10.1 255.255.255.0
+R1(config-subif)# interface g0/0.20
+R1(config-subif)# encapsulation dot1Q 20
+R1(config-subif)# ip address 192.168.20.1 255.255.255.0</div>
+PC in VLAN 20: z. B. 192.168.20.10, 255.255.255.0, Gateway 192.168.20.1.<br>Nachteil: Alle VLANs teilen sich ein Kabel zum Router (Engpass, Single Point of Failure).`],
+["Aufgabe 5: Statische Routen",`R1 (LAN 192.168.1.0/24) – 10.0.0.0/30 – R2 (LAN 192.168.2.0/24) – 10.0.0.4/30 – R3 (LAN 192.168.3.0/24). R1 = 10.0.0.1, R2 = 10.0.0.2 und 10.0.0.5, R3 = 10.0.0.6.<ol><li>Geben Sie alle statischen Routen an, damit jedes LAN jedes andere erreicht.</li><li>R1 hat nur einen Ausgang. Wie geht es mit einem einzigen Befehl?</li></ol>`,
+`<div class="cli">R1(config)# ip route 192.168.2.0 255.255.255.0 10.0.0.2
+R1(config)# ip route 192.168.3.0 255.255.255.0 10.0.0.2
+R2(config)# ip route 192.168.1.0 255.255.255.0 10.0.0.1
+R2(config)# ip route 192.168.3.0 255.255.255.0 10.0.0.6
+R3(config)# ip route 192.168.1.0 255.255.255.0 10.0.0.5
+R3(config)# ip route 192.168.2.0 255.255.255.0 10.0.0.5</div>
+Mit Default-Route: <code>R1(config)# ip route 0.0.0.0 0.0.0.0 10.0.0.2</code> (genauso bei R3 mit 10.0.0.5). Das Transfernetz 10.0.0.4/30 braucht R1 nur, wenn er R3 selbst anpingen soll.`],
+["Aufgabe 6: Fehlersuche",`PC-A (192.168.1.10/24, Gateway 192.168.1.1) erreicht PC-B (192.168.2.10) nicht.<div class="cli">R1# show ip interface brief
+GigabitEthernet0/0  192.168.1.1  YES manual administratively down down
+Serial0/0/0         10.0.0.1     YES manual up                    down
+
+R1# show ip route
+C  10.0.0.0/30 is directly connected, Serial0/0/0</div>Nennen Sie alle Fehler und die Befehle zur Behebung. R1 ist die DCE-Seite, R2 hat 10.0.0.2.`,
+`<ol><li>g0/0 ist aus: <code>interface g0/0</code> + <code>no shutdown</code></li><li>Serial up/down: Takt fehlt: <code>interface s0/0/0</code> + <code>clock rate 64000</code></li><li>Keine Route zu 192.168.2.0: <code>ip route 192.168.2.0 255.255.255.0 10.0.0.2</code></li><li>Auf R2 die Rückroute prüfen: <code>ip route 192.168.1.0 255.255.255.0 10.0.0.1</code></li><li>Danach <code>copy run start</code></li></ol>`],
+["Aufgabe 7: DHCP und OSPF",`<ol><li>R1 soll im Netz 192.168.10.0/24 per DHCP Adressen vergeben. .1 bis .20 sind reserviert, Gateway ist .1, DNS 8.8.8.8. Konfigurieren Sie das.</li><li>Statt statischer Routen soll OSPF laufen. Nehmen Sie 192.168.10.0/24 und 10.0.0.0/30 in Area 0 auf.</li><li>Nennen Sie je einen Vorteil von statischem und dynamischem Routing.</li></ol>`,
+`<div class="cli">R1(config)# ip dhcp excluded-address 192.168.10.1 192.168.10.20
+R1(config)# ip dhcp pool LAN10
+R1(dhcp-config)# network 192.168.10.0 255.255.255.0
+R1(dhcp-config)# default-router 192.168.10.1
+R1(dhcp-config)# dns-server 8.8.8.8
+R1(dhcp-config)# exit
+R1(config)# router ospf 1
+R1(config-router)# network 192.168.10.0 0.0.0.255 area 0
+R1(config-router)# network 10.0.0.0 0.0.0.3 area 0</div>Statisch: kein Overhead, sicher, vorhersehbar. Dynamisch: passt sich bei Änderungen und Ausfällen automatisch an, weniger Handarbeit.`]
+];
+$('#kaBox').innerHTML=KA.map(k=>`<div class="card"><h2>${k[0]}</h2>${k[1]}<details><summary>Lösung zeigen</summary><div class="sol">${k[2]}</div></details></div>`).join('');
+
+/* ---------- Glossar ---------- */
+const GL=[
+["802.1Q","Standard für VLAN-Tags im Ethernet-Frame (4 Byte, 12 Bit VLAN-ID)"],["Access-Port","Switch-Port mit genau einem VLAN, für Endgeräte, ohne Tag"],["AD (Administrative Distanz)","Vertrauenswert einer Routenquelle: Connected 0, statisch 1, OSPF 110, RIP 120"],
+["APIPA","169.254.x.x, wenn kein DHCP-Server antwortet"],["Area 0","Backbone-Bereich bei OSPF, alle Router im einfachen Netz dort"],["Banner MOTD","Message of the Day, Hinweistext beim Anmelden"],
+["CDP","Cisco Discovery Protocol: zeigt benachbarte Cisco-Geräte (show cdp neighbors)"],["CLI","Command Line Interface, Kommandozeile von Cisco IOS"],["clock rate","Takt auf der DCE-Seite einer seriellen Leitung"],
+["Connected (C)","direkt an einem Router-Interface angeschlossenes Netz"],["Console-Port","Anschluss für das Konsolenkabel zur Erstkonfiguration"],["Crossover","gekreuztes Kabel für gleiche Gerätegruppen (Switch–Switch, PC–Router)"],
+["DCE / DTE","Data Circuit-terminating Equipment (gibt Takt vor) / Data Terminal Equipment"],["Default-Route","0.0.0.0/0: Route für alle unbekannten Ziele"],["DHCP","verteilt IP, Maske, Gateway, DNS automatisch (DORA)"],
+["DORA","Discover, Offer, Request, Acknowledge: Ablauf von DHCP"],["enable secret","Passwort für den privilegierten Modus, gehasht gespeichert"],["encapsulation dot1Q","ordnet ein Router-Subinterface einem VLAN zu"],
+["Gateway (Standard-)","Router-Interface im eigenen Netz, Weg in fremde Netze"],["Inter-VLAN-Routing","Routing zwischen VLANs über Router oder Layer-3-Switch"],["IOS","Internetwork Operating System, Betriebssystem von Cisco-Geräten"],
+["ip helper-address","DHCP-Relay: leitet DHCP-Broadcasts an einen Server in anderem Netz"],["Layer-3-Switch","Switch, der auch routen kann (ip routing, SVIs)"],["Longest Match","bei mehreren passenden Routen gewinnt das längste Präfix"],
+["Metrik","Kosten eines Weges: RIP Hops, OSPF Kosten nach Bandbreite"],["Native VLAN","VLAN, dessen Frames ohne Tag über den Trunk laufen (Standard 1)"],["Next Hop","IP des nächsten Routers auf dem Weg zum Ziel"],
+["NVRAM","nichtflüchtiger Speicher, enthält die startup-config"],["OSPF","Open Shortest Path First, Link-State-Routingprotokoll, AD 110"],["Packet Tracer","Cisco-Simulationsprogramm für Netzwerke"],
+["passive-interface","Interface sendet keine Routing-Updates (z. B. Richtung PCs)"],["Privileged EXEC","Modus mit #, erreicht mit enable"],["RAM","flüchtiger Arbeitsspeicher, enthält die running-config"],
+["RIP","Routing Information Protocol, Distanzvektor, Metrik Hops (max. 15), AD 120"],["Rollover-Kabel","Konsolenkabel"],["Router-on-a-Stick","Inter-VLAN-Routing über einen Trunk mit Subinterfaces"],
+["Routingtabelle","Liste der bekannten Netze mit Weg (show ip route)"],["running-config","aktuell laufende Konfiguration im RAM"],["SSH","Secure Shell, verschlüsselter Fernzugriff"],
+["startup-config","beim Start geladene Konfiguration im NVRAM"],["Straight-Through","1:1-Kabel für verschiedene Gerätegruppen (PC–Switch, Switch–Router)"],["Subinterface","logisches Unter-Interface, z. B. g0/0.10"],
+["SVI","Switch Virtual Interface, z. B. interface vlan 1"],["Telnet","unverschlüsselter Fernzugriff, veraltet"],["Transfernetz","kleines Netz (/30) nur zwischen zwei Routern"],
+["Trunk","Switch-Port, der mehrere VLANs mit 802.1Q-Tags überträgt"],["User EXEC","Startmodus mit >, nur wenige Befehle"],["VLAN","Virtual LAN: logisches Netz auf einem Switch, eigene Broadcast-Domäne"],
+["VTY","virtuelle Terminal-Lines für Telnet/SSH (line vty 0 4)"],["Wildcard-Maske","invertierte Subnetzmaske, z. B. für OSPF (0.0.0.255)"]
+];
+function glRender(){const q=$('#glSearch').value.toLowerCase();$('#glTable').innerHTML='<tr><th>Begriff</th><th>Bedeutung</th></tr>'+GL.filter(g=>(g[0]+' '+g[1]).toLowerCase().includes(q)).map(g=>`<tr><td><b>${esc(g[0])}</b></td><td>${esc(g[1])}</td></tr>`).join('')}
+$('#glSearch').oninput=glRender;glRender();
+</script>
 </body>
 </html>
