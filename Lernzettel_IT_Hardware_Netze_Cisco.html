@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+    <script src="site.js?v=3"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernzettel IT Hardware – Netze</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f5f5f0;
+    color: #2c2c2a;
+    line-height: 1.6;
+    padding: 40px 20px;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #2c2c2a;
+  }
+
+  header h1 {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    font-size: 15px;
+    color: #5f5e5a;
+    font-style: italic;
+  }
+
+  nav {
+    background: #fff;
+    border: 1px solid #d3d1c7;
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 40px;
+  }
+
+  nav h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #5f5e5a;
+    margin-bottom: 12px;
+  }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  nav a {
+    display: inline-block;
+    padding: 6px 14px;
+    background: #f5f5f0;
+    border: 1px solid #d3d1c7;
+    border-radius: 999px;
+    color: #2c2c2a;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+
+  nav a.main {
+    background: #2c2c2a;
+    color: #fff;
+    border-color: #2c2c2a;
+    font-weight: 600;
+  }
+
+  nav a:hover {
+    background: #534AB7;
+    color: #fff;
+    border-color: #534AB7;
+  }
+
+  /* Hauptthemen */
+  section.major {
+    background: #fff;
+    border: 2px solid #534AB7;
+    border-radius: 12px;
+    padding: 40px 44px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  section.major::before {
+    content: "Hauptthema";
+    position: absolute;
+    top: -12px;
+    left: 30px;
+    background: #534AB7;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  /* Refresher */
+  section.refresher {
+    background: #fafaf7;
+    border: 1px solid #d3d1c7;
+    border-radius: 12px;
+    padding: 24px 32px;
+    margin-bottom: 16px;
+  }
+
+  section.refresher h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+
+  .refresher-block {
+    background: #fff;
+    border: 1px solid #d3d1c7;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+  }
+
+  .refresher-block > h2 {
+    font-size: 22px;
+    margin-bottom: 16px;
+    color: #5f5e5a;
+  }
+
+  .refresher-block > h2 .tag {
+    font-size: 11px;
+    background: #d3d1c7;
+    color: #5f5e5a;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .refresher-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .refresher-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #2c2c2a;
+  }
+
+  .refresher-card p, .refresher-card ul {
+    font-size: 13px;
+    color: #444441;
+  }
+
+  .refresher-card ul {
+    padding-left: 18px;
+  }
+
+  .refresher-card pre {
+    margin: 6px 0;
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+
+  section h2 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  section h2 .num {
+    font-size: 14px;
+    color: #888780;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  section .lead {
+    color: #5f5e5a;
+    font-size: 15px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1efe8;
+  }
+
+  h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 28px 0 12px;
+    color: #2c2c2a;
+  }
+
+  h3:first-of-type {
+    margin-top: 0;
+  }
+
+  h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 18px 0 8px;
+    color: #3C3489;
+  }
+
+  p {
+    margin-bottom: 12px;
+    font-size: 15px;
+  }
+
+  ul, ol {
+    margin-bottom: 12px;
+    padding-left: 22px;
+  }
+
+  ul li, ol li {
+    margin-bottom: 5px;
+    font-size: 15px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 18px;
+    font-size: 14px;
+    background: #fafaf7;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  th {
+    background: #2c2c2a;
+    color: #fff;
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+  }
+
+  td {
+    padding: 10px 14px;
+    border-top: 1px solid #e8e6df;
+    vertical-align: top;
+  }
+
+  tr:nth-child(even) td {
+    background: #f5f5f0;
+  }
+
+  code {
+    font-family: "SF Mono", Monaco, Consolas, monospace;
+    background: #f1efe8;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #3C3489;
+  }
+
+  pre {
+    background: #2c2c2a;
+    color: #f5f5f0;
+    padding: 16px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 12px 0 18px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: 13px;
+  }
+
+  .formula {
+    background: #EEEDFE;
+    border-left: 4px solid #534AB7;
+    padding: 16px 20px;
+    margin: 14px 0;
+    font-family: "SF Mono", Monaco, monospace;
+    font-size: 15px;
+    border-radius: 0 6px 6px 0;
+    color: #26215C;
+    font-weight: 500;
+  }
+
+  .info-box {
+    background: #E6F1FB;
+    border: 1px solid #B5D4F4;
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+
+  .info-box strong {
+    color: #0C447C;
+  }
+
+  .warn-box {
+    background: #FAEEDA;
+    border: 1px solid #FAC775;
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+
+  .warn-box strong {
+    color: #633806;
+  }
+
+  .key-box {
+    background: #EAF3DE;
+    border-left: 4px solid #639922;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 14px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .key-box strong {
+    color: #3B6D11;
+  }
+
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 16px 0;
+  }
+
+  .pros, .cons {
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .pros { background: #EAF3DE; border: 1px solid #C0DD97; }
+  .cons { background: #FCEBEB; border: 1px solid #F7C1C1; }
+
+  .pros h4, .cons h4 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 0 0 8px;
+  }
+
+  .pros h4 { color: #3B6D11; }
+  .cons h4 { color: #A32D2D; }
+
+  .pros ul, .cons ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .pros li, .cons li {
+    margin-bottom: 4px;
+  }
+
+
+  .frame-visual {
+    display: flex;
+    gap: 4px;
+    margin: 16px 0;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .frame-visual .bit {
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    text-align: center;
+    letter-spacing: 0.3px;
+  }
+
+
+  .frame-visual .bit { flex: 1; min-width: 70px; }
+  .frame-visual .bit small { display: block; font-weight: 500; opacity: .85; font-size: 11px; }
+  .frame-visual .bit.pre  { background: #888780; }
+  .frame-visual .bit.mac  { background: #378ADD; flex: 1.4; }
+  .frame-visual .bit.tag  { background: #D85A30; }
+  .frame-visual .bit.type { background: #EF9F27; color: #412402; }
+  .frame-visual .bit.data { background: #534AB7; flex: 2.6; }
+  .frame-visual .bit.fcs  { background: #1D9E75; }
+
+  .bin { font-family: "SF Mono", Monaco, Consolas, monospace; font-size: 14px; }
+  .bin .n { background: #EAF3DE; color: #3B6D11; padding: 1px 3px; border-radius: 3px; }
+  .bin .h { background: #E6F1FB; color: #0C447C; padding: 1px 3px; border-radius: 3px; }
+
+  .path { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 14px 0; font-size: 14px; font-weight: 600; }
+  .path span { background: #f1efe8; border: 1px solid #d3d1c7; border-radius: 999px; padding: 4px 12px; }
+  .path i { color: #888780; font-style: normal; }
+
+  .summary {
+    background: linear-gradient(135deg, #2c2c2a, #444441);
+    color: #f5f5f0;
+    padding: 32px 40px;
+    border-radius: 12px;
+    margin-top: 30px;
+  }
+
+  .summary h2 {
+    color: #fff;
+    border: none;
+    margin-bottom: 18px;
+  }
+
+  .summary ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .summary li {
+    padding: 10px 0;
+    border-bottom: 1px solid #5f5e5a;
+    font-size: 14px;
+  }
+
+  .summary li:last-child { border-bottom: none; }
+  .summary li strong { color: #FAC775; }
+
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    color: #888780;
+    font-size: 12px;
+    border-top: 1px solid #d3d1c7;
+  }
+
+  @media (max-width: 700px) {
+    body { padding: 20px 12px; }
+    section.major { padding: 28px 24px; }
+    .refresher-block { padding: 22px 22px; }
+    header h1 { font-size: 28px; }
+    .pros-cons, .refresher-grid { grid-template-columns: 1fr; }
+    table { font-size: 13px; }
+    th, td { padding: 8px 10px; }
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    section { page-break-inside: avoid; }
+    nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<header>
+  <h1>Lernzettel IT Hardware</h1>
+  <p>Fokus: Cisco · Verkabeln · IOS-Befehle · VLAN · Routing</p>
+</header>
+
+<nav>
+  <h3>Inhalt</h3>
+  <ul>
+    <li><a href="#kabel" class="main">Verkabelung</a></li>
+    <li><a href="#ios" class="main">IOS-Modi</a></li>
+    <li><a href="#basis">Grundkonfiguration</a></li>
+    <li><a href="#interfaces" class="main">Router-Interfaces</a></li>
+    <li><a href="#vlan" class="main">VLAN &amp; Trunk</a></li>
+    <li><a href="#intervlan" class="main">Inter-VLAN-Routing</a></li>
+    <li><a href="#routing" class="main">Routing</a></li>
+    <li><a href="#dhcp">DHCP</a></li>
+    <li><a href="#beispiel">Komplettbeispiel</a></li>
+    <li><a href="#fehler">Fehlersuche</a></li>
+    <li><a href="#refresher">Refresher</a></li>
+    <li><a href="#merksaetze">Merksätze</a></li>
+  </ul>
+</nav>
+
+<!-- ============================================== -->
+<!-- HAUPTTHEMA 1: VERKABELUNG -->
+<!-- ============================================== -->
+<section id="kabel" class="major">
+  <h2><span class="num">01</span> Verkabelung</h2>
+  <p class="lead">Bevor konfiguriert wird, muss jedes Gerät mit dem richtigen Kabel am richtigen Port hängen. Ein falsches Kabel ist der häufigste Grund, warum ein Link rot bleibt.</p>
+
+  <h3>Kabeltypen</h3>
+  <table>
+    <tr><th>Kabel</th><th>Wofür</th><th>Packet Tracer</th></tr>
+    <tr><td><strong>Straight-Through</strong> (1:1)</td><td>Ungleiche Geräte: PC ↔ Switch, Switch ↔ Router</td><td>schwarze, durchgezogene Linie</td></tr>
+    <tr><td><strong>Crossover</strong> (gekreuzt)</td><td>Gleiche Geräte: Switch ↔ Switch, PC ↔ PC, Router ↔ Router, <strong>PC ↔ Router</strong></td><td>schwarze, gestrichelte Linie</td></tr>
+    <tr><td><strong>Konsolenkabel</strong> (Rollover)</td><td>PC (RS232/USB) → Console-Port des Routers/Switches, zum Konfigurieren ohne IP</td><td>hellblaue Linie</td></tr>
+    <tr><td><strong>Serial</strong> (DCE/DTE)</td><td>Router ↔ Router über WAN-Strecke</td><td>rote Linie mit Uhr-Symbol am DCE-Ende</td></tr>
+    <tr><td><strong>Glasfaser</strong></td><td>Switch ↔ Switch über weite Strecken, Backbone</td><td>orange Linie</td></tr>
+  </table>
+
+  <div class="key-box"><strong>Merkregel:</strong> PC und Router zählen zur gleichen Gruppe (beide „Endpunkte“), Switch und Hub zur anderen. Gleiche Gruppe = Crossover, verschiedene Gruppen = Straight-Through.</div>
+  <div class="info-box"><strong>Auto-MDIX:</strong> Moderne Geräte erkennen das Kabel selbst und kreuzen intern. In der Prüfung trotzdem das „richtige“ Kabel nennen.</div>
+
+  <h3>Interface-Namen</h3>
+  <table>
+    <tr><th>Kürzel</th><th>Name</th><th>Geschwindigkeit</th></tr>
+    <tr><td><code>Fa0/1</code></td><td>FastEthernet, Steckplatz 0, Port 1</td><td>100 Mbit/s</td></tr>
+    <tr><td><code>Gi0/0</code></td><td>GigabitEthernet</td><td>1 Gbit/s</td></tr>
+    <tr><td><code>Se0/0/0</code></td><td>Serial (WAN)</td><td>per <code>clock rate</code></td></tr>
+    <tr><td><code>Vlan1</code></td><td>virtuelles Interface (SVI) am Switch</td><td>für die Verwaltungs-IP</td></tr>
+  </table>
+
+  <h3>Link-Lämpchen</h3>
+  <ul>
+    <li><strong>Grün:</strong> Link steht, Daten können fließen</li>
+    <li><strong>Orange:</strong> Switch-Port startet noch (STP), kurz warten</li>
+    <li><strong>Rot:</strong> kein Link. Am Router meist <code>no shutdown</code> vergessen, sonst falsches Kabel oder falscher Port</li>
+  </ul>
+  <div class="warn-box"><strong>Achtung:</strong> Router-Interfaces sind ab Werk <strong>aus</strong> (administratively down). Switch-Ports sind ab Werk an.</div>
+</section>
+
+<!-- ============================================== -->
+<!-- HAUPTTHEMA 2: IOS-MODI -->
+<!-- ============================================== -->
+<section id="ios" class="major">
+  <h2><span class="num">02</span> Cisco IOS: Modi und Bedienung</h2>
+  <p class="lead">Cisco-Geräte werden über die Kommandozeile (CLI) eingestellt. Am Prompt erkennt man, in welchem Modus man ist, und jeder Befehl funktioniert nur im passenden Modus.</p>
+
+  <h3>Die Modi</h3>
+  <table>
+    <tr><th>Prompt</th><th>Modus</th><th>Hinein mit</th><th>Kann</th></tr>
+    <tr><td><code>R1&gt;</code></td><td>User EXEC</td><td>Start</td><td>nur wenig anzeigen, ping</td></tr>
+    <tr><td><code>R1#</code></td><td>Privileged EXEC</td><td><code>enable</code></td><td>alles anzeigen (<code>show</code>), speichern, neu starten</td></tr>
+    <tr><td><code>R1(config)#</code></td><td>Globale Konfiguration</td><td><code>configure terminal</code></td><td>Gerät einstellen (hostname, Routen, VLANs)</td></tr>
+    <tr><td><code>R1(config-if)#</code></td><td>Interface</td><td><code>interface g0/0</code></td><td>IP-Adresse, no shutdown</td></tr>
+    <tr><td><code>R1(config-line)#</code></td><td>Line</td><td><code>line console 0</code> / <code>line vty 0 4</code></td><td>Zugangspasswörter</td></tr>
+    <tr><td><code>R1(config-router)#</code></td><td>Routing-Protokoll</td><td><code>router ospf 1</code></td><td>dynamisches Routing</td></tr>
+  </table>
+
+  <h3>Navigation</h3>
+  <table>
+    <tr><th>Eingabe</th><th>Wirkung</th></tr>
+    <tr><td><code>exit</code></td><td>eine Ebene zurück</td></tr>
+    <tr><td><code>end</code> oder <code>Strg + Z</code></td><td>direkt zurück in den Privileged-Modus <code>#</code></td></tr>
+    <tr><td><code>?</code></td><td>zeigt alle möglichen Befehle bzw. Parameter</td></tr>
+    <tr><td><code>Tab</code></td><td>vervollständigt den Befehl</td></tr>
+    <tr><td><code>no …</code></td><td>macht einen Befehl rückgängig, z. B. <code>no shutdown</code></td></tr>
+    <tr><td><code>do …</code></td><td><code>show</code>-Befehle aus dem Konfigurationsmodus, z. B. <code>do show ip int brief</code></td></tr>
+  </table>
+  <p>Abkürzen ist erlaubt, solange eindeutig: <code>conf t</code>, <code>int g0/0</code>, <code>sh ip int br</code>, <code>no shut</code>.</p>
+
+  <h3>running-config vs. startup-config</h3>
+  <table>
+    <tr><th></th><th>running-config</th><th>startup-config</th></tr>
+    <tr><td>Speicherort</td><td>RAM</td><td>NVRAM</td></tr>
+    <tr><td>Inhalt</td><td>aktuelle, laufende Einstellungen</td><td>wird beim Start geladen</td></tr>
+    <tr><td>Nach Neustart</td><td>weg</td><td>bleibt</td></tr>
+  </table>
+  <div class="formula">R1# copy running-config startup-config &nbsp;(kurz: copy run start oder write)</div>
+  <div class="warn-box"><strong>Achtung:</strong> Jeder Befehl wirkt sofort, ist aber erst nach <code>copy run start</code> dauerhaft. Ohne Speichern ist nach <code>reload</code> alles weg.</div>
+</section>
+
+<!-- ============================================== -->
+<!-- HAUPTTHEMA 3: GRUNDKONFIGURATION -->
+<!-- ============================================== -->
+<section id="basis" class="major">
+  <h2><span class="num">03</span> Grundkonfiguration und Absichern</h2>
+  <p class="lead">Diese Befehle kommen auf jeden Router und jeden Switch, bevor irgendetwas anderes passiert: Name, Passwörter, Banner, Speichern.</p>
+
+<pre><code>Router&gt; enable
+Router# configure terminal
+Router(config)# hostname R1
+R1(config)# no ip domain-lookup              ! Tippfehler werden nicht als DNS-Name gesucht
+R1(config)# enable secret class               ! Passwort für den #-Modus (verschlüsselt)
+R1(config)# line console 0
+R1(config-line)# password cisco
+R1(config-line)# login
+R1(config-line)# exit
+R1(config)# line vty 0 4                      ! Fernzugriff (Telnet/SSH)
+R1(config-line)# password cisco
+R1(config-line)# login
+R1(config-line)# exit
+R1(config)# service password-encryption       ! Klartext-Passwörter in der Config verschleiern
+R1(config)# banner motd #Nur fuer Befugte!#
+R1(config)# end
+R1# copy running-config startup-config</code></pre>
+
+  <h3>enable password vs. enable secret</h3>
+  <ul>
+    <li><code>enable password</code>: steht im Klartext in der Config</li>
+    <li><code>enable secret</code>: wird als Hash gespeichert, <strong>immer diese Variante nehmen</strong>. Sind beide gesetzt, gilt secret</li>
+    <li><code>login</code> unter der Line nicht vergessen, sonst wird das Passwort nie abgefragt</li>
+  </ul>
+
+  <h3>SSH statt Telnet</h3>
+  <p>Telnet überträgt alles im Klartext, SSH verschlüsselt. SSH braucht einen Domainnamen, einen RSA-Schlüssel und einen lokalen Benutzer:</p>
+<pre><code>R1(config)# ip domain-name schule.local
+R1(config)# crypto key generate rsa           ! Schlüssellänge: 1024
+R1(config)# username admin secret geheim
+R1(config)# ip ssh version 2
+R1(config)# line vty 0 4
+R1(config-line)# transport input ssh
+R1(config-line)# login local                  ! Benutzer + Passwort aus der lokalen Liste</code></pre>
+  <p>Verbinden vom PC (Command Prompt): <code>ssh -l admin 192.168.1.1</code></p>
+</section>
+
+<!-- ============================================== -->
+<!-- HAUPTTHEMA 4: INTERFACES -->
+<!-- ============================================== -->
+<section id="interfaces" class="major">
+  <h2><span class="num">04</span> Router-Interfaces, PCs und Switch-IP</h2>
+  <p class="lead">Jedes Router-Interface ist das Tor zu genau einem Netz und braucht eine IP aus diesem Netz. Diese IP tragen die PCs dahinter als Standard-Gateway ein.</p>
+
+  <h3>Router-Interface einstellen</h3>
+<pre><code>R1(config)# interface g0/0
+R1(config-if)# description LAN Verwaltung
+R1(config-if)# ip address 192.168.10.1 255.255.255.0
+R1(config-if)# no shutdown
+R1(config-if)# exit</code></pre>
+  <div class="key-box"><strong>Kernidee:</strong> Pro Router-Interface ein eigenes Netz. Zwei Interfaces im selben Netz lehnt der Router ab („overlaps with …“).</div>
+
+  <h3>Serielle Verbindung zwischen zwei Routern</h3>
+<pre><code>R1(config)# interface s0/0/0
+R1(config-if)# ip address 10.0.0.1 255.255.255.252
+R1(config-if)# clock rate 64000               ! NUR auf der DCE-Seite
+R1(config-if)# no shutdown</code></pre>
+  <ul>
+    <li>Die <strong>DCE-Seite</strong> gibt den Takt vor (Uhr-Symbol am Kabel in Packet Tracer). Welche Seite DCE ist: <code>show controllers s0/0/0</code></li>
+    <li>Transfernetze zwischen zwei Routern als <strong>/30</strong> (255.255.255.252): genau 2 nutzbare Adressen</li>
+  </ul>
+
+  <h3>PC einstellen (Packet Tracer: Desktop → IP Configuration)</h3>
+  <table>
+    <tr><th>Feld</th><th>Beispiel</th><th>Hinweis</th></tr>
+    <tr><td>IP-Adresse</td><td>192.168.10.10</td><td>frei im Netz, nicht Netz- oder Broadcastadresse</td></tr>
+    <tr><td>Subnetzmaske</td><td>255.255.255.0</td><td>wie am Router-Interface</td></tr>
+    <tr><td>Default Gateway</td><td>192.168.10.1</td><td>IP des Router-Interfaces im <strong>eigenen</strong> Netz</td></tr>
+    <tr><td>DNS-Server</td><td>z. B. 192.168.10.5</td><td>nur nötig für Namen</td></tr>
+  </table>
+  <p>Oder „DHCP“ anklicken, wenn ein DHCP-Server im Netz ist.</p>
+
+  <h3>Verwaltungs-IP am Switch (SVI)</h3>
+  <p>Ein Layer-2-Switch braucht keine IP zum Weiterleiten. Eine IP bekommt er nur, damit man ihn per Telnet/SSH erreicht:</p>
+<pre><code>S1(config)# interface vlan 1
+S1(config-if)# ip address 192.168.10.2 255.255.255.0
+S1(config-if)# no shutdown
+S1(config-if)# exit
+S1(config)# ip default-gateway 192.168.10.1   ! damit er aus anderen Netzen erreichbar ist</code></pre>
+</section>
+
+<!-- ============================================== -->
+<!-- HAUPTTHEMA 5: VLAN -->
+<!-- ============================================== -->
+<section id="vlan" class="major">
+  <h2><span class="num">05</span> VLAN und Trunk</h2>
+  <p class="lead">Ein VLAN teilt einen physischen Switch in mehrere logische Switches. Jedes VLAN ist eine eigene Broadcast-Domäne und ein eigenes IP-Netz. Zwischen VLANs geht nichts ohne Router.</p>
+
+  <h3>Warum VLANs?</h3>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>Vorteile</h4>
+      <ul>
+        <li>Sicherheit: Abteilungen sind getrennt</li>
+        <li>Kleinere Broadcast-Domänen, weniger Last</li>
+        <li>Flexibel: Zuordnung per Befehl, nicht per Kabel</li>
+        <li>Spart Hardware (ein Switch statt mehrerer)</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Nachteile</h4>
+      <ul>
+        <li>Für Verkehr zwischen VLANs ist ein Router oder Layer-3-Switch nötig</li>
+        <li>Mehr Konfigurationsaufwand, mehr Fehlerquellen</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Access-Port vs. Trunk-Port</h3>
+  <table>
+    <tr><th></th><th>Access-Port</th><th>Trunk-Port</th></tr>
+    <tr><td>Gehört zu</td><td>genau <strong>einem</strong> VLAN</td><td><strong>mehreren</strong> VLANs</td></tr>
+    <tr><td>Angeschlossen</td><td>Endgerät (PC, Drucker)</td><td>Switch ↔ Switch, Switch ↔ Router</td></tr>
+    <tr><td>Frames</td><td>ohne Tag (untagged)</td><td>mit 802.1Q-Tag (tagged), außer Native VLAN</td></tr>
+  </table>
+
+  <h3>802.1Q-Tag im Ethernet-Frame</h3>
+  <p>Auf dem Trunk wird zwischen Quell-MAC und Type ein 4-Byte-Tag eingefügt, damit der nächste Switch weiß, zu welchem VLAN der Frame gehört:</p>
+  <div class="frame-visual">
+    <div class="bit mac">Ziel-MAC<small>6 Byte</small></div>
+    <div class="bit mac">Quell-MAC<small>6 Byte</small></div>
+    <div class="bit tag">802.1Q-Tag<small>4 Byte</small></div>
+    <div class="bit type">Type<small>2 Byte</small></div>
+    <div class="bit data">Daten<small>46–1500 Byte</small></div>
+    <div class="bit fcs">FCS<small>4 Byte</small></div>
+  </div>
+  <ul>
+    <li>TPID = <code>0x8100</code> (zeigt: hier kommt ein VLAN-Tag)</li>
+    <li>VLAN-ID = <strong>12 Bit</strong> → 4096 Werte, nutzbar <strong>1 bis 4094</strong></li>
+    <li>Priorität (PCP) 3 Bit für QoS</li>
+    <li>Max. Framegröße steigt von 1518 auf 1522 Byte, die FCS wird neu berechnet</li>
+  </ul>
+
+  <h3>Native VLAN</h3>
+  <p>Frames aus dem Native VLAN laufen <strong>ohne Tag</strong> über den Trunk. Standard ist VLAN 1. Auf beiden Seiten eines Trunks muss das gleiche Native VLAN eingestellt sein, sonst gibt es „native VLAN mismatch“. Aus Sicherheitsgründen ein ungenutztes VLAN (z. B. 99) als Native VLAN nehmen.</p>
+
+  <h3>Befehle: VLANs anlegen und Ports zuweisen</h3>
+<pre><code>S1(config)# vlan 10
+S1(config-vlan)# name Verwaltung
+S1(config-vlan)# vlan 20
+S1(config-vlan)# name Schueler
+S1(config-vlan)# exit
+
+S1(config)# interface fa0/1
+S1(config-if)# switchport mode access
+S1(config-if)# switchport access vlan 10
+
+S1(config)# interface range fa0/11 - 20        ! viele Ports auf einmal
+S1(config-if-range)# switchport mode access
+S1(config-if-range)# switchport access vlan 20</code></pre>
+
+  <h3>Befehle: Trunk einrichten</h3>
+<pre><code>S1(config)# interface g0/1
+S1(config-if)# switchport mode trunk
+S1(config-if)# switchport trunk native vlan 99
+S1(config-if)# switchport trunk allowed vlan 10,20,99</code></pre>
+
+  <h3>Prüfen</h3>
+  <table>
+    <tr><th>Befehl</th><th>Zeigt</th></tr>
+    <tr><td><code>show vlan brief</code></td><td>alle VLANs und welche Access-Ports drin sind (Trunks stehen hier <strong>nicht</strong>)</td></tr>
+    <tr><td><code>show interfaces trunk</code></td><td>Trunk-Ports, Native VLAN, erlaubte VLANs</td></tr>
+    <tr><td><code>show interfaces fa0/1 switchport</code></td><td>Modus und VLAN eines Ports</td></tr>
+  </table>
+  <div class="warn-box"><strong>Achtung:</strong> VLANs müssen auf <strong>jedem</strong> Switch angelegt sein, über den sie laufen, und auf dem Trunk erlaubt sein. Gleiche VLAN-Nummer = gleiches Netz, egal an welchem Switch.</div>
+</section>
+
+<!-- ============================================== -->
+<!-- HAUPTTHEMA 6: INTER-VLAN-ROUTING -->
+<!-- ============================================== -->
+<section id="intervlan" class="major">
+  <h2><span class="num">06</span> Inter-VLAN-Routing</h2>
+  <p class="lead">Damit PCs aus VLAN 10 mit PCs aus VLAN 20 reden können, muss ein Router (Schicht 3) dazwischen. Jedes VLAN braucht ein Gateway mit einer IP aus seinem Netz.</p>
+
+  <h3>Drei Varianten</h3>
+  <table>
+    <tr><th>Variante</th><th>Aufbau</th><th>Bewertung</th></tr>
+    <tr><td>Klassisch (Legacy)</td><td>ein physisches Router-Interface pro VLAN, je ein Access-Port am Switch</td><td>einfach, aber verbraucht viele Ports</td></tr>
+    <tr><td><strong>Router-on-a-Stick</strong></td><td>ein Trunk zum Router, darauf je VLAN ein <strong>Subinterface</strong></td><td>spart Ports, Standard im Unterricht; ein Kabel = Engpass</td></tr>
+    <tr><td>Layer-3-Switch</td><td>Switch routet selbst über SVIs (<code>interface vlan 10</code>)</td><td>am schnellsten, teurer Switch</td></tr>
+  </table>
+
+  <h3>Router-on-a-Stick: Switch-Seite</h3>
+<pre><code>S1(config)# interface g0/1                     ! Port zum Router
+S1(config-if)# switchport mode trunk</code></pre>
+
+  <h3>Router-on-a-Stick: Router-Seite</h3>
+<pre><code>R1(config)# interface g0/0
+R1(config-if)# no shutdown                     ! physisches Interface an, ohne IP
+R1(config-if)# exit
+
+R1(config)# interface g0/0.10                  ! Subinterface für VLAN 10
+R1(config-subif)# encapsulation dot1Q 10
+R1(config-subif)# ip address 192.168.10.1 255.255.255.0
+
+R1(config)# interface g0/0.20                  ! Subinterface für VLAN 20
+R1(config-subif)# encapsulation dot1Q 20
+R1(config-subif)# ip address 192.168.20.1 255.255.255.0
+
+R1(config)# interface g0/0.99                  ! Native VLAN
+R1(config-subif)# encapsulation dot1Q 99 native</code></pre>
+  <ul>
+    <li>Nummer des Subinterfaces (<code>.10</code>) ist frei wählbar, aber gleich wie das VLAN ist übersichtlich</li>
+    <li><code>encapsulation dot1Q</code> muss <strong>vor</strong> der IP-Adresse kommen</li>
+    <li>PCs in VLAN 10 bekommen Gateway 192.168.10.1, PCs in VLAN 20 bekommen 192.168.20.1</li>
+  </ul>
+
+  <h3>Layer-3-Switch</h3>
+<pre><code>MLS(config)# ip routing                        ! Routing einschalten!
+MLS(config)# interface vlan 10
+MLS(config-if)# ip address 192.168.10.1 255.255.255.0
+MLS(config-if)# no shutdown
+MLS(config)# interface vlan 20
+MLS(config-if)# ip address 192.168.20.1 255.255.255.0
+MLS(config-if)# no shutdown</code></pre>
+  <div class="warn-box"><strong>Achtung:</strong> Ohne <code>ip routing</code> verhält sich der Layer-3-Switch wie ein normaler Switch und routet nicht.</div>
+</section>
+
+<!-- ============================================== -->
+<!-- HAUPTTHEMA 7: ROUTING -->
+<!-- ============================================== -->
+<section id="routing" class="major">
+  <h2><span class="num">07</span> Routing: statisch und dynamisch</h2>
+  <p class="lead">Ein Router kennt von sich aus nur die Netze, die direkt an seinen Interfaces hängen. Alle anderen Netze muss man ihm beibringen: per Hand (statisch) oder per Routing-Protokoll (dynamisch).</p>
+
+  <h3>Routingtabelle lesen</h3>
+<pre><code>R1# show ip route
+C    192.168.10.0/24 is directly connected, GigabitEthernet0/0
+L    192.168.10.1/32 is directly connected, GigabitEthernet0/0
+C    10.0.0.0/30 is directly connected, Serial0/0/0
+S    192.168.20.0/24 [1/0] via 10.0.0.2
+S*   0.0.0.0/0 [1/0] via 10.0.0.2
+O    172.16.0.0/16 [110/65] via 10.0.0.2, Serial0/0/0</code></pre>
+  <table>
+    <tr><th>Code</th><th>Bedeutung</th></tr>
+    <tr><td><code>C</code></td><td>Connected: direkt angeschlossenes Netz (kommt automatisch, sobald Interface up mit IP)</td></tr>
+    <tr><td><code>L</code></td><td>Local: die eigene IP des Interfaces (/32)</td></tr>
+    <tr><td><code>S</code> / <code>S*</code></td><td>Statische Route / statische Default-Route</td></tr>
+    <tr><td><code>R</code></td><td>gelernt über RIP</td></tr>
+    <tr><td><code>O</code></td><td>gelernt über OSPF</td></tr>
+  </table>
+  <p>In <code>[1/0]</code> steht <strong>[Administrative Distanz / Metrik]</strong>.</p>
+
+  <h3>Statische Route</h3>
+  <div class="formula">ip route ZIELNETZ MASKE NEXT-HOP-IP &nbsp;(oder Ausgangsinterface)</div>
+<pre><code>R1(config)# ip route 192.168.20.0 255.255.255.0 10.0.0.2
+R1(config)# ip route 192.168.20.0 255.255.255.0 s0/0/0     ! Variante mit Interface</code></pre>
+  <ul>
+    <li>Zielnetz = <strong>Netzadresse</strong> des entfernten Netzes, nicht die IP eines PCs</li>
+    <li>Next Hop = IP des <strong>nächsten</strong> Routers, also im Transfernetz direkt gegenüber</li>
+  </ul>
+
+  <h3>Default-Route</h3>
+  <div class="formula">ip route 0.0.0.0 0.0.0.0 NEXT-HOP-IP</div>
+  <p>„Alles, was ich nicht kenne, schicke ich dorthin.“ Typisch am Router Richtung Internet oder in einem Stub-Netz mit nur einem Ausgang.</p>
+
+  <div class="warn-box"><strong>Rückweg nicht vergessen!</strong> Wenn R1 eine Route zu Netz B hat, braucht R2 auch eine Route zurück zu Netz A. Sonst kommt der ping an, aber die Antwort findet nicht zurück („Request timed out“).</div>
+
+  <h3>Longest Match</h3>
+  <p>Passen mehrere Routen auf ein Ziel, gewinnt die mit dem <strong>längsten Präfix</strong> (der genaueste Eintrag).</p>
+  <div class="key-box"><strong>Beispiel:</strong> Ziel 10.1.2.3. Einträge 10.0.0.0/8 via R2, 10.1.0.0/16 via R3, 0.0.0.0/0 via R4. Alle passen, gewählt wird <strong>10.1.0.0/16 → R3</strong>, weil /16 länger ist als /8 und /0.</div>
+
+  <h3>Administrative Distanz (Vertrauenswert)</h3>
+  <table>
+    <tr><th>Quelle</th><th>AD</th></tr>
+    <tr><td>Connected</td><td>0</td></tr>
+    <tr><td>Statisch</td><td>1</td></tr>
+    <tr><td>OSPF</td><td>110</td></tr>
+    <tr><td>RIP</td><td>120</td></tr>
+  </table>
+  <p>Kennt der Router dasselbe Netz aus zwei Quellen, nimmt er die mit der <strong>kleineren</strong> AD.</p>
+
+  <h3>Statisch vs. dynamisch</h3>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>Statisch</h4>
+      <ul>
+        <li>+ kein Protokoll-Overhead, sicher, vorhersehbar</li>
+        <li>+ gut für kleine Netze und Default-Routen</li>
+        <li>− jede Änderung per Hand</li>
+        <li>− fällt ein Weg aus, wird nicht umgeleitet</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Dynamisch (RIP, OSPF)</h4>
+      <ul>
+        <li>+ Router tauschen Routen selbst aus</li>
+        <li>+ passt sich bei Ausfall automatisch an</li>
+        <li>− Bandbreite und CPU für Updates</li>
+        <li>− komplexer, mögliche Fehlkonfiguration</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>RIP v2 (Distanzvektor, Metrik = Hops, max. 15)</h3>
+<pre><code>R1(config)# router rip
+R1(config-router)# version 2
+R1(config-router)# no auto-summary
+R1(config-router)# network 192.168.10.0           ! jedes eigene, direkt angeschlossene Netz
+R1(config-router)# network 10.0.0.0
+R1(config-router)# passive-interface g0/0          ! keine Updates Richtung PCs</code></pre>
+
+  <h3>OSPF (Link-State, Metrik = Kosten nach Bandbreite)</h3>
+<pre><code>R1(config)# router ospf 1                          ! 1 = Prozess-ID, nur lokal
+R1(config-router)# network 192.168.10.0 0.0.0.255 area 0
+R1(config-router)# network 10.0.0.0 0.0.0.3 area 0
+R1(config-router)# passive-interface g0/0</code></pre>
+  <div class="formula">Wildcard-Maske = 255.255.255.255 − Subnetzmaske</div>
+  <p>Beispiel: /24 → 0.0.0.255 · /26 → 0.0.0.63 · /30 → 0.0.0.3. Alle Router im selben Bereich nutzen <code>area 0</code>. Nachbarn prüfen mit <code>show ip ospf neighbor</code>.</p>
+</section>
+
+<!-- ============================================== -->
+<!-- HAUPTTHEMA 8: DHCP -->
+<!-- ============================================== -->
+<section id="dhcp" class="major">
+  <h2><span class="num">08</span> DHCP am Router</h2>
+  <p class="lead">Der Router kann selbst DHCP-Server sein und den PCs automatisch IP-Adresse, Subnetzmaske, Gateway und DNS-Server geben.</p>
+
+<pre><code>R1(config)# ip dhcp excluded-address 192.168.10.1 192.168.10.9   ! für Router, Server, Drucker
+R1(config)# ip dhcp pool VLAN10
+R1(dhcp-config)# network 192.168.10.0 255.255.255.0
+R1(dhcp-config)# default-router 192.168.10.1
+R1(dhcp-config)# dns-server 192.168.10.5</code></pre>
+  <ul>
+    <li>Pro Netz/VLAN einen eigenen Pool</li>
+    <li><code>excluded-address</code> kommt in die globale Konfiguration, nicht in den Pool</li>
+    <li>Ablauf DORA: <strong>D</strong>iscover (Broadcast) → <strong>O</strong>ffer → <strong>R</strong>equest → <strong>A</strong>cknowledge</li>
+    <li>Prüfen: <code>show ip dhcp binding</code> am Router, <code>ipconfig /renew</code> am PC</li>
+  </ul>
+  <div class="info-box"><strong>DHCP-Server in einem anderen Netz?</strong> DHCP-Discover ist ein Broadcast und geht nicht durch Router. Am Gateway-Interface des Client-Netzes deshalb ein Relay eintragen: <code>ip helper-address 192.168.99.5</code> (IP des DHCP-Servers).</div>
+  <div class="warn-box"><strong>APIPA:</strong> Bekommt ein PC eine 169.254.x.x-Adresse, hat er keinen DHCP-Server erreicht.</div>
+</section>
+
+<!-- ============================================== -->
+<!-- HAUPTTHEMA 9: KOMPLETTBEISPIEL -->
+<!-- ============================================== -->
+<section id="beispiel" class="major">
+  <h2><span class="num">09</span> Komplettbeispiel: zwei Router, drei Netze</h2>
+  <p class="lead">So sieht eine typische Aufgabe von vorne bis hinten aus: verkabeln, Adressplan, Router einstellen, Routen, testen.</p>
+
+  <div class="path"><span>PC-A</span><i>─</i><span>S1</span><i>─ g0/0</i><span>R1</span><i>s0/0/0 (DCE) ─── s0/0/0</i><span>R2</span><i>g0/0 ─</i><span>S2</span><i>─</i><span>PC-B</span></div>
+
+  <h3>1. Adressplan</h3>
+  <table>
+    <tr><th>Gerät</th><th>Interface</th><th>IP / Maske</th><th>Gateway</th></tr>
+    <tr><td>R1</td><td>g0/0</td><td>192.168.1.1 /24</td><td>–</td></tr>
+    <tr><td>R1</td><td>s0/0/0</td><td>10.0.0.1 /30</td><td>–</td></tr>
+    <tr><td>R2</td><td>s0/0/0</td><td>10.0.0.2 /30</td><td>–</td></tr>
+    <tr><td>R2</td><td>g0/0</td><td>192.168.2.1 /24</td><td>–</td></tr>
+    <tr><td>PC-A</td><td>NIC</td><td>192.168.1.10 /24</td><td>192.168.1.1</td></tr>
+    <tr><td>PC-B</td><td>NIC</td><td>192.168.2.10 /24</td><td>192.168.2.1</td></tr>
+  </table>
+
+  <h3>2. Verkabeln</h3>
+  <ul>
+    <li>PC ↔ Switch und Switch ↔ Router: Straight-Through</li>
+    <li>R1 ↔ R2: Serial DCE an R1 (dort kommt die <code>clock rate</code> hin)</li>
+  </ul>
+
+  <h3>3. R1 konfigurieren</h3>
+<pre><code>enable
+conf t
+hostname R1
+interface g0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+interface s0/0/0
+ ip address 10.0.0.1 255.255.255.252
+ clock rate 64000
+ no shutdown
+exit
+ip route 192.168.2.0 255.255.255.0 10.0.0.2
+end
+copy run start</code></pre>
+
+  <h3>4. R2 konfigurieren</h3>
+<pre><code>enable
+conf t
+hostname R2
+interface g0/0
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+interface s0/0/0
+ ip address 10.0.0.2 255.255.255.252
+ no shutdown
+exit
+ip route 192.168.1.0 255.255.255.0 10.0.0.1
+end
+copy run start</code></pre>
+
+  <h3>5. Testen</h3>
+  <ol>
+    <li><code>show ip interface brief</code> auf beiden Routern: alle genutzten Interfaces <strong>up / up</strong></li>
+    <li>PC-A: <code>ping 192.168.1.1</code> (eigenes Gateway)</li>
+    <li>R1: <code>ping 10.0.0.2</code> (Router gegenüber)</li>
+    <li>PC-A: <code>ping 192.168.2.10</code> (Ziel)</li>
+    <li>Klappt es nicht: <code>tracert 192.168.2.10</code> zeigt, bis zu welchem Router es geht</li>
+  </ol>
+  <div class="key-box"><strong>Tipp:</strong> Immer von innen nach außen testen: eigenes Gateway → Transfernetz → fremdes Netz. So findet man die Stelle, an der es hakt.</div>
+</section>
+
+<!-- ============================================== -->
+<!-- HAUPTTHEMA 10: FEHLERSUCHE -->
+<!-- ============================================== -->
+<section id="fehler" class="major">
+  <h2><span class="num">10</span> Prüfen und Fehlersuche</h2>
+  <p class="lead">Die wichtigsten show-Befehle und die Fehler, die in Packet Tracer und in der Arbeit am häufigsten vorkommen.</p>
+
+  <h3>show-Befehle</h3>
+  <table>
+    <tr><th>Befehl</th><th>Wofür</th></tr>
+    <tr><td><code>show ip interface brief</code></td><td>alle Interfaces mit IP und Status auf einen Blick</td></tr>
+    <tr><td><code>show running-config</code></td><td>komplette aktuelle Konfiguration</td></tr>
+    <tr><td><code>show ip route</code></td><td>Routingtabelle</td></tr>
+    <tr><td><code>show vlan brief</code></td><td>VLANs und Access-Ports</td></tr>
+    <tr><td><code>show interfaces trunk</code></td><td>Trunks und erlaubte VLANs</td></tr>
+    <tr><td><code>show mac address-table</code></td><td>MAC-Tabelle des Switches</td></tr>
+    <tr><td><code>show ip dhcp binding</code></td><td>vergebene DHCP-Adressen</td></tr>
+    <tr><td><code>show ip ospf neighbor</code></td><td>OSPF-Nachbarn</td></tr>
+    <tr><td><code>show cdp neighbors</code></td><td>welche Cisco-Geräte an welchem Port hängen</td></tr>
+  </table>
+
+  <h3>Interface-Status lesen</h3>
+  <table>
+    <tr><th>Status / Protocol</th><th>Bedeutung</th><th>Lösung</th></tr>
+    <tr><td>up / up</td><td>alles gut</td><td>–</td></tr>
+    <tr><td>administratively down / down</td><td>Interface ausgeschaltet</td><td><code>no shutdown</code></td></tr>
+    <tr><td>down / down</td><td>kein Kabel oder Gegenseite aus</td><td>Kabel, Port, Gegenseite prüfen</td></tr>
+    <tr><td>up / down</td><td>Kabel ok, Schicht 2 klappt nicht</td><td>bei Serial: <code>clock rate</code> fehlt, Kapselung ungleich</td></tr>
+  </table>
+
+  <h3>Am PC (Command Prompt)</h3>
+  <table>
+    <tr><th>Befehl</th><th>Wofür</th></tr>
+    <tr><td><code>ipconfig</code> / <code>ipconfig /all</code></td><td>eigene IP, Maske, Gateway, MAC</td></tr>
+    <tr><td><code>ping ZIEL</code></td><td>erreichbar? (ICMP Echo Request / Reply)</td></tr>
+    <tr><td><code>tracert ZIEL</code></td><td>über welche Router geht der Weg?</td></tr>
+    <tr><td><code>arp -a</code></td><td>ARP-Tabelle (IP ↔ MAC)</td></tr>
+    <tr><td><code>telnet IP</code> / <code>ssh -l user IP</code></td><td>Fernzugriff auf Router/Switch</td></tr>
+  </table>
+
+  <h3>Typische Fehler</h3>
+  <div class="warn-box"><strong>1.</strong> <code>no shutdown</code> am Router-Interface vergessen.</div>
+  <div class="warn-box"><strong>2.</strong> Falsches oder fehlendes Default Gateway am PC, oder Gateway aus einem anderen Netz.</div>
+  <div class="warn-box"><strong>3.</strong> Subnetzmaske am PC und am Router unterschiedlich.</div>
+  <div class="warn-box"><strong>4.</strong> Statische Route nur in eine Richtung, Rückroute fehlt.</div>
+  <div class="warn-box"><strong>5.</strong> In <code>ip route</code> die IP eines PCs statt der Netzadresse, oder ein Next Hop, der nicht direkt erreichbar ist.</div>
+  <div class="warn-box"><strong>6.</strong> <code>clock rate</code> fehlt auf der DCE-Seite der seriellen Leitung.</div>
+  <div class="warn-box"><strong>7.</strong> PC-Port im falschen VLAN, VLAN auf dem zweiten Switch nicht angelegt oder auf dem Trunk nicht erlaubt.</div>
+  <div class="warn-box"><strong>8.</strong> Port zum Router nicht als Trunk eingestellt (Router-on-a-Stick), oder <code>encapsulation dot1Q</code> mit falscher VLAN-Nummer.</div>
+  <div class="warn-box"><strong>9.</strong> Falscher Kabeltyp, z. B. Straight-Through zwischen zwei Switches ohne Auto-MDIX.</div>
+  <div class="warn-box"><strong>10.</strong> Nicht gespeichert: nach <code>reload</code> ist alles weg.</div>
+  <div class="info-box"><strong>Erster ping „schlägt fehl“?</strong> Der erste ping in Packet Tracer verliert oft 1 Paket, weil erst ARP laufen muss. Einfach nochmal pingen.</div>
+</section>
+
+<!-- ============================================== -->
+<!-- REFRESHER -->
+<!-- ============================================== -->
+<div id="refresher">
+
+<div class="refresher-block">
+  <h2>Subnetting für den Adressplan <span class="tag">Refresher</span></h2>
+  <div class="refresher-grid">
+    <div class="refresher-card">
+      <h3>Rechenrezept</h3>
+      <ul>
+        <li>Hostbits n = 32 − Präfix</li>
+        <li>Hosts = 2ⁿ − 2</li>
+        <li>Blockgröße = 256 − Maskenwert</li>
+        <li>Netzadresse: alle Hostbits 0</li>
+        <li>Broadcast: alle Hostbits 1</li>
+        <li>Gateway üblich: erste nutzbare Adresse</li>
+      </ul>
+    </div>
+    <div class="refresher-card">
+      <h3>Beispiel 192.168.1.84 /26</h3>
+      <ul>
+        <li>Block 256 − 192 = 64 → Netze .0, .64, .128, .192</li>
+        <li>Netz 192.168.1.64</li>
+        <li>Hosts .65 bis .126 (62 Stück)</li>
+        <li>Broadcast 192.168.1.127</li>
+      </ul>
+    </div>
+  </div>
+  <table>
+    <tr><th>Präfix</th><th>/24</th><th>/25</th><th>/26</th><th>/27</th><th>/28</th><th>/29</th><th>/30</th></tr>
+    <tr><td>Maske</td><td>.0</td><td>.128</td><td>.192</td><td>.224</td><td>.240</td><td>.248</td><td>.252</td></tr>
+    <tr><td>Block</td><td>256</td><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td></tr>
+    <tr><td>Hosts</td><td>254</td><td>126</td><td>62</td><td>30</td><td>14</td><td>6</td><td>2</td></tr>
+    <tr><td>Wildcard</td><td>.255</td><td>.127</td><td>.63</td><td>.31</td><td>.15</td><td>.7</td><td>.3</td></tr>
+  </table>
+  <h4>VLSM: größtes Netz zuerst</h4>
+  <p>192.168.10.0/24 für 100, 50 und 20 Hosts plus ein Transfernetz:</p>
+  <table>
+    <tr><th>Bedarf</th><th>Präfix</th><th>Netz</th><th>Hosts</th><th>Broadcast</th></tr>
+    <tr><td>100 Hosts</td><td>/25</td><td>192.168.10.0</td><td>.1 – .126</td><td>.127</td></tr>
+    <tr><td>50 Hosts</td><td>/26</td><td>192.168.10.128</td><td>.129 – .190</td><td>.191</td></tr>
+    <tr><td>20 Hosts</td><td>/27</td><td>192.168.10.192</td><td>.193 – .222</td><td>.223</td></tr>
+    <tr><td>Router ↔ Router</td><td>/30</td><td>192.168.10.224</td><td>.225 – .226</td><td>.227</td></tr>
+  </table>
+</div>
+
+<div class="refresher-block">
+  <h2>Geräte und Schichten <span class="tag">Refresher</span></h2>
+  <div class="refresher-grid">
+    <div class="refresher-card">
+      <h3>Switch (Schicht 2)</h3>
+      <p>Leitet nach <strong>MAC-Adresse</strong> weiter, lernt Quell-MACs in die MAC-Tabelle, flutet bei unbekanntem Ziel. Verbindet Geräte <strong>im selben Netz</strong>.</p>
+    </div>
+    <div class="refresher-card">
+      <h3>Router (Schicht 3)</h3>
+      <p>Leitet nach <strong>IP-Adresse</strong> weiter, verbindet <strong>verschiedene Netze</strong>, trennt Broadcast-Domänen. Ist das Standard-Gateway der PCs.</p>
+    </div>
+    <div class="refresher-card">
+      <h3>Beim Routing</h3>
+      <p>Die <strong>MAC-Adressen</strong> wechseln an jedem Router (Quelle = wer sendet, Ziel = nächster Empfänger). Die <strong>IP-Adressen</strong> bleiben von Anfang bis Ende gleich.</p>
+    </div>
+    <div class="refresher-card">
+      <h3>ARP</h3>
+      <p>Sucht zur bekannten IP die MAC. Liegt das Ziel in einem anderen Netz, fragt der PC nach der MAC des <strong>Gateways</strong>.</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ============================================== -->
+<!-- MERKSÄTZE -->
+<!-- ============================================== -->
+<section id="merksaetze" class="summary">
+  <h2><span class="num" style="color:#FAC775;">★</span> Merksätze</h2>
+  <ul>
+    <li><strong>Kabel:</strong> gleiche Gruppe (PC/Router oder Switch/Switch) = Crossover, verschiedene = Straight-Through, Konfiguration ohne IP = Konsolenkabel</li>
+    <li><strong>Modi:</strong> <code>&gt;</code> → <code>enable</code> → <code>#</code> → <code>conf t</code> → <code>(config)#</code> → <code>interface …</code> → <code>(config-if)#</code></li>
+    <li><strong>Router-Interface:</strong> <code>ip address IP MASKE</code> + <code>no shutdown</code>, ein Netz pro Interface</li>
+    <li><strong>Speichern:</strong> <code>copy running-config startup-config</code>, sonst nach Neustart alles weg</li>
+    <li><strong>Serial:</strong> <code>clock rate 64000</code> nur auf der DCE-Seite, Transfernetz /30</li>
+    <li><strong>VLAN:</strong> eigenes Netz, eigene Broadcast-Domäne · Access = 1 VLAN, Trunk = viele VLANs mit 802.1Q-Tag</li>
+    <li><strong>802.1Q:</strong> 4 Byte nach der Quell-MAC, VLAN-ID 12 Bit (1–4094), Native VLAN läuft ohne Tag</li>
+    <li><strong>Router-on-a-Stick:</strong> Trunk zum Router, <code>interface g0/0.10</code> + <code>encapsulation dot1Q 10</code> + IP</li>
+    <li><strong>Statische Route:</strong> <code>ip route ZIELNETZ MASKE NEXT-HOP</code> · Default-Route <code>0.0.0.0 0.0.0.0</code> · Rückweg nicht vergessen</li>
+    <li><strong>Longest Match:</strong> längstes passendes Präfix gewinnt · bei Gleichstand kleinere AD (C 0, S 1, OSPF 110, RIP 120)</li>
+    <li><strong>OSPF:</strong> <code>network NETZ WILDCARD area 0</code>, Wildcard = 255.255.255.255 − Maske</li>
+    <li><strong>Testen:</strong> <code>show ip int brief</code>, dann ping von innen nach außen, <code>tracert</code> zeigt wo es hakt</li>
+  </ul>
+</section>
+
+<footer>
+  Lernzettel IT Hardware · Netze · Cisco IOS · VLAN · Routing
+</footer>
+
+</div>
+
+</body>
+</html>
