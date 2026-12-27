@@ -35,6 +35,10 @@
             box: '1rvW8FDGQsbb2ruITxi53LIU+y+LEkzaRDCJKL2tMWmjvII+UiiUTtdmxhuu0gBKZItDtm0PgyFUagnXhscLmJ6kM3Z8rWeRn+MoxDksL4U5M7QUdpDp0tUYWce8iO0a9kUJ7/k3D2UO7mBf4mD1+VHn6ggELfuKzEYCy+E6keiq0pHNSJNXWW8PaW/joG3KRi1njVSmobxYcg==' }
     };
 
+    // Admin-Code: öffnet beide Teams auf einmal (enthält verschlüsselt die beiden Team-Codes)
+    const ADMIN = { salt: 'RQjyLcsI8GoqQhnux3KrCA==', iv: 'ZPlFEazB9aKLaHLS',
+        box: '8V6BmS6OyMTcEzWJNjun3IuotuLzd8WDlBLHkHlRd0+cGJim6L3gBltV+7OmmvRtDio0' };
+
     const $ = id => document.getElementById(id);
     const esc = s => String(s).replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';');
     const bytes = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
@@ -334,19 +338,26 @@
 
     /* ---------- Anmelden ---------- */
     const codes = () => { try { return JSON.parse(ls.get('gc.codes')) || {}; } catch (e) { return {}; } };
-    async function unlock(code) {            // gibt das Team zurück, zu dem der Code gehört, sonst 0
+    async function openBox(lock, code) {     // wirft einen Fehler, wenn der Code nicht passt
+        const m = await crypto.subtle.importKey('raw', utf(code), 'PBKDF2', false, ['deriveKey']);
+        const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(lock.salt), iterations: 310000 }, m, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(lock.iv) }, k, bytes(lock.box));
+    }
+    async function unlock(code) {            // gibt das Team zurück, zu dem der Code gehört (Admin: 1), sonst 0
         code = code.trim().toLowerCase();
         for (const t of TEAMS) {
             try {
-                const lock = LOCKS[t], m = await crypto.subtle.importKey('raw', utf(code), 'PBKDF2', false, ['deriveKey']);
-                const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(lock.salt), iterations: 310000 }, m, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-                const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(lock.iv) }, k, bytes(lock.box));
+                const raw = await openBox(LOCKS[t], code);
                 signKeys[t] = await crypto.subtle.importKey('pkcs8', raw, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
                 ls.set('gc.codes', JSON.stringify({ ...codes(), [t]: code }));
                 return t;
             } catch (e) { /* passt nicht zu diesem Team */ }
         }
-        return 0;
+        try {
+            const both = JSON.parse(new TextDecoder().decode(await openBox(ADMIN, code)));
+            for (const c of both) await unlock(c);
+            return 1;
+        } catch (e) { return 0; }
     }
     $('edit-open').addEventListener('click', () => { $('login-err').textContent = ''; $('login').showModal(); });
     $('login-cancel').addEventListener('click', () => $('login').close());
@@ -357,12 +368,12 @@
         $('login-go').disabled = false;
         if (!t) { $('login-err').textContent = 'Der Code stimmt nicht.'; $('code').select(); return; }
         view = t;
-        links.forEach(l => { if (l.client.connected && l.since && Date.now() - l.since > 1500) { clearTimeout(l.wait); ready(l); } });
+        links.forEach(l => { if (l.client.connected && l.since) { clearTimeout(l.wait); l.wait = setTimeout(() => ready(l), Math.max(0, l.since + 1500 - Date.now())); } });
         $('code').value = '';
         $('login').close();
         render(); status();
     });
-    $('logout').addEventListener('click', () => { delete signKeys[view]; const c = codes(); delete c[view]; ls.set('gc.codes', JSON.stringify(c)); render(); status(); });
+    $('logout').addEventListener('click', () => { TEAMS.forEach(t => delete signKeys[t]); ls.set('gc.codes', '{}'); render(); status(); });
 
     /* ---------- Start ---------- */
     (async function () {
@@ -377,7 +388,7 @@
             if (d) accept(k, d.t, d.v, raw);
         }
         if (!overlay) {
-            for (const c of Object.values(codes())) view = await unlock(String(c)) || view;
+            for (const c of Object.values(codes()).reverse()) view = await unlock(String(c)) || view;
             if (fromLink) view = await unlock(fromLink) || view;
         }
         render();
