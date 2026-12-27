@@ -1,7 +1,7 @@
-/* Winchallenge: Live-Stand für alle, Team 1 gegen Team 2.
+/* Winchallenge: Live-Stand für alle.
    Die Website hat keinen eigenen Server. Der Stand läuft deshalb über zwei öffentliche MQTT-Vermittler,
-   die immer die letzte Nachricht behalten. Jeder Eintrag ist mit dem Schlüssel des Teams
-   unterschrieben: Lesen kann jeder, gültig eintragen nur, wer den Code dieses Teams kennt. Zusätzlich merkt sich jeder Browser
+   die immer die letzte Nachricht behalten. Jeder Eintrag ist unterschrieben: Lesen kann jeder,
+   gültig eintragen nur, wer den Code kennt. Zusätzlich merkt sich jeder Browser
    den letzten Stand und schickt ihn erneut, falls ein Vermittler ihn verliert. */
 (function () {
     'use strict';
@@ -27,17 +27,9 @@
 
     const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
     const ROOM = 'gc/86e3297ad777dfff1b';
-    // je Team: öffentlicher Schlüssel und der mit dem Team-Code verschlüsselte private Schlüssel
-    const LOCKS = {
-        1: { pub: 'BI4BSSlgapR8SQHvAyZ9PUVDOz73sTIHEJYLQ4nw9M/n/naeVsD9LNHOH3nix1t88fQ5aHQ44eQhOjwfvGM9ii8=', salt: '4g6U9zdF+eFB9Y10SASC4w==', iv: '64kkMjj9LG+xq2Ze',
-            box: 'mo8XnqYhAMO45K9So2iz0GuOjN54U+pC4/rpkskpqOrhjKCJzGGkmuWmGfTYkEYSaSqbmgKEmz9+lf/P8dXWar3PeGhkxRMi9g3i7syWWII638uok892aSq+s0ctk38ks0nnVJiROIzqMxI8UnY0t5rd5Bc7uvf+dgKlktM00W6OOVbYQ7U2jP7wxTS/2hau+X2hCixKDshEuA==' },
-        2: { pub: 'BC4JcVN/tazht7sapJ82OC/QiVMQANdaDuoGy0A7y4IR6YgYPamDJIcX7S0Wi5Ro0UCNR3HjFel2CTSl6A58RrU=', salt: 'j0zWtrvuPy55C4ZGyH4YqQ==', iv: 'Hgk7tUf8XlJcSA6/',
-            box: '1rvW8FDGQsbb2ruITxi53LIU+y+LEkzaRDCJKL2tMWmjvII+UiiUTtdmxhuu0gBKZItDtm0PgyFUagnXhscLmJ6kM3Z8rWeRn+MoxDksL4U5M7QUdpDp0tUYWce8iO0a9kUJ7/k3D2UO7mBf4mD1+VHn6ggELfuKzEYCy+E6keiq0pHNSJNXWW8PaW/joG3KRi1njVSmobxYcg==' }
-    };
-
-    // Admin-Code: öffnet beide Teams auf einmal (enthält verschlüsselt die beiden Team-Codes)
-    const ADMIN = { salt: 'RQjyLcsI8GoqQhnux3KrCA==', iv: 'ZPlFEazB9aKLaHLS',
-        box: '8V6BmS6OyMTcEzWJNjun3IuotuLzd8WDlBLHkHlRd0+cGJim6L3gBltV+7OmmvRtDio0' };
+    // öffentlicher Schlüssel und der mit dem Code verschlüsselte private Schlüssel
+    const LOCK = { pub: 'BI4BSSlgapR8SQHvAyZ9PUVDOz73sTIHEJYLQ4nw9M/n/naeVsD9LNHOH3nix1t88fQ5aHQ44eQhOjwfvGM9ii8=', salt: 'icAUuAlY7QlOMny2QN6YwQ==', iv: 'z7DZm3F/GyBZfNzh',
+        box: 'WlFbLcaE7Badr2ZP4nxMIpAoEdAH/BTRKVgMdPsLAR4ECgZ9zM5WnOVh4Rjx4IHn0cz7hTb28AyrIX3LoB0fqF3J7kmaL6nZrT4FoCAiZVM5NzAcZJVVYZW932Iry+RE0Qj8dZr5C/I6E0DwKCjoEOD8yMuA0oFKkRT9JIIMAXCasSc7vQV2isMboOa1qM+A5Q1qVbjDN+rbpg==' };
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s).replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';');
@@ -49,23 +41,19 @@
         set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* privater Modus */ } }
     };
     const GAME = Object.fromEntries(GAMES.map(g => [g.id, g]));
-    const TEAMS = [1, 2];
-    const FIELDS = ['name', 'team', 'note', ...GAMES.map(g => g.id)];
-    const KEYS = TEAMS.flatMap(t => FIELDS.map(f => t + '.' + f));    // z. B. "1.fortnite"
-    const params = new URLSearchParams(location.search), overlay = params.has('overlay');
+    const KEYS = ['team', 'note', ...GAMES.map(g => g.id)];
+    const PRE = ROOM + '/1.';
+    const overlay = new URLSearchParams(location.search).has('overlay');
     if (overlay) document.documentElement.classList.add('overlay');
 
     /* ---------- Stand ---------- */
     const store = {};            // Schlüssel -> { t: Zeitstempel, v: Wert, raw: unterschriebene Nachricht }
-    const signKeys = {}, pubKeys = {};    // je Team
-    let view = 1;                          // Team, dessen Spiele unten zu sehen sind
-    const mine = t => !!signKeys[t] && !overlay;
+    let signKey = null, pubKey = null;
+    const mine = () => !!signKey && !overlay;
 
     const num = (x, max) => Number.isFinite(x) ? Math.min(max, Math.max(0, x)) : 0;
     const names = x => Array.isArray(x) ? [...new Set(x.filter(s => typeof s === 'string' && s).map(s => s.slice(0, 20)))].slice(0, 20) : [];
-    function clean(key, v) {     // nie der Form einer empfangenen Nachricht vertrauen
-        const k = key.slice(2);
-        if (k === 'name') return typeof v === 'string' ? v.slice(0, 24) : '';
+    function clean(k, v) {       // nie der Form einer empfangenen Nachricht vertrauen
         if (k === 'team') return names(v);
         if (k === 'note') return typeof v === 'string' ? v.slice(0, 120) : '';
         v = v && typeof v === 'object' ? v : {};
@@ -74,38 +62,38 @@
         return { n: Math.floor(num(v.n, GAME[k].n || 0)), who: names(v.who), run: num(v.run, big), ms: num(v.ms, big), past: num(v.past, big), last: num(v.last, big) };
     }
     const val = k => store[k] ? store[k].v : clean(k);
-    const st = (t, g) => val(t + '.' + g.id);
-    const team = t => val(t + '.team');
-    const title = t => val(t + '.name') || 'Team ' + t;
-    const winners = (t, g) => team(t).filter(p => st(t, g).who.includes(p));
-    const frac = (t, g) => g.each ? (team(t).length ? winners(t, g).length / team(t).length : 0) : st(t, g).n / g.n;
-    const isDone = (t, g) => frac(t, g) >= 1;
-    const score = t => GAMES.filter(g => isDone(t, g)).length;
-    const time = (t, g) => { const s = st(t, g); return s.ms + (s.run ? Math.max(0, Date.now() - s.run) : 0); };
-    const total = t => GAMES.reduce((a, g) => a + st(t, g).past + time(t, g), 0);
-    const running = t => GAMES.filter(g => st(t, g).run && !isDone(t, g)).sort((a, b) => st(t, b).run - st(t, a).run)[0];
+    const st = g => val(g.id);
+    const team = () => val('team');
+    const winners = g => team().filter(p => st(g).who.includes(p));
+    const frac = g => g.each ? (team().length ? winners(g).length / team().length : 0) : st(g).n / g.n;
+    const isDone = g => frac(g) >= 1;
+    const score = () => GAMES.filter(g => isDone(g)).length;
+    const time = g => { const s = st(g); return s.ms + (s.run ? Math.max(0, Date.now() - s.run) : 0); };
+    const total = () => GAMES.reduce((a, g) => a + st(g).past + time(g), 0);
+    const running = () => GAMES.filter(g => st(g).run && !isDone(g)).sort((a, b) => st(b).run - st(a).run)[0];
 
     function accept(k, t, v, raw) {
         store[k] = { t, v: clean(k, v), raw };
-        if (raw) ls.set('gc.' + k, raw);
+        if (raw) ls.set('gc.1.' + k, raw);
     }
     async function verify(k, raw) {
         try {
             if (raw.length > 8000) return null;
             const m = JSON.parse(raw);
-            const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await pubKeys[k[0]], bytes(m.s), utf(m.d));
+            const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await pubKey, bytes(m.s), utf(m.d));
             const d = ok && JSON.parse(m.d);
             return d && d.k === k && Number.isFinite(d.t) && d.t < Date.now() + 864e5 ? d : null;
         } catch (e) { return null; }
     }
     async function write(changes) {
-        const jobs = Object.entries(changes).filter(([k]) => signKeys[k[0]]).map(async ([k, v]) => {
+        if (!signKey) return;
+        const jobs = Object.entries(changes).map(async ([k, v]) => {
             const t = Math.max(Date.now(), (store[k] ? store[k].t : 0) + 1);
             accept(k, t, v, null);
             const d = JSON.stringify({ k, t, v: store[k].v });
-            const s = b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signKeys[k[0]], utf(d)));
+            const s = b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, signKey, utf(d)));
             const raw = JSON.stringify({ d, s });
-            if (store[k].t === t) { store[k].raw = raw; ls.set('gc.' + k, raw); }
+            if (store[k].t === t) { store[k].raw = raw; ls.set('gc.1.' + k, raw); }
         });
         render();
         await Promise.all(jobs);
@@ -129,15 +117,15 @@
                 link.since = Date.now();
                 // erst den gespeicherten Stand ankommen lassen, dann fehlende Einträge ergänzen
                 clearTimeout(link.wait);
-                link.wait = setTimeout(() => ready(link), TEAMS.some(mine) ? 1500 : 3000 + Math.random() * 9000);
+                link.wait = setTimeout(() => ready(link), mine() ? 1500 : 3000 + Math.random() * 9000);
             });
             status();
         });
         link.client.on('close', () => { link.ready = false; status(); });
         link.client.on('error', () => {});
         link.client.on('message', async (topic, payload) => {
-            const k = topic.slice(ROOM.length + 1);
-            if (!KEYS.includes(k)) return;
+            const k = topic.slice(PRE.length);
+            if (!topic.startsWith(PRE) || !KEYS.includes(k)) return;
             const raw = payload.toString(), d = await verify(k, raw);
             link.seen[k] = d ? d.t : 0;
             if (d && (!store[k] || d.t > store[k].t)) { accept(k, d.t, d.v, raw); render(); }
@@ -146,13 +134,13 @@
     }
     function sync(link) {
         if (!link.ready || !link.client.connected) return;
-        for (const k of KEYS) if (store[k] && store[k].raw && (link.seen[k] || 0) < store[k].t) link.client.publish(ROOM + '/' + k, store[k].raw, { retain: true });
+        for (const k of KEYS) if (store[k] && store[k].raw && (link.seen[k] || 0) < store[k].t) link.client.publish(PRE + k, store[k].raw, { retain: true });
     }
     setInterval(() => { links.forEach(sync); status(); }, 20000);
 
     function status() {
         const online = links.some(l => l.client.connected);
-        const open = KEYS.some(k => mine(k[0]) && store[k] && !links.some(l => (l.seen[k] || 0) >= store[k].t));
+        const open = KEYS.some(k => mine() && store[k] && !links.some(l => (l.seen[k] || 0) >= store[k].t));
         const el = $('net'), text = !online ? 'Keine Verbindung' : open ? 'Wird gesendet' : 'Live';
         if (el.textContent !== text) el.textContent = text;
         el.className = 'net ' + (online ? (open ? '' : 'on') : 'off');
@@ -167,11 +155,11 @@
     const est = g => (g.limit ? 'Limit ' : 'ca. ') + dur(g.min * 6e4);
     const plural = (g, n) => n === 1 || g.unit === 'Level' ? g.unit : g.unit === 'Punkt' ? 'Punkte' : g.unit + 's';
 
-    function progress(t, g) {
-        const edit = mine(t), s = st(t, g);
+    function progress(g) {
+        const edit = mine(), s = st(g);
         if (g.each) {
-            if (!team(t).length) return edit ? '<p>Tragt oben erst eure Mitspieler ein.</p>' : '';
-            return '<div class="chips">' + team(t).map((p, i) => {
+            if (!team().length) return edit ? '<p>Tragt oben erst eure Mitspieler ein.</p>' : '';
+            return '<div class="chips">' + team().map((p, i) => {
                 const f = s.who.includes(p);
                 return edit ? `<button class="chip ${f ? 'f' : ''}" aria-pressed="${f}" data-a="who" data-i="${i}">${esc(p)}</button>` : `<span class="chip ${f ? 'f' : ''}">${esc(p)}</span>`;
             }).join('') + '</div>';
@@ -180,85 +168,78 @@
         if (g.n > 10) return '<div class="meter"></div>';
         return '<div class="pips">' + Array.from({ length: g.n }, (_, i) => `<i class="${i < s.n ? 'f' : ''}"></i>`).join('') + '</div>';
     }
-    function controls(t, g) {
-        if (!mine(t)) return '';
-        const s = st(t, g), b = (a, text, cls) => `<button data-a="${a}" class="${cls || ''}">${text}</button>`;
+    function controls(g) {
+        if (!mine()) return '';
+        const s = st(g), b = (a, text, cls) => `<button data-a="${a}" class="${cls || ''}">${text}</button>`;
         let h = '';
-        if (isDone(t, g)) h = g.each ? '' : b('minus', 'Doch nicht fertig');
+        if (isDone(g)) h = g.each ? '' : b('minus', 'Doch nicht fertig');
         else {
             if (!g.each) h += g.n === 1 ? b('plus', 'Geschafft', 'go') : b('plus', '+1 ' + g.unit, 'go');
             if (g.n > 1 && s.n) h += g.streak ? b('lost', 'Verloren') : b('minus', '−1');
             h += s.run ? b('pause', 'Pause') : b('play', 'Spielen');
-            if (g.limit && time(t, g)) h += b('again', 'Neuer Versuch');
+            if (g.limit && (s.run || time(g))) h += b('again', 'Neuer Versuch');
         }
         return h && `<div class="ctl">${h}</div>`;
     }
-    function count(t, g) {
-        if (g.each) return team(t).length ? `${winners(t, g).length} von ${team(t).length} haben gewonnen` : 'Offen';
-        if (g.n === 1) return st(t, g).run ? 'Läuft gerade' : time(t, g) ? 'Angefangen' : 'Offen';
-        return `${st(t, g).n} von ${g.n} ${plural(g, g.n)}${g.streak ? ' am Stück' : ''}`;
+    function count(g) {
+        if (g.each) return team().length ? `${winners(g).length} von ${team().length} haben gewonnen` : 'Offen';
+        if (g.n === 1) return st(g).run ? 'Läuft gerade' : time(g) ? 'Angefangen' : 'Offen';
+        return `${st(g).n} von ${g.n} ${plural(g, g.n)}${g.streak ? ' am Stück' : ''}`;
     }
     function tile(g) {
-        const t = view, done = isDone(t, g), ms = time(t, g);
-        return `<article class="game ${done ? 'done' : frac(t, g) ? 'part' : ''} ${g.min >= 240 ? 'wide' : ''} ${running(t) === g ? 'now' : ''}" data-t="${t}" data-g="${g.id}" style="--c:${g.c};--p:${frac(t, g) * 100}%">
-            ${svg(g)}<h3>${g.name}</h3><p>${g.goal}</p>${progress(t, g)}
-            <p class="stand">${done ? check + 'Geschafft' + (ms >= 6e4 ? ' in ' + dur(ms) : '') : count(t, g)}</p>
-            ${done ? '' : `<p>${est(g)}</p>`}${controls(t, g)}</article>`;
+        const done = isDone(g), ms = time(g);
+        return `<article class="game ${done ? 'done' : frac(g) ? 'part' : ''} ${g.min >= 240 ? 'wide' : ''} ${running() === g ? 'now' : ''}" data-g="${g.id}" style="--c:${g.c};--p:${frac(g) * 100}%">
+            ${svg(g)}<h3>${g.name}</h3><p>${g.goal}</p>${progress(g)}
+            <p class="stand">${done ? check + 'Geschafft' + (ms >= 6e4 ? ' in ' + dur(ms) : '') : count(g)}</p>
+            ${done ? '' : `<p>${est(g)}</p>`}${controls(g)}</article>`;
     }
-    function panel(t) {
-        const all = score(t) === GAMES.length;
-        const g = running(t) || (all ? null : GAMES.filter(x => !isDone(t, x) && st(t, x).last).sort((a, b) => st(t, b).last - st(t, a).last)[0]);
-        const run = g && st(t, g).run, note = val(t + '.note');
-        const head = all ? ['', 'Alles geschafft!', 'Alle Spiele in ' + dur(total(t)) + ' Spielzeit.']
-            : score(t) ? ['', 'Gleich geht es weiter', '']
-            : ['', 'Noch nicht gestartet', mine(t) ? 'Drückt unten bei einem Spiel auf „Spielen“, dann läuft hier die Zeit.' : 'Sobald ein Spiel läuft, siehst du es hier.'];
-        return `<article class="live" id="panel${t}" data-t="${t}" data-g="${g ? g.id : ''}" style="--c:${g ? g.c : all ? '#14784a' : t === 1 ? '#22304f' : '#4a2745'};--p:${g ? frac(t, g) * 100 : 0}%">
+    function panel() {
+        const all = score() === GAMES.length;
+        const g = running() || (all ? null : GAMES.filter(x => !isDone(x) && st(x).last).sort((a, b) => st(b).last - st(a).last)[0]);
+        const run = g && st(g).run, note = val('note');
+        const head = all ? ['', 'Alles geschafft!', 'Alle Spiele in ' + dur(total()) + ' Spielzeit.']
+            : score() ? ['', 'Gleich geht es weiter', '']
+            : ['', 'Noch nicht gestartet', mine() ? 'Drückt unten bei einem Spiel auf „Spielen“, dann läuft hier die Zeit.' : 'Sobald ein Spiel läuft, siehst du es hier.'];
+        return `<article class="live" id="panel" data-g="${g ? g.id : ''}" style="--c:${g ? g.c : all ? '#14784a' : '#22304f'};--p:${g ? frac(g) * 100 : 0}%">
             ${svg(g || GAME.fallguys)}
-            <div class="who"><h2>${esc(title(t))}</h2><p class="big"><b>${score(t)}</b> von ${GAMES.length}</p></div>
+            <div class="who"><h2>${team().length ? esc(team().join(', ')) : overlay ? 'Winchallenge' : 'Unser Stand'}</h2><p class="big"><b>${score()}</b> von ${GAMES.length}</p></div>
             <div class="what">${g ? `<p class="state ${run ? 'on' : ''}">${run ? 'Läuft gerade' : 'Pause bei'}</p><h3>${g.name}</h3><p>${g.goal}</p>` : `<h3>${head[1]}</h3><p>${head[2]}</p>`}</div>
-            ${g ? progress(t, g) + '<p class="time"><b class="clock"></b><span class="of"></span></p>' : ''}
-            ${note ? `<p class="note">${esc(note)}</p>` : ''}${g ? controls(t, g) : ''}
+            ${g ? progress(g) + '<p class="time"><b class="clock"></b><span class="of"></span></p>' : ''}
+            ${note ? `<p class="note">${esc(note)}</p>` : ''}${g ? controls(g) : ''}
             <p class="sum"></p></article>`;
     }
-    function left(t) {
-        const h = GAMES.reduce((s, g) => s + g.min * (1 - frac(t, g)), 0) / 60;
+    function left() {
+        const h = GAMES.reduce((s, g) => s + g.min * (1 - frac(g)), 0) / 60;
         return h <= 0 ? '' : ', noch ungefähr ' + (h < 1 ? dur(h * 36e5) : (Math.round(h * 2) / 2).toLocaleString('de-DE') + ' h');
     }
     function lead() {
-        const [a, b] = TEAMS.map(score), hi = Math.max(a, b), lo = Math.min(a, b);
-        if (a === GAMES.length || b === GAMES.length) return a === b ? 'Beide Teams haben alles geschafft.' : 'Alles geschafft! Sieg für ' + title(a > b ? 1 : 2) + '.';
-        if (a !== b) return `${hi} zu ${lo} für ${title(a > b ? 1 : 2)}.`;
-        return a ? `Gleichstand, ${a} zu ${b}.` : `Zwei Teams, ${GAMES.length} Spiele. Wer ist zuerst durch?`;
+        const n = GAMES.length - score();
+        return !n ? 'Alles geschafft!' : n === GAMES.length ? `${n} Spiele, ein Team. Schaffen wir alle?` : n === 1 ? 'Nur noch ein Spiel.' : `Noch ${n} Spiele.`;
     }
     function tick() {
-        TEAMS.forEach(t => {
-            const el = $('panel' + t), g = el && GAME[el.dataset.g];
-            if (!el) return;
-            el.querySelector('.sum').textContent = `${dur(total(t))} gespielt${left(t)}`;
-            if (!g) return;
-            const ms = time(t, g);
-            el.querySelector('.clock').textContent = clock(ms);
-            el.querySelector('.of').textContent = g.limit && ms > g.min * 6e4 ? 'Limit von ' + dur(g.min * 6e4) + ' überschritten' : 'von ' + est(g).replace('Limit', 'maximal');
-        });
+        const el = $('panel'), g = el && GAME[el.dataset.g];
+        if (!el) return;
+        el.querySelector('.sum').textContent = `${dur(total())} gespielt${left()}`;
+        if (!g) return;
+        const ms = time(g);
+        el.querySelector('.clock').textContent = clock(ms);
+        el.querySelector('.of').textContent = g.limit && ms > g.min * 6e4 ? 'Limit von ' + dur(g.min * 6e4) + ' überschritten' : 'von ' + est(g).replace('Limit', 'maximal');
     }
     function render() {
         // Fokus merken, weil Tafeln und Kacheln neu aufgebaut werden
         const a = document.activeElement, box = a && a.dataset.a && a.closest('[data-g]');
         const focus = box && `${box.id ? '#' + box.id : `#wall [data-g="${box.dataset.g}"]`} [data-a="${a.dataset.a}"]${a.dataset.i ? `[data-i="${a.dataset.i}"]` : ''}`;
-        const only = overlay && TEAMS.includes(+params.get('overlay')) ? [+params.get('overlay')] : TEAMS;
 
         $('lead').textContent = lead();
-        $('panels').innerHTML = only.map(panel).join('');
-        $('routes').innerHTML = only.map(t => `<div class="lane"><span>${esc(title(t))}</span><div class="route" role="img" aria-label="${score(t)} von ${GAMES.length} geschafft">` +
-            GAMES.map(g => `<i class="${running(t) === g ? 'now' : ''}" title="${g.name}" style="--c:${g.c};--m:${g.min};--p:${frac(t, g) * 100}%"></i>`).join('') + '</div></div>').join('');
-        TEAMS.forEach(t => { const b = $('tab' + t); b.textContent = title(t); b.setAttribute('aria-pressed', t === view); });
+        $('stage').innerHTML = panel();
+        $('route').innerHTML = GAMES.map(g => `<i class="${running() === g ? 'now' : ''}" title="${g.name}" style="--c:${g.c};--m:${g.min};--p:${frac(g) * 100}%"></i>`).join('');
+        $('route').setAttribute('aria-label', `${score()} von ${GAMES.length} Spielen geschafft`);
         $('wall').innerHTML = GAMES.map(tile).join('');
 
-        $('team').hidden = !mine(view);
-        $('edit-open').hidden = TEAMS.every(mine);
-        $('team-title').textContent = title(view) + ' eintragen';
-        $('players').innerHTML = team(view).map((p, i) => `<button type="button" class="chip" data-del="${i}" aria-label="${esc(p)} entfernen">${esc(p)} ✕</button>`).join('');
-        for (const [id, k] of [['tname', '.name'], ['note', '.note']]) if (document.activeElement !== $(id)) $(id).value = val(view + k);
+        $('team').hidden = !mine();
+        $('edit-open').hidden = !!signKey;
+        $('players').innerHTML = team().map((p, i) => `<button type="button" class="chip" data-del="${i}" aria-label="${esc(p)} entfernen">${esc(p)} ✕</button>`).join('');
+        if (document.activeElement !== $('note')) $('note').value = val('note');
         tick();
         if (focus && document.activeElement !== a) { const el = document.querySelector(focus); if (el) el.focus({ preventScroll: true }); }
     }
@@ -284,27 +265,27 @@
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-a]');
         if (!b) return;
-        const t = +b.closest('[data-g]').dataset.t, g = GAME[b.closest('[data-g]').dataset.g];
-        if (!mine(t)) return;
-        const s = { ...st(t, g) }, out = {};
+        const g = GAME[b.closest('[data-g]').dataset.g];
+        if (!mine()) return;
+        const s = { ...st(g) }, out = {};
         let text = g.name + ': ';
         switch (b.dataset.a) {
             case 'plus': s.n = Math.min(g.n, s.n + 1); text += s.n === g.n ? 'geschafft!' : `${s.n} von ${g.n}`; break;
             case 'minus': s.n = Math.max(0, s.n - 1); text += g.n === 1 ? 'wieder offen' : `${s.n} von ${g.n}`; break;
             case 'lost': s.n = 0; text += 'wieder bei 0'; break;
-            case 'again': s.past += time(t, g); s.ms = 0; s.run = s.run ? Date.now() : 0; text += 'neuer Versuch'; break;
+            case 'again': s.past += time(g); s.ms = 0; s.run = s.run ? Date.now() : 0; text += 'neuer Versuch'; break;
             case 'pause': Object.assign(s, stopped(s)); text += 'Pause'; break;
             case 'play':
-                GAMES.forEach(o => { if (o !== g && st(t, o).run) out[t + '.' + o.id] = stopped(st(t, o)); });
+                GAMES.forEach(o => { if (o !== g && st(o).run) out[o.id] = stopped(st(o)); });
                 s.run = s.last = Date.now(); text += 'läuft'; break;
             case 'who': {
-                const p = team(t)[+b.dataset.i], has = s.who.includes(p);
+                const p = team()[+b.dataset.i], has = s.who.includes(p);
                 s.who = has ? s.who.filter(x => x !== p) : [...s.who, p];
                 text += p + (has ? ' wieder offen' : ' hat gewonnen');
             }
         }
-        const full = g.each ? team(t).every(p => s.who.includes(p)) : s.n >= g.n;
-        out[t + '.' + g.id] = full ? stopped(s) : s;
+        const full = g.each ? team().every(p => s.who.includes(p)) : s.n >= g.n;
+        out[g.id] = full ? stopped(s) : s;
         change(out, text);
     });
     $('toast').lastElementChild.addEventListener('click', () => { if (undo) write(undo); undo = null; $('toast').hidden = true; });
@@ -313,67 +294,53 @@
         e.preventDefault();
         const p = $('player').value.trim();
         if (!p) return;
-        if (team(view).includes(p)) { toast(p + ' ist schon dabei'); return; }
+        if (team().includes(p)) { toast(p + ' ist schon dabei'); return; }
         if (loaded) $('player').value = '';
-        change({ [view + '.team']: [...team(view), p] }, p + ' ist dabei');
+        change({ team: [...team(), p] }, p + ' ist dabei');
     });
     $('players').addEventListener('click', e => {
         const b = e.target.closest('[data-del]');
-        if (b) { const p = team(view)[+b.dataset.del]; change({ [view + '.team']: team(view).filter(x => x !== p) }, p + ' entfernt'); }
+        if (b) { const p = team()[+b.dataset.del]; change({ team: team().filter(x => x !== p) }, p + ' entfernt'); }
     });
-    $('note-form').addEventListener('submit', e => { e.preventDefault(); change({ [view + '.note']: $('note').value.trim() }, $('note').value.trim() ? 'Nachricht gesendet' : 'Nachricht entfernt'); });
-    $('name-form').addEventListener('submit', e => { e.preventDefault(); change({ [view + '.name']: $('tname').value.trim() }, 'Teamname gespeichert'); });
-    TEAMS.forEach(t => $('tab' + t).addEventListener('click', () => { view = t; if (document.activeElement) document.activeElement.blur(); render(); }));
+    $('note-form').addEventListener('submit', e => { e.preventDefault(); change({ note: $('note').value.trim() }, $('note').value.trim() ? 'Nachricht gesendet' : 'Nachricht entfernt'); });
     $('reset').addEventListener('click', () => {
-        if (confirm(`Wirklich alle Spiele und Zeiten von ${title(view)} auf null setzen? Die Namen bleiben.`)) change(Object.fromEntries(GAMES.map(g => [view + '.' + g.id, clean(view + '.' + g.id)])), 'Alles zurückgesetzt');
+        if (confirm('Wirklich alle Spiele und Zeiten auf null setzen? Die Namen bleiben.')) change(Object.fromEntries(GAMES.map(g => [g.id, clean(g.id)])), 'Alles zurückgesetzt');
     });
     document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
         const base = location.origin + location.pathname, kind = b.dataset.copy;
-        const url = kind === 'team' ? base + '#' + codes()[view] : kind === 'overlay' ? base + '?overlay' : kind === 'overlay1' ? base + '?overlay=' + view : base;
+        const url = kind === 'team' ? base + '#' + ls.get('gc.code') : kind === 'overlay' ? base + '?overlay' : base;
         try {
             await navigator.clipboard.writeText(url);
-            toast(kind === 'team' ? 'Kopiert. Nur ans eigene Team schicken!' : 'Link kopiert');
+            toast(kind === 'team' ? 'Kopiert. Nur an Leute schicken, die eintragen dürfen!' : 'Link kopiert');
         } catch (e) { toast('Kopieren geht hier nicht'); }
     }));
 
     /* ---------- Anmelden ---------- */
-    const codes = () => { try { return JSON.parse(ls.get('gc.codes')) || {}; } catch (e) { return {}; } };
-    async function openBox(lock, code) {     // wirft einen Fehler, wenn der Code nicht passt
-        const m = await crypto.subtle.importKey('raw', utf(code), 'PBKDF2', false, ['deriveKey']);
-        const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(lock.salt), iterations: 310000 }, m, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(lock.iv) }, k, bytes(lock.box));
-    }
-    async function unlock(code) {            // gibt das Team zurück, zu dem der Code gehört (Admin: 1), sonst 0
-        code = code.trim().toLowerCase();
-        for (const t of TEAMS) {
-            try {
-                const raw = await openBox(LOCKS[t], code);
-                signKeys[t] = await crypto.subtle.importKey('pkcs8', raw, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
-                ls.set('gc.codes', JSON.stringify({ ...codes(), [t]: code }));
-                return t;
-            } catch (e) { /* passt nicht zu diesem Team */ }
-        }
+    async function unlock(code) {
         try {
-            const both = JSON.parse(new TextDecoder().decode(await openBox(ADMIN, code)));
-            for (const c of both) await unlock(c);
-            return 1;
-        } catch (e) { return 0; }
+            code = code.trim().toLowerCase();
+            const m = await crypto.subtle.importKey('raw', utf(code), 'PBKDF2', false, ['deriveKey']);
+            const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(LOCK.salt), iterations: 310000 }, m, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+            const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(LOCK.iv) }, k, bytes(LOCK.box));
+            signKey = await crypto.subtle.importKey('pkcs8', raw, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+            ls.set('gc.code', code);
+            return true;
+        } catch (e) { return false; }
     }
     $('edit-open').addEventListener('click', () => { $('login-err').textContent = ''; $('login').showModal(); });
     $('login-cancel').addEventListener('click', () => $('login').close());
     $('login-form').addEventListener('submit', async e => {
         e.preventDefault();
         $('login-go').disabled = true;
-        const t = await unlock($('code').value);
+        const ok = await unlock($('code').value);
         $('login-go').disabled = false;
-        if (!t) { $('login-err').textContent = 'Der Code stimmt nicht.'; $('code').select(); return; }
-        view = t;
+        if (!ok) { $('login-err').textContent = 'Der Code stimmt nicht.'; $('code').select(); return; }
         links.forEach(l => { if (l.client.connected && l.since) { clearTimeout(l.wait); l.wait = setTimeout(() => ready(l), Math.max(0, l.since + 1500 - Date.now())); } });
         $('code').value = '';
         $('login').close();
         render(); status();
     });
-    $('logout').addEventListener('click', () => { TEAMS.forEach(t => delete signKeys[t]); ls.set('gc.codes', '{}'); render(); status(); });
+    $('logout').addEventListener('click', () => { signKey = null; ls.set('gc.code', ''); render(); status(); });
 
     /* ---------- Start ---------- */
     (async function () {
@@ -382,14 +349,14 @@
         if (fromLink) history.replaceState(null, '', location.pathname + location.search);
         render();
         if (!window.crypto || !crypto.subtle) { $('net').textContent = 'Bitte über https öffnen'; return; }
-        for (const t of TEAMS) pubKeys[t] = crypto.subtle.importKey('raw', bytes(LOCKS[t].pub), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+        pubKey = crypto.subtle.importKey('raw', bytes(LOCK.pub), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
         for (const k of KEYS) {
-            const raw = ls.get('gc.' + k), d = raw && await verify(k, raw);
+            const raw = ls.get('gc.1.' + k), d = raw && await verify(k, raw);
             if (d) accept(k, d.t, d.v, raw);
         }
         if (!overlay) {
-            for (const c of Object.values(codes()).reverse()) view = await unlock(String(c)) || view;
-            if (fromLink) view = await unlock(fromLink) || view;
+            const saved = ls.get('gc.code');
+            if (!(fromLink && await unlock(fromLink)) && saved) await unlock(saved);
         }
         render();
         BROKERS.forEach(connect);
