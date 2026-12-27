@@ -44,7 +44,9 @@ p { color: inherit; }
 .big { display: flex; align-items: flex-end; gap: 12px; font-family: var(--head); font-style: italic; }
 .big b { font-size: clamp(150px, 20vw, 270px); font-weight: 800; line-height: .72; padding-right: .03em; }
 .big span { font-size: 34px; line-height: .8; font-weight: 700; }
-.sum { font-size: 16px; font-weight: 500; margin-top: 12px; }
+.total { display: flex; align-items: baseline; gap: 10px; margin-top: 14px; font-weight: 600; }
+.total b { font: italic 800 44px/1 var(--head); font-variant-numeric: tabular-nums; }
+.sum { font-size: 16px; font-weight: 500; }
 .crew { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 
 /* Strecke aus Bildstreifen: grau ist offen, farbig ist geschafft */

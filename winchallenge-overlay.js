@@ -35,7 +35,7 @@
         const wert = k => daten[k] ? daten[k].v : undefined;
         function werte(g) {
             const v = wert(g.id) || {};
-            return { n: Math.floor(zahl(v.n, g.n || 0)), who: namen(v.who), run: zahl(v.run, 1e14), ms: zahl(v.ms, 1e14), last: zahl(v.last, 1e14) };
+            return { n: Math.floor(zahl(v.n, g.n || 0)), who: namen(v.who), run: zahl(v.run, 1e14), ms: zahl(v.ms, 1e14), past: zahl(v.past, 1e14), last: zahl(v.last, 1e14) };
         }
         function berechne() {
             const team = namen(wert('team'));
@@ -63,10 +63,13 @@
             if (frisch.length === 1) jubeln(frisch[0], stand);
         }
         function uhr() {
-            const g = stand && stand.aktuell, el = $('uhr');
-            if (!g || !el) return;
-            const s = Math.floor((g.ms + (g.run ? Math.max(0, Date.now() - g.run) : 0)) / 1000), z = x => String(x).padStart(2, '0');
-            el.textContent = Math.floor(s / 3600) + ':' + z(Math.floor(s / 60) % 60) + ':' + z(s % 60);
+            if (!stand) return;
+            const z = x => String(x).padStart(2, '0'), zeit = g => g.ms + (g.run ? Math.max(0, Date.now() - g.run) : 0);
+            const text = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 3600) + ':' + z(Math.floor(s / 60) % 60) + ':' + z(s % 60); };
+            const g = stand.aktuell;
+            if (g && $('uhr')) $('uhr').textContent = text(zeit(g));
+            // Gesamtzeit: alle Spiele zusammen, auch frühere Versuche (past). Nur berechnet, wird nirgends gespeichert
+            if ($('gesamtzeit')) $('gesamtzeit').textContent = text(stand.spiele.reduce((a, s) => a + s.past + zeit(s), 0));
         }
         setInterval(uhr, 1000);
 
@@ -79,7 +82,7 @@
                 d('wwm', { n: 0, run: jetzt - 11.2 * 36e5, last: jetzt });
             } else if (art !== 'leer') {     // ?demo=leer: noch nichts gestartet
                 d('team', ['Max', 'Tim', 'Jonas']); d('note', 'Um 20 Uhr geht es weiter');
-                d('rivals', { n: 3 }); d('peak', { n: 1 }); d('repo', { n: 4 }); d('schach', { who: ['Max', 'Tim'] });
+                d('rivals', { n: 3, ms: 52 * 6e4 }); d('peak', { n: 1, ms: 71 * 6e4 }); d('repo', { n: 4, ms: 38 * 6e4 }); d('schach', { who: ['Max', 'Tim'] });
                 d('fortnite', { n: 3, run: jetzt - 47 * 6e4, last: jetzt });
             }
             bereit = true;
