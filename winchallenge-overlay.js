@@ -1,9 +1,12 @@
 /* Winchallenge: gemeinsamer Teil der beiden OBS-Overlays (winchallenge-overlay.html und winchallenge-overlay-felder.html).
    Enthält die Spieleliste und holt den Live-Stand. Kann nur lesen, nichts eintragen.
-   Spiele geändert? Dann hier UND in winchallenge.js anpassen. */
+   Spiele geändert? Dann hier UND in winchallenge.js anpassen.
+   Irgendwas an einem Overlay geändert? Dann in BEIDEN Overlay-Dateien die Zahl bei winchallenge-overlay.js?v= erhöhen.
+   Daran merken offene Overlays in OBS, dass es eine neue Version gibt, und laden sich selbst neu. */
 (function () {
     'use strict';
     const $ = id => document.getElementById(id);
+    const VERSION = +new URL(document.currentScript.src).searchParams.get('v');
 
     /* ===== Spiele =====  c: Farbe, icon: SVG-Pfad (24 x 24), n: Punkte bis geschafft, each: jeder muss es schaffen */
     const GAMES = [
@@ -90,6 +93,15 @@
             addEventListener('keydown', e => { if (e.key === 'j' || e.key === 'J') jubeln(stand.spiele[0], stand); });
             return;
         }
+
+        // Auto-Update: alle 2 Minuten nachschauen, ob die Website eine höhere Version hat
+        setInterval(async () => {
+            try {
+                const antwort = await fetch(location.pathname, { cache: 'reload' });
+                const neu = antwort.ok && /winchallenge-overlay\.js\?v=(\d+)/.exec(await antwort.text());
+                if (neu && +neu[1] > VERSION && $('jubel').hidden) location.reload();
+            } catch (e) { /* gerade kein Internet, beim nächsten Mal wieder */ }
+        }, 120000);
 
         const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
         const alg = { name: 'ECDSA', namedCurve: 'P-256', hash: 'SHA-256' };
