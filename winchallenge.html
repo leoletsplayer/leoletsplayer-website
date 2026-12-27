@@ -67,8 +67,8 @@
     <dialog id="login">
         <form id="login-form">
             <h2>Fortschritt eintragen</h2>
-            <p>Gib den Code von deinem Team ein. Zuschauen geht auch ohne.</p>
-            <label for="code">Team-Code</label>
+            <p>Gib den Code von deinem Team ein oder den Admin-Code für beide Teams. Zuschauen geht auch ohne.</p>
+            <label for="code">Code</label>
             <input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false">
             <p id="login-err" class="err" role="alert"></p>
             <div class="row end">
@@ -81,6 +81,6 @@
     <div id="toast" class="toast" role="status" hidden><span></span><button class="small">Rückgängig</button></div>
 
     <script src="mqtt.min.js?v=5.10.1"></script>
-    <script src="winchallenge.js?v=1"></script>
+    <script src="winchallenge.js?v=2"></script>
 </body>
 </html>
