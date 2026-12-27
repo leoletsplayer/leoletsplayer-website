@@ -8,7 +8,7 @@
     /* ===== Spiele =====  c: Farbe, icon: SVG-Pfad (24 x 24), n: Punkte bis geschafft, each: jeder muss es schaffen */
     const GAMES = [
         { id: 'fortnite', name: 'Fortnite', goal: '5 Wins, normal ranked', min: 120, n: 5, unit: 'Win', c: '#b98bff', icon: 'M12 3c5 0 9 4 9 9-2-2-4-2-6 0-2-2-4-2-6 0-2-2-4-2-6 0 0-5 4-9 9-9zM12 11v8a2 2 0 0 1-4 0' },
-        { id: 'rivals', name: 'Marvel Rivals', goal: 'Back to back Wins, ranked', min: 60, n: 2, unit: 'Win', streak: 1, c: '#ff5fa8', icon: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8l1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4L9.400 16l.5-2.900-2.100-2 2.900-.4z' },
+        { id: 'rivals', name: 'Marvel Rivals', goal: 'Back to back to back Wins, unranked', min: 60, n: 3, unit: 'Win', streak: 1, c: '#ff5fa8', icon: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8l1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4L9.400 16l.5-2.900-2.100-2 2.900-.4z' },
         { id: 'rocketleague', name: 'Rocket League', goal: 'Back to back to back Wins, ranked', min: 30, n: 3, unit: 'Win', streak: 1, c: '#4fb0ff', icon: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 8l4 3-1.500 4.500h-5L8 11zM12 8V3M16 11l4.600-1.600M14.500 15.500l2.800 4M9.500 15.500l-2.800 4M8 11L3.400 9.400' },
         { id: 'valorant', name: 'Valorant', goal: 'Back to back Wins, ranked', min: 240, n: 2, unit: 'Win', streak: 1, c: '#ff5865', icon: 'M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM12 2v6M12 16v6M2 12h6M16 12h6M12 12h.01' },
         { id: 'schach', name: 'Schach', goal: 'Jeder gewinnt, nacheinander', min: 60, each: 1, c: '#f1c68a', icon: 'M12 3a3.500 3.500 0 0 1 2.200 6.200H16v2h-1.700c.2 3 1 4.800 2.700 6.300H7c1.700-1.500 2.500-3.300 2.700-6.300H8v-2h1.800A3.500 3.500 0 0 1 12 3zM6 17.500h12V21H6z' },
@@ -79,7 +79,7 @@
                 d('wwm', { n: 0, run: jetzt - 11.2 * 36e5, last: jetzt });
             } else if (art !== 'leer') {     // ?demo=leer: noch nichts gestartet
                 d('team', ['Max', 'Tim', 'Jonas']); d('note', 'Um 20 Uhr geht es weiter');
-                d('rivals', { n: 2 }); d('peak', { n: 1 }); d('repo', { n: 4 }); d('schach', { who: ['Max', 'Tim'] });
+                d('rivals', { n: 3 }); d('peak', { n: 1 }); d('repo', { n: 4 }); d('schach', { who: ['Max', 'Tim'] });
                 d('fortnite', { n: 3, run: jetzt - 47 * 6e4, last: jetzt });
             }
             bereit = true;
