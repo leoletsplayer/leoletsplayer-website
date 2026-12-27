@@ -3,12 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <!-- Diese Seite lädt absichtlich kein site.js: Zuschauer sollen sie immer ohne Passwort sehen. -->
+    <!-- alter Overlay-Link: weiter zur eigenen Overlay-Datei -->
+    <script>if (new URLSearchParams(location.search).has('overlay')) location.replace('winchallenge-overlay.html');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Winchallenge</title>
     <meta name="description" content="12 Spiele, ein Team: Hier siehst du live, wie weit wir sind.">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="style.css?v=3">
-    <link rel="stylesheet" href="winchallenge.css?v=3">
+    <link rel="stylesheet" href="winchallenge.css?v=4">
 </head>
 <body>
     <section id="panel" class="hero" aria-label="Aktueller Stand">
@@ -59,14 +61,6 @@
         <p>Fanprojekt unter Freunden. Spielbilder gehören den jeweiligen Publishern.</p>
     </footer>
 
-    <!-- nur im OBS-Overlay sichtbar (winchallenge.html?overlay) -->
-    <section id="bar" class="bar" aria-hidden="true">
-        <p id="bar-note" class="bar-note" hidden></p>
-        <div id="bar-now" class="bar-now"></div>
-        <div class="belt"><div id="track" class="track"></div></div>
-        <div id="bar-score" class="bar-score"></div>
-    </section>
-
     <div id="party" class="party" role="status" hidden></div>
 
     <dialog id="login">
@@ -86,6 +80,6 @@
     <div id="toast" class="toast" role="status" hidden><span></span><button class="small">Rückgängig</button></div>
 
     <script src="mqtt.min.js?v=5.10.1"></script>
-    <script src="winchallenge.js?v=4"></script>
+    <script src="winchallenge.js?v=5"></script>
 </body>
 </html>
