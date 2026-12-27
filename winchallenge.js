@@ -11,18 +11,18 @@
        streak: Siege müssen am Stück sein, each: jeder Mitspieler muss es schaffen, limit: min ist ein Zeitlimit,
        c: Farbe, pos: Bildausschnitt, wide: doppelt breite Kachel. Bilder: img/winchallenge/<id>.webp und <id>-s.webp (klein) */
     const GAMES = [
-        { id: 'fortnite', wide: 1, name: 'Fortnite', goal: '5 Wins, normal ranked', min: 120, n: 5, unit: 'Win', c: '#b98bff', pos: '50% 30%', icon: 'M12 3c5 0 9 4 9 9-2-2-4-2-6 0-2-2-4-2-6 0-2-2-4-2-6 0 0-5 4-9 9-9zM12 11v8a2 2 0 0 1-4 0' },
-        { id: 'rivals', name: 'Marvel Rivals', goal: 'Back to back Wins, ranked', min: 60, n: 2, unit: 'Win', streak: 1, c: '#ff5fa8', pos: '54% 40%', icon: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8l1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4L9.400 16l.5-2.900-2.100-2 2.900-.4z' },
-        { id: 'rocketleague', name: 'Rocket League', goal: 'Back to back to back Wins, ranked', min: 30, n: 3, unit: 'Win', streak: 1, c: '#4fb0ff', pos: '68% 45%', icon: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 8l4 3-1.500 4.500h-5L8 11zM12 8V3M16 11l4.600-1.600M14.500 15.500l2.800 4M9.500 15.500l-2.800 4M8 11L3.400 9.400' },
-        { id: 'valorant', wide: 1, name: 'Valorant', goal: 'Back to back Wins, ranked', min: 240, n: 2, unit: 'Win', streak: 1, c: '#ff5865', pos: '66% 20%', icon: 'M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM12 2v6M12 16v6M2 12h6M16 12h6M12 12h.01' },
-        { id: 'schach', name: 'Schach', goal: 'Jeder gewinnt, nacheinander', min: 60, each: 1, c: '#f1c68a', pos: '50% 60%', icon: 'M12 3a3.500 3.500 0 0 1 2.200 6.200H16v2h-1.700c.2 3 1 4.800 2.700 6.300H7c1.700-1.500 2.500-3.300 2.700-6.300H8v-2h1.800A3.500 3.500 0 0 1 12 3zM6 17.500h12V21H6z' },
-        { id: 'fallguys', name: 'Fall Guys', goal: 'Jeder gewinnt einmal', min: 60, each: 1, c: '#ff83cd', pos: '60% 45%', icon: 'M4 18L3 7l5 4 4-7 4 7 5-4-1 11zM4 21h16' },
-        { id: 'minecraft', name: 'Minecraft', goal: 'Durchspielen in unter 1 Stunde', min: 60, n: 1, limit: 1, c: '#7edb55', pos: '76% 50%', icon: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9' },
-        { id: 'repo', name: 'R.E.P.O.', goal: 'Level 10 erreichen', min: 120, n: 10, unit: 'Level', c: '#ff8648', pos: '80% 50%', icon: 'M2 4h3l2.500 11H19l2-8H6M9 18a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zM17 18a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zM10 10h7' },
-        { id: 'higherlower', name: 'Higher Lower', goal: '30 Punkte erreichen', min: 30, n: 30, unit: 'Punkt', c: '#2fe083', pos: '50% 50%', icon: 'M7.500 3L12 8.500H9.500V17h-4V8.500H3zM16.500 21L12 15.500h2.500V7h4v8.500H21z' },
-        { id: 'wwm', name: 'Wer wird Millionär', goal: 'Gewinnen', min: 30, n: 1, c: '#8f9bff', pos: '50% 70%', icon: 'M7 5h10l5 7-5 7H7l-5-7zM9.700 10a2.300 2.300 0 1 1 3.300 2c-.7.4-1 .8-1 1.500M12 16h.01' },
-        { id: 'peak', name: 'Peak', goal: 'Durchspielen', min: 60, n: 1, c: '#ffb766', pos: '8% 40%', icon: 'M2 20L10 8l4 6 2-3 6 9zM10 8V2.500l4.500 1.700L10 6M7 12.500l2.500 1.500L11 12l1.500 1' },
-        { id: 'chained', wide: 1, name: 'Chained Together', goal: 'Durchspielen', min: 240, n: 1, c: '#ff9a3d', pos: '50% 55%', icon: 'M10 8H7a4 4 0 0 0 0 8h3a4 4 0 0 0 4-4M14 16h3a4 4 0 0 0 0-8h-3a4 4 0 0 0-4 4' }
+        { id: 'fortnite', wide: 1, name: 'Fortnite', goal: '5 Wins, normal ranked', min: 120, n: 5, unit: 'Win', c: '#b98bff', pos: '50% 30%' },
+        { id: 'rivals', name: 'Marvel Rivals', goal: 'Back to back Wins, ranked', min: 60, n: 2, unit: 'Win', streak: 1, c: '#ff5fa8', pos: '54% 40%' },
+        { id: 'rocketleague', name: 'Rocket League', goal: 'Back to back to back Wins, ranked', min: 30, n: 3, unit: 'Win', streak: 1, c: '#4fb0ff', pos: '68% 45%' },
+        { id: 'valorant', wide: 1, name: 'Valorant', goal: 'Back to back Wins, ranked', min: 240, n: 2, unit: 'Win', streak: 1, c: '#ff5865', pos: '66% 20%' },
+        { id: 'schach', name: 'Schach', goal: 'Jeder gewinnt, nacheinander', min: 60, each: 1, c: '#f1c68a', pos: '50% 60%' },
+        { id: 'fallguys', name: 'Fall Guys', goal: 'Jeder gewinnt einmal', min: 60, each: 1, c: '#ff83cd', pos: '60% 45%' },
+        { id: 'minecraft', name: 'Minecraft', goal: 'Durchspielen in unter 1 Stunde', min: 60, n: 1, limit: 1, c: '#7edb55', pos: '76% 50%' },
+        { id: 'repo', name: 'R.E.P.O.', goal: 'Level 10 erreichen', min: 120, n: 10, unit: 'Level', c: '#ff8648', pos: '80% 50%' },
+        { id: 'higherlower', name: 'Higher Lower', goal: '30 Punkte erreichen', min: 30, n: 30, unit: 'Punkt', c: '#2fe083', pos: '50% 50%' },
+        { id: 'wwm', name: 'Wer wird Millionär', goal: 'Gewinnen', min: 30, n: 1, c: '#8f9bff', pos: '50% 70%' },
+        { id: 'peak', name: 'Peak', goal: 'Durchspielen', min: 60, n: 1, c: '#ffb766', pos: '8% 40%' },
+        { id: 'chained', wide: 1, name: 'Chained Together', goal: 'Durchspielen', min: 240, n: 1, c: '#ff9a3d', pos: '50% 55%' }
     ];
 
     const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
@@ -43,13 +43,11 @@
     const GAME = Object.fromEntries(GAMES.map(g => [g.id, g]));
     const KEYS = ['team', 'note', ...GAMES.map(g => g.id)];
     const PRE = ROOM + '/1.';
-    const overlay = new URLSearchParams(location.search).has('overlay');
-    if (overlay) document.documentElement.classList.add('overlay');
 
     /* ---------- Stand ---------- */
     const store = {};            // Schlüssel -> { t: Zeitstempel, v: Wert, raw: unterschriebene Nachricht }
     let signKey = null, pubKey = null;
-    const mine = () => !!signKey && !overlay;
+    const mine = () => !!signKey;
 
     const num = (x, max) => Number.isFinite(x) ? Math.min(max, Math.max(0, x)) : 0;
     const names = x => Array.isArray(x) ? [...new Set(x.filter(s => typeof s === 'string' && s).map(s => s.slice(0, 20)))].slice(0, 20) : [];
@@ -115,6 +113,7 @@
             link.client.subscribe(ROOM + '/+', err => {
                 if (err) return;
                 link.since = Date.now();
+                setTimeout(() => { loaded = true; }, 2000);     // bis dahin ist der gespeicherte Stand angekommen
                 // erst den gespeicherten Stand ankommen lassen, dann fehlende Einträge ergänzen
                 clearTimeout(link.wait);
                 link.wait = setTimeout(() => ready(link), mine() ? 1500 : 3000 + Math.random() * 9000);
@@ -147,7 +146,6 @@
     }
 
     /* ---------- Anzeige ---------- */
-    const svg = g => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${g.icon}"/></svg>`;
     const check = '<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg>';
     const pad = n => String(n).padStart(2, '0');
     const clock = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 3600) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60); };
@@ -223,23 +221,6 @@
         put($('score'), `<p class="big"><b>${score()}</b><span>von ${GAMES.length}</span></p><p class="sum"></p>${team().length ? `<p class="crew">${esc(team().join(', '))}</p>` : ''}`);
     }
 
-    /* ---------- OBS-Overlay: Leiste am unteren Rand ---------- */
-    function bar() {
-        const g = current(), run = g && st(g).run, note = val('note'), all = score() === GAMES.length;
-        $('panel').dataset.g = g ? g.id : '';
-        $('bar').style.setProperty('--c', g ? g.c : '#b98bff');
-        put($('bar-now'), g ? `${svg(g)}<div><p class="state ${run ? 'on' : ''}">${run ? 'Läuft gerade' : 'Pause bei'}</p><h2>${g.name}</h2></div>
-                <div class="bar-time"><b class="clock"></b>${g.each || g.n > 1 ? `<span>${g.each ? winners(g).length + ' von ' + team().length : st(g).n + ' von ' + g.n + ' ' + plural(g, g.n)}</span>` : `<span>${est(g)}</span>`}</div>`
-            : `<div><p class="state">Winchallenge</p><h2>${all ? 'Alles geschafft!' : score() ? 'Gleich geht’s weiter' : 'Bald geht’s los'}</h2></div>`);
-        // Liste zweimal hintereinander, damit das Band nahtlos durchläuft
-        const list = GAMES.map(x => `<div class="t ${isDone(x) ? 'done' : ''} ${running() === x ? 'now' : ''}" style="--c:${x.c};--p:${frac(x) * 100}%">${svg(x)}
-            <div><h3>${x.name}</h3><p>${isDone(x) ? check + 'Geschafft' : running() === x ? 'Läuft gerade' : frac(x) ? count(x) : x.goal}</p></div><i></i></div>`).join('');
-        put($('track'), list + list);
-        put($('bar-score'), `<b>${score()}</b><span>von ${GAMES.length}<br>geschafft</span>`);
-        $('bar-note').hidden = !note;
-        $('bar-note').textContent = note;
-    }
-
     /* ---------- Jubel, wenn ein Spiel geschafft ist ---------- */
     let before = null, partyTimer;
     function party() {
@@ -248,7 +229,7 @@
         if (fresh.length !== 1) return;      // beim Laden oder Zurückholen nicht jubeln
         const g = GAME[fresh[0]], el = $('party');
         el.style.setProperty('--c', g.c);
-        el.innerHTML = `${overlay ? '' : `<img src="${image(g)}" alt="" style="object-position:${g.pos}">`}<div><p>${now.length === GAMES.length ? 'Winchallenge komplett!' : 'Geschafft!'}</p><h2>${g.name}</h2></div>${overlay ? `<b>${now.length} von ${GAMES.length}</b>` : ''}` +
+        el.innerHTML = `<img src="${image(g)}" alt="" style="object-position:${g.pos}"><div><p>${now.length === GAMES.length ? 'Winchallenge komplett!' : 'Geschafft!'}</p><h2>${g.name}</h2></div>` +
             Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * .9).toFixed(2)}s;background:${GAMES[i % GAMES.length].c}"></i>`).join('');
         el.hidden = false;
         clearTimeout(partyTimer);
@@ -263,7 +244,7 @@
         return !n ? 'Alles geschafft!' : n === GAMES.length ? `${n} Spiele, ein Team. Schaffen wir alle?` : n === 1 ? 'Nur noch ein Spiel.' : `Noch ${n} Spiele.`;
     }
     function tick() {
-        const root = overlay ? $('bar') : $('panel'), g = GAME[$('panel').dataset.g], sum = root.querySelector('.sum');
+        const root = $('panel'), g = GAME[root.dataset.g], sum = root.querySelector('.sum');
         if (sum) sum.textContent = `${dur(total())} gespielt${left()}`;
         if (!g || !root.querySelector('.clock')) return;
         const ms = time(g), of = root.querySelector('.of');
@@ -272,7 +253,6 @@
     }
     function render() {
         party();
-        if (overlay) { bar(); tick(); return; }
         // Fokus merken, weil Tafeln und Kacheln neu aufgebaut werden
         const a = document.activeElement, box = a && a.dataset.a && a.closest('[data-g]');
         const focus = box && `${box.id ? '#' + box.id : `#wall [data-g="${box.dataset.g}"]`} [data-a="${a.dataset.a}"]${a.dataset.i ? `[data-i="${a.dataset.i}"]` : ''}`;
@@ -354,7 +334,7 @@
     });
     document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
         const base = location.origin + location.pathname, kind = b.dataset.copy;
-        const url = kind === 'team' ? base + '#' + ls.get('gc.code') : kind === 'overlay' ? base + '?overlay' : base;
+        const url = kind === 'team' ? base + '#' + ls.get('gc.code') : kind === 'watch' ? base : base.replace(/[^/]*$/, kind);      // sonst: Dateiname eines Overlays
         try {
             await navigator.clipboard.writeText(url);
             toast(kind === 'team' ? 'Kopiert. Nur an Leute schicken, die eintragen dürfen!' : 'Link kopiert');
@@ -393,7 +373,7 @@
         // Code aus dem Team-Link sofort aus der Adresszeile nehmen, damit er im Stream nicht zu sehen ist
         const fromLink = decodeURIComponent(location.hash.slice(1));
         if (fromLink) history.replaceState(null, '', location.pathname + location.search);
-        if (!overlay) buildWall();
+        buildWall();
         render();
         if (!window.crypto || !crypto.subtle) { $('net').textContent = 'Bitte über https öffnen'; return; }
         pubKey = crypto.subtle.importKey('raw', bytes(LOCK.pub), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
@@ -401,10 +381,8 @@
             const raw = ls.get('gc.1.' + k), d = raw && await verify(k, raw);
             if (d) accept(k, d.t, d.v, raw);
         }
-        if (!overlay) {
-            const saved = ls.get('gc.code');
-            if (!(fromLink && await unlock(fromLink)) && saved) await unlock(saved);
-        }
+        const saved = ls.get('gc.code');
+        if (!(fromLink && await unlock(fromLink)) && saved) await unlock(saved);
         render();
         BROKERS.forEach(connect);
         status();

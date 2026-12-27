@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<!--
+  WINCHALLENGE: OBS-OVERLAY
+
+  Anschauen:  Seite im Browser öffnen, mit ?demo, ?demo=lang oder ?demo=leer kommen Beispieldaten.
+              Taste J zeigt in der Demo den Jubel.
+  In OBS:     Browserquelle, 1920 x 1080, als Adresse der Link dieser Seite.
+  Ohne ?demo: zeigt den echten Live-Stand. Das Overlay kann nur lesen, nichts eintragen.
+
+  Zum Umgestalten reichen diese zwei Stellen:
+    1. AUSSEHEN  der ganze <style>-Block (Platz im Bild und Deckkraft stehen ganz oben)
+    2. ANZEIGE   die Funktion zeichne(stand) im Skript
+  Spieleliste und Live-Daten stehen in winchallenge-overlay.js.
+
+  Gut zu wissen: 1rem = 10 Pixel bei 1920 Breite, alles wächst also mit der Größe der Quelle mit.
+  OBS nutzt oft einen älteren Chrome, deshalb lieber keine ganz neuen CSS-Befehle nehmen.
+-->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Winchallenge Overlay</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap">
+<style>
+/* ==================== 1. AUSSEHEN ==================== */
+:root {
+    --links: 3rem;  --oben: 20rem;          /* Platz der Spalte im Bild, zum Verschieben nur diese zwei Werte ändern */
+    --kopf: rgba(14, 13, 20, .8);           /* Feld oben, letzte Zahl = Deckkraft (0 unsichtbar, 1 ganz dicht) */
+    --stark: rgba(14, 13, 20, .76);         /* Zeilen: läuft gerade oder geschafft */
+    --zart: rgba(14, 13, 20, .52);          /* Zeilen: noch offen */
+    --grau: #d6d3de;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: calc(100vw / 192); background: transparent; }
+body { background: transparent; overflow: hidden; font: 500 1.7rem/2.2rem Inter, "Segoe UI", Arial, sans-serif; color: #fff; text-shadow: 0 .1rem .3rem rgba(0, 0, 0, .75); }
+[hidden] { display: none !important; }
+h2, h3, p { white-space: nowrap; }
+svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Spalte am linken Rand: 32 x 53 rem, also 320 x 530 Pixel */
+#spalte { position: fixed; left: var(--links); top: var(--oben); width: 32rem; }
+
+/* Feld oben: aktuelles Spiel und Punktestand (feste Höhen, damit nichts springt). --c ist die Farbe vom Spiel */
+#kopf { position: relative; height: 18.2rem; padding: 1.3rem 1.5rem 0; border-radius: 1rem; background: var(--kopf); }
+.reihe { display: flex; align-items: center; justify-content: space-between; }
+#jetzt { height: 11.6rem; }
+#jetzt .reihe { height: 2.4rem; color: var(--grau); }
+#jetzt h2 { margin-top: .5rem; font-size: 3rem; line-height: 3.6rem; font-weight: 700; letter-spacing: -.02em; }
+#uhr { font-size: 2.1rem; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+.punkt { display: inline-block; width: .9rem; height: .9rem; margin-right: .8rem; border-radius: 50%; background: var(--c); animation: blinken 2s ease-in-out infinite; }
+@keyframes blinken { 50% { opacity: .25; } }
+.balken { height: .5rem; margin-top: 1rem; border-radius: .3rem; background: rgba(255, 255, 255, .24); overflow: hidden; }
+.balken i { display: block; height: 100%; border-radius: .3rem; background: var(--c); transform-origin: left; }
+#punkte { height: 5.3rem; border-top: .1rem solid rgba(255, 255, 255, .2); color: var(--grau); }
+#punkte b { font-size: 2.4rem; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+
+/* Fenster darunter: einzelne Zeilen wandern von oben nach unten und blenden an beiden Enden aus */
+#fenster { height: 34rem; margin-top: .8rem; overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 5rem, #000 28rem, transparent);
+    mask-image: linear-gradient(transparent, #000 5rem, #000 28rem, transparent); }
+#lauf { display: flow-root; animation: laufen 70s linear infinite; will-change: transform; }   /* größere Zahl = langsamer */
+@keyframes laufen { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+.spiel { height: 6rem; margin-bottom: .8rem; padding: .7rem 1.5rem 0; border-radius: .8rem; background: var(--zart); }
+.spiel h3 { font-size: 1.8rem; line-height: 2.4rem; font-weight: 600; }
+.spiel p { font-size: 1.6rem; line-height: 2.1rem; color: #e6e4ec; }
+.spiel svg { width: 2.2rem; height: 2.2rem; color: var(--c); }
+.spiel.fertig, .spiel.laeuft { background: var(--stark); }
+.spiel.fertig h3, .spiel.laeuft h3 { font-weight: 700; }
+.spiel.fertig p, .spiel.laeuft p { color: #fff; font-weight: 600; }
+.spiel.fertig svg { stroke-width: 3; }
+
+/* Nachricht unter der Spalte, bricht von selbst um */
+#nachricht { margin-top: .8rem; padding: 1rem 1.5rem; border-radius: .8rem; background: var(--stark); font-weight: 600; line-height: 2.3rem; white-space: normal; overflow-wrap: anywhere; }
+
+/* Jubel, wenn ein Spiel geschafft ist (liegt 5 Sekunden genau über dem Feld oben) */
+#jubel { position: absolute; top: 0; left: 0; width: 100%; height: 100%; animation: da 5s ease both; }
+#jubel .feld { position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 1.7rem 1.5rem 0; border-radius: 1rem; background: #14121b; overflow: hidden; text-align: center; }
+#jubel .schein { position: absolute; left: 0; top: -9rem; width: 100%; height: 26rem; background: radial-gradient(closest-side, var(--c), transparent); animation: schein 5s ease both; }
+#jubel .ring { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: .3rem solid var(--c); border-radius: 1rem; animation: ring 1.6s .25s ease-out 2 both; }
+#jubel svg { position: relative; width: 5rem; height: 5rem; margin: 0 auto; color: var(--c); animation: haken .7s .2s cubic-bezier(.3, 1.5, .5, 1) both; }
+#jubel h2 { position: relative; margin-top: .8rem; font-size: 3rem; line-height: 3.4rem; font-weight: 700; letter-spacing: -.02em; animation: hoch .6s .4s ease-out both; }
+#jubel p { position: relative; margin-top: .2rem; font-weight: 600; line-height: 2.4rem; animation: hoch .6s .55s ease-out both; }
+@keyframes da { 0% { opacity: 0; } 6%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes schein { 0% { opacity: 0; } 14% { opacity: .55; } 45%, 100% { opacity: .28; } }
+@keyframes ring { 0% { opacity: 0; transform: scale(1); } 15% { opacity: .9; } 100% { opacity: 0; transform: scale(1.07, 1.12); } }
+@keyframes haken { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes hoch { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div id="spalte" hidden>
+    <div id="kopf">
+        <div id="jetzt"></div>
+        <div id="punkte" class="reihe"></div>
+        <div id="jubel" hidden></div>
+    </div>
+    <div id="fenster"><div id="lauf"></div></div>
+    <div id="nachricht" hidden></div>
+</div>
+
+<script src="mqtt.min.js?v=5.10.1"></script>
+<script src="winchallenge-overlay.js?v=1"></script>
+<script>
+(function () {
+    'use strict';
+    const $ = id => document.getElementById(id);
+
+
+    /* ==================== 2. ANZEIGE ====================
+       stand = {
+         spiele:    [{ id, name, goal, c, icon, fertig, laeuft, text, anteil (0 bis 1) }, ...],
+         aktuell:   das Spiel, das läuft oder zuletzt lief (oder undefined),
+         geschafft: Zahl, gesamt: Zahl, team: ['Max', ...], nachricht: 'Text'
+       } */
+    const icon = g => `<svg viewBox="0 0 24 24"><path d="${g.icon}"/></svg>`;
+    const HAKEN = { icon: 'M4.500 12.500l5 5L19.500 7' }, HAKEN_KREIS = { icon: 'M12 2.500a9.500 9.500 0 1 1 0 19 9.500 9.500 0 0 1 0-19zM7.500 12.300l3.200 3.200L16.500 9.200' };
+
+    function zeichne(stand) {
+        const g = stand.aktuell, alles = stand.geschafft === stand.gesamt;
+        $('spalte').hidden = false;
+        $('kopf').style.setProperty('--c', g ? g.c : '#b98bff');
+
+        const titel = alles ? 'Alles geschafft!' : stand.geschafft ? 'Gleich geht’s weiter' : 'Bald geht’s los';
+        setze($('jetzt'), g
+            ? `<div class="reihe"><span>${g.laeuft ? '<i class="punkt"></i>Läuft gerade' : 'Pause bei'}</span><b id="uhr"></b></div>
+               <h2>${g.name}</h2><p>${g.text}</p>
+               <div class="balken" style="opacity:${g.einfach ? 0 : 1}"><i style="transform:scaleX(${g.anteil})"></i></div>`
+            : `<div class="reihe">Winchallenge</div><h2>${titel}</h2><p>${stand.gesamt} Spiele, ein Team</p>
+               <div class="balken"><i style="transform:scaleX(${alles ? 1 : 0})"></i></div>`);
+        setze($('punkte'), `<span>Geschafft</span><b>${stand.geschafft} von ${stand.gesamt}</b>`);
+
+        // die Liste steht zweimal untereinander, damit sie ohne Lücke durchläuft
+        const liste = stand.spiele.map(s => `<div class="spiel ${s.fertig ? 'fertig' : ''} ${s.laeuft ? 'laeuft' : ''}" style="--c:${s.c}">
+            <div class="reihe"><h3>${s.name}</h3>${icon(s.fertig ? HAKEN : s)}</div><p>${s.fertig ? 'Geschafft' : s.laeuft ? '<i class="punkt"></i>Läuft gerade' : s.anteil ? s.text : s.goal}</p></div>`).join('');
+        setze($('lauf'), liste + liste);
+
+        $('nachricht').hidden = !stand.nachricht;
+        $('nachricht').textContent = stand.nachricht;      // immer textContent, nie innerHTML
+    }
+
+    function jubeln(spiel, stand) {
+        $('jubel').hidden = true;
+        void $('jubel').offsetWidth;                        // Bewegung neu starten
+        $('jubel').style.setProperty('--c', spiel.c);
+        $('jubel').innerHTML = `<div class="ring"></div><div class="feld"><div class="schein"></div>${icon(HAKEN_KREIS)}<h2>${spiel.name}</h2><p>Geschafft!</p><p>${stand.geschafft} von ${stand.gesamt} Spielen</p></div>`;
+        $('jubel').hidden = false;
+        clearTimeout(jubeln.ende);
+        jubeln.ende = setTimeout(() => { $('jubel').hidden = true; }, 5000);
+    }
+
+    // schreibt nur bei Änderungen, damit nichts flackert
+    function setze(el, html) { if (el.zuletzt !== html) { el.zuletzt = html; el.innerHTML = html; } }
+
+    Overlay.start(zeichne, jubeln);
+})();
+</script>
+</body>
+</html>

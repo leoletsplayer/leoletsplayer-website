@@ -134,8 +134,17 @@ dialog label { margin: 6px 0 -4px; }
 @keyframes swipe { 0% { transform: translateX(-110%); } 14%, 84% { transform: translateX(0); } 100% { transform: translateX(110%); } }
 @keyframes fall { to { transform: translateY(150vh) rotate(900deg); } }
 
+/* Overlay-Auswahl */
+.streams { margin-top: 34px; display: flex; flex-direction: column; gap: 12px; }
+.streams h2 { font-size: clamp(36px, 4.6vw, 58px); }
+.streams p { color: var(--muted); }
+.styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; margin-top: 8px; }
+.styles .card { padding: 14px 14px 18px; overflow: hidden; }
+.styles img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.styles h3 { font-size: 32px; margin-top: 4px; }
+.styles .btn { min-height: 44px; border-radius: 10px; }
+
 footer { margin-top: 30px; }
-.bar { display: none; }
 
 @media (max-width: 1060px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
@@ -145,46 +154,5 @@ footer { margin-top: 30px; }
     .wall { grid-template-columns: minmax(0, 1fr); }
     .game, .game.wide { grid-column: auto; min-height: 210px; }
 }
-
-/* Overlay für OBS: winchallenge.html?overlay als Browserquelle in 1920 x 1080. Oben durchsichtig, unten die Leiste.
-   1rem entspricht 10 Pixeln bei 1920 Breite, dadurch passt es sich jeder Größe an. */
-/* color-scheme zurücksetzen, sonst malt der Browser einen schwarzen statt durchsichtigen Hintergrund */
-.overlay { font-size: calc(100vw / 192); color-scheme: normal; }
-.overlay, .overlay body { background: transparent; min-height: 0; padding: 0; overflow: hidden; }
-.overlay .hero, .overlay main, .overlay footer, .overlay .toast { display: none; }
-.overlay .bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 12rem; color: #fff; background: #0d0b14; }
-.bar::before { content: ""; position: absolute; left: 0; right: 0; top: -.5rem; height: .5rem; background: var(--c); }
-.bar svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.bar-now { flex: none; position: relative; z-index: 1; display: flex; align-items: center; gap: 2rem; padding: 0 5.5rem 0 3rem; min-width: 40rem; background: var(--c); color: #14111f; clip-path: polygon(0 0, 100% 0, calc(100% - 3.4rem) 100%, 0 100%); }
-.bar-now svg { width: 6.6rem; height: 6.6rem; }
-.bar .state { font-size: 1.9rem; gap: .9rem; padding: 0; background: none; color: inherit; max-width: none; }
-.bar .state.on::before { width: 1.2rem; height: 1.2rem; }
-.bar h2 { font-size: 5.4rem; white-space: nowrap; margin-top: .3rem; }
-.bar-time { display: flex; flex-direction: column; margin-left: 1rem; font-variant-numeric: tabular-nums; }
-.bar-time b { font: italic 800 4.6rem/1 var(--head); min-width: 13.5rem; }
-.bar-time span { font-size: 1.9rem; font-weight: 600; line-height: 1.2; white-space: nowrap; }
-.belt { flex: 1; min-width: 0; overflow: hidden; margin-inline: -3.4rem; }
-.track { display: flex; width: max-content; height: 100%; animation: run 55s linear infinite; will-change: transform; }
-@keyframes run { to { transform: translateX(-50%); } }
-.t { position: relative; display: flex; align-items: center; gap: 1.6rem; padding: 0 3.4rem; height: 100%; }
-.t::after { content: ""; position: absolute; right: 0; top: 2.6rem; bottom: 2.6rem; width: .3rem; background: #3a3550; transform: skewX(-14deg); }
-.t svg { width: 5.2rem; height: 5.2rem; color: var(--c); }
-.t h3 { font-size: 3.7rem; white-space: nowrap; }
-.t p { font-size: 1.9rem; line-height: 1.25; margin-top: .5rem; white-space: nowrap; max-width: none; color: #d3cee0; }
-.t p .check { width: 1.7rem; height: 1.7rem; color: inherit; }
-.t > i { position: absolute; left: 0; bottom: 0; height: .7rem; width: var(--p); background: var(--c); }
-.t.done p, .t.now p { color: var(--c); font-weight: 700; }
-.t.done { background: color-mix(in srgb, var(--c) 20%, #0d0b14); }
-.bar-score { flex: none; position: relative; z-index: 1; display: flex; align-items: center; gap: 1.4rem; padding: 0 3rem 0 6rem; background: #fff; color: #14111f; clip-path: polygon(3.4rem 0, 100% 0, 100% 100%, 0 100%); }
-.bar-score b { font: italic 800 11rem/.8 var(--head); }
-.bar-score span { font: italic 700 2.7rem/1 var(--head); text-transform: uppercase; }
-.bar-note { position: absolute; left: 3rem; bottom: calc(100% + 2rem); background: #fff; color: #14111f; font-size: 2.3rem; font-weight: 600; line-height: 1.2; padding: 1.1rem 2rem; border-radius: 1.4rem 1.4rem 1.4rem .3rem; max-width: 80rem; }
-.overlay .party { top: auto; bottom: 0; margin: 0; height: 12.5rem; }
-.overlay .party::before { transform: none; }
-.overlay .party div { left: 4rem; max-width: none; display: flex; align-items: center; gap: 3rem; }
-.overlay .party p { font-size: 6rem; }
-.overlay .party h2 { font-size: 9.5rem; white-space: nowrap; }
-.overlay .party i { width: 1.2rem; height: 2rem; top: -105vh; }
-.overlay .party b { position: absolute; right: 3rem; top: 50%; translate: 0 -50%; font: italic 800 6rem/1 var(--head); text-transform: uppercase; animation: swipe 5s .24s cubic-bezier(.2, .9, .2, 1) both; }
 
 @media (prefers-reduced-motion: reduce) { .art, .state.on::before, .game.now::after { animation: none; } .party i { display: none; } .game > img { transition: none; } }
