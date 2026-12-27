@@ -36,11 +36,11 @@ body { background: transparent; overflow: hidden; font: 500 1.7rem/2.2rem Inter,
 h2, h3, p { white-space: nowrap; }
 svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Spalte am linken Rand: 32 x 53 rem, also 320 x 530 Pixel */
+/* Spalte am linken Rand: 32 x 56.2 rem, also 320 x 562 Pixel */
 #spalte { position: fixed; left: var(--links); top: var(--oben); width: 32rem; }
 
 /* Feld oben: aktuelles Spiel und Punktestand (feste Höhen, damit nichts springt). --c ist die Farbe vom Spiel */
-#kopf { position: relative; height: 18.2rem; padding: 1.3rem 1.5rem 0; border-radius: 1rem; background: var(--kopf); }
+#kopf { position: relative; height: 21.4rem; padding: 1.3rem 1.5rem 0; border-radius: 1rem; background: var(--kopf); }
 .reihe { display: flex; align-items: center; justify-content: space-between; }
 #jetzt { height: 11.6rem; }
 #jetzt .reihe { height: 2.4rem; color: var(--grau); }
@@ -50,8 +50,11 @@ svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width
 @keyframes blinken { 50% { opacity: .25; } }
 .balken { height: .5rem; margin-top: 1rem; border-radius: .3rem; background: rgba(255, 255, 255, .24); overflow: hidden; }
 .balken i { display: block; height: 100%; border-radius: .3rem; background: var(--c); transform-origin: left; }
-#punkte { height: 5.3rem; border-top: .1rem solid rgba(255, 255, 255, .2); color: var(--grau); }
+#punkte { height: 4.6rem; margin-top: .3rem; border-top: .1rem solid rgba(255, 255, 255, .2); color: var(--grau); }
 #punkte b { font-size: 2.4rem; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+
+#zeit { height: 3.2rem; color: var(--grau); }
+#zeit b { font-size: 2.1rem; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
 
 /* Fenster darunter: einzelne Zeilen wandern von oben nach unten und blenden an beiden Enden aus */
 #fenster { height: 34rem; margin-top: .8rem; overflow: hidden;
@@ -73,7 +76,7 @@ svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width
 
 /* Jubel, wenn ein Spiel geschafft ist (liegt 5 Sekunden genau über dem Feld oben) */
 #jubel { position: absolute; top: 0; left: 0; width: 100%; height: 100%; animation: da 5s ease both; }
-#jubel .feld { position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 1.7rem 1.5rem 0; border-radius: 1rem; background: #14121b; overflow: hidden; text-align: center; }
+#jubel .feld { position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 3.2rem 1.5rem 0; border-radius: 1rem; background: #14121b; overflow: hidden; text-align: center; }
 #jubel .schein { position: absolute; left: 0; top: -9rem; width: 100%; height: 26rem; background: radial-gradient(closest-side, var(--c), transparent); animation: schein 5s ease both; }
 #jubel .ring { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: .3rem solid var(--c); border-radius: 1rem; animation: ring 1.6s .25s ease-out 2 both; }
 #jubel svg { position: relative; width: 5rem; height: 5rem; margin: 0 auto; color: var(--c); animation: haken .7s .2s cubic-bezier(.3, 1.5, .5, 1) both; }
@@ -91,6 +94,7 @@ svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width
     <div id="kopf">
         <div id="jetzt"></div>
         <div id="punkte" class="reihe"></div>
+        <div id="zeit" class="reihe"><span>Gesamtzeit</span><b id="gesamtzeit"></b></div>
         <div id="jubel" hidden></div>
     </div>
     <div id="fenster"><div id="lauf"></div></div>
@@ -98,7 +102,7 @@ svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width
 </div>
 
 <script src="mqtt.min.js?v=5.10.1"></script>
-<script src="winchallenge-overlay.js?v=2"></script>
+<script src="winchallenge-overlay.js?v=3"></script>
 <script>
 (function () {
     'use strict';

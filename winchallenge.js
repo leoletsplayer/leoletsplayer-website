@@ -218,7 +218,7 @@
         put($('now'), `${g ? `<p class="state ${run ? 'on' : ''}">${run ? 'Läuft gerade' : 'Pause bei'}</p><h2>${g.name}</h2><p class="goal">${g.goal}</p>${progress(g)}
                 <p class="time"><b class="clock"></b><span class="of"></span></p>` : `<h2>${text[0]}</h2><p class="goal">${text[1]}</p>`}
             ${note ? `<p class="note">${esc(note)}</p>` : ''}${g ? controls(g) : ''}`);
-        put($('score'), `<p class="big"><b>${score()}</b><span>von ${GAMES.length}</span></p><p class="sum"></p>${team().length ? `<p class="crew">${esc(team().join(', '))}</p>` : ''}`);
+        put($('score'), `<p class="big"><b>${score()}</b><span>von ${GAMES.length}</span></p><p class="total"><b></b><span>Gesamtzeit</span></p><p class="sum"></p>${team().length ? `<p class="crew">${esc(team().join(', '))}</p>` : ''}`);
     }
 
     /* ---------- Jubel, wenn ein Spiel geschafft ist ---------- */
@@ -237,7 +237,7 @@
     }
     function left() {
         const h = GAMES.reduce((s, g) => s + g.min * (1 - frac(g)), 0) / 60;
-        return h <= 0 ? '' : ', noch ungefähr ' + (h < 1 ? dur(h * 36e5) : (Math.round(h * 2) / 2).toLocaleString('de-DE') + ' h');
+        return h <= 0 ? '' : 'Noch ungefähr ' + (h < 1 ? dur(h * 36e5) : (Math.round(h * 2) / 2).toLocaleString('de-DE') + ' h');
     }
     function lead() {
         const n = GAMES.length - score();
@@ -245,7 +245,8 @@
     }
     function tick() {
         const root = $('panel'), g = GAME[root.dataset.g], sum = root.querySelector('.sum');
-        if (sum) sum.textContent = `${dur(total())} gespielt${left()}`;
+        root.querySelector('.total b').textContent = clock(total());      // nur berechnet, wird nirgends gespeichert
+        sum.textContent = left();
         if (!g || !root.querySelector('.clock')) return;
         const ms = time(g), of = root.querySelector('.of');
         root.querySelector('.clock').textContent = clock(ms);
