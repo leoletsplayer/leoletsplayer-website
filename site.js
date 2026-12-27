@@ -2,6 +2,10 @@
    Hinweis: Das ist eine einfache Sperre im Browser, kein echter Serverschutz. */
 (function () {
     'use strict';
+    // SCHALTER: false = Seite ist offen, true = Passwortabfrage ist wieder an (gleiches Passwort wie vorher)
+    var PASSWORT_AKTIV = false;
+    if (!PASSWORT_AKTIV) return;
+
     // Prüfsumme des Passworts (nicht das Passwort selbst): SHA-256 von "leoletsplayer:" + Passwort
     var PASS_HASH = '003940c9f89ba5c3a059dc60d286d7efe638bc3a10f7d30cd323625d270ecb37';
     var SALT = 'leoletsplayer:';
