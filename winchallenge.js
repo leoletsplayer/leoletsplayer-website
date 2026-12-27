@@ -113,6 +113,7 @@
             link.client.subscribe(ROOM + '/+', err => {
                 if (err) return;
                 link.since = Date.now();
+                setTimeout(() => { loaded = true; }, 2000);     // bis dahin ist der gespeicherte Stand angekommen
                 // erst den gespeicherten Stand ankommen lassen, dann fehlende Einträge ergänzen
                 clearTimeout(link.wait);
                 link.wait = setTimeout(() => ready(link), mine() ? 1500 : 3000 + Math.random() * 9000);
