@@ -12,7 +12,7 @@
        c: Farbe, pos: Bildausschnitt, wide: doppelt breite Kachel. Bilder: img/winchallenge/<id>.webp und <id>-s.webp (klein) */
     const GAMES = [
         { id: 'fortnite', wide: 1, name: 'Fortnite', goal: '5 Wins, normal ranked', min: 120, n: 5, unit: 'Win', c: '#b98bff', pos: '50% 30%' },
-        { id: 'rivals', name: 'Marvel Rivals', goal: 'Back to back Wins, ranked', min: 60, n: 2, unit: 'Win', streak: 1, c: '#ff5fa8', pos: '54% 40%' },
+        { id: 'rivals', name: 'Marvel Rivals', goal: 'Back to back to back Wins, unranked', min: 60, n: 3, unit: 'Win', streak: 1, c: '#ff5fa8', pos: '54% 40%' },
         { id: 'rocketleague', name: 'Rocket League', goal: 'Back to back to back Wins, ranked', min: 30, n: 3, unit: 'Win', streak: 1, c: '#4fb0ff', pos: '68% 45%' },
         { id: 'valorant', wide: 1, name: 'Valorant', goal: 'Back to back Wins, ranked', min: 240, n: 2, unit: 'Win', streak: 1, c: '#ff5865', pos: '66% 20%' },
         { id: 'schach', name: 'Schach', goal: 'Jeder gewinnt, nacheinander', min: 60, each: 1, c: '#f1c68a', pos: '50% 60%' },
