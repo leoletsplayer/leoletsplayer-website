@@ -8,21 +8,21 @@
 
     /* ===== SPIELE: hier Namen, Ziele und Zeiten ändern =====
        min: geschätzte Minuten, n: so viele Punkte bis geschafft, unit: Name eines Punkts,
-       streak: Siege müssen am Stück sein, each: jeder Mitspieler muss es schaffen, limit: min ist ein Zeitlimit */
+       streak: Siege müssen am Stück sein, each: jeder Mitspieler muss es schaffen, limit: min ist ein Zeitlimit,
+       c: Farbe, pos: Bildausschnitt, wide: doppelt breite Kachel. Bilder: img/winchallenge/<id>.webp und <id>-s.webp (klein) */
     const GAMES = [
-        { id: 'fortnite', name: 'Fortnite', goal: '5 Wins, normal ranked', min: 120, n: 5, unit: 'Win', c: '#7a3fe0', icon: 'M12 3c5 0 9 4 9 9-2-2-4-2-6 0-2-2-4-2-6 0-2-2-4-2-6 0 0-5 4-9 9-9zM12 11v8a2 2 0 0 1-4 0' },
-        { id: 'rivals', name: 'Marvel Rivals', goal: 'Back to back Wins, ranked', min: 60, n: 2, unit: 'Win', streak: 1, c: '#a35a00', icon: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8l1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4L9.400 16l.5-2.900-2.100-2 2.900-.4z' },
-        { id: 'rocketleague', name: 'Rocket League', goal: 'Back to back to back Wins, ranked', min: 30, n: 3, unit: 'Win', streak: 1, c: '#1463d9', icon: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 8l4 3-1.500 4.500h-5L8 11zM12 8V3M16 11l4.600-1.600M14.500 15.500l2.800 4M9.500 15.500l-2.800 4M8 11L3.400 9.400' },
-        { id: 'valorant', name: 'Valorant', goal: 'Back to back Wins, ranked', min: 240, n: 2, unit: 'Win', streak: 1, c: '#cf2f40', icon: 'M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM12 2v6M12 16v6M2 12h6M16 12h6M12 12h.01' },
-        { id: 'schach', name: 'Schach', goal: 'Jeder gewinnt, nacheinander', min: 60, each: 1, c: '#3a4152', icon: 'M12 3a3.500 3.500 0 0 1 2.200 6.200H16v2h-1.700c.2 3 1 4.800 2.700 6.300H7c1.700-1.500 2.500-3.300 2.700-6.300H8v-2h1.800A3.500 3.500 0 0 1 12 3zM6 17.500h12V21H6z' },
-        { id: 'fallguys', name: 'Fall Guys', goal: 'Jeder gewinnt einmal', min: 60, each: 1, c: '#c9287f', icon: 'M4 18L3 7l5 4 4-7 4 7 5-4-1 11zM4 21h16' },
-        { id: 'minecraft', name: 'Minecraft', goal: 'Durchspielen in unter 1 Stunde', min: 60, n: 1, limit: 1, c: '#3a7a30', icon: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9' },
-        { id: 'roblox', name: 'Roblox', goal: 'Ein Obby schaffen', min: 120, n: 1, c: '#0b7468', icon: 'M2 17h5v4H2zM9.500 13h5v4h-5zM17 9h5v4h-5zM19.500 9V3l-4 1.700 4 1.700' },
-        { id: 'repo', name: 'R.E.P.O.', goal: 'Level 10 erreichen', min: 120, n: 10, unit: 'Level', c: '#b0461a', icon: 'M2 4h3l2.500 11H19l2-8H6M9 18a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zM17 18a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zM10 10h7' },
-        { id: 'higherlower', name: 'Higher Lower', goal: '30 Punkte erreichen', min: 30, n: 30, unit: 'Punkt', c: '#08708f', icon: 'M7.500 3L12 8.500H9.500V17h-4V8.500H3zM16.500 21L12 15.500h2.500V7h4v8.500H21z' },
-        { id: 'wwm', name: 'WWM', goal: 'Gewinnen', min: 30, n: 1, c: '#27359f', icon: 'M7 5h10l5 7-5 7H7l-5-7zM9.700 10a2.300 2.300 0 1 1 3.300 2c-.7.4-1 .8-1 1.500M12 16h.01' },
-        { id: 'peak', name: 'Peak', goal: 'Durchspielen', min: 60, n: 1, c: '#3a6888', icon: 'M2 20L10 8l4 6 2-3 6 9zM10 8V2.500l4.500 1.700L10 6M7 12.500l2.500 1.500L11 12l1.500 1' },
-        { id: 'chained', name: 'Chained Together', goal: 'Durchspielen', min: 240, n: 1, c: '#6e5038', icon: 'M10 8H7a4 4 0 0 0 0 8h3a4 4 0 0 0 4-4M14 16h3a4 4 0 0 0 0-8h-3a4 4 0 0 0-4 4' }
+        { id: 'fortnite', wide: 1, name: 'Fortnite', goal: '5 Wins, normal ranked', min: 120, n: 5, unit: 'Win', c: '#b98bff', pos: '50% 30%', icon: 'M12 3c5 0 9 4 9 9-2-2-4-2-6 0-2-2-4-2-6 0-2-2-4-2-6 0 0-5 4-9 9-9zM12 11v8a2 2 0 0 1-4 0' },
+        { id: 'rivals', name: 'Marvel Rivals', goal: 'Back to back Wins, ranked', min: 60, n: 2, unit: 'Win', streak: 1, c: '#ff5fa8', pos: '54% 40%', icon: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8l1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4L9.400 16l.5-2.900-2.100-2 2.900-.4z' },
+        { id: 'rocketleague', name: 'Rocket League', goal: 'Back to back to back Wins, ranked', min: 30, n: 3, unit: 'Win', streak: 1, c: '#4fb0ff', pos: '68% 45%', icon: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 8l4 3-1.500 4.500h-5L8 11zM12 8V3M16 11l4.600-1.600M14.500 15.500l2.800 4M9.500 15.500l-2.800 4M8 11L3.400 9.400' },
+        { id: 'valorant', wide: 1, name: 'Valorant', goal: 'Back to back Wins, ranked', min: 240, n: 2, unit: 'Win', streak: 1, c: '#ff5865', pos: '66% 20%', icon: 'M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM12 2v6M12 16v6M2 12h6M16 12h6M12 12h.01' },
+        { id: 'schach', name: 'Schach', goal: 'Jeder gewinnt, nacheinander', min: 60, each: 1, c: '#f1c68a', pos: '50% 60%', icon: 'M12 3a3.500 3.500 0 0 1 2.200 6.200H16v2h-1.700c.2 3 1 4.800 2.700 6.300H7c1.700-1.500 2.500-3.300 2.700-6.300H8v-2h1.800A3.500 3.500 0 0 1 12 3zM6 17.500h12V21H6z' },
+        { id: 'fallguys', name: 'Fall Guys', goal: 'Jeder gewinnt einmal', min: 60, each: 1, c: '#ff83cd', pos: '60% 45%', icon: 'M4 18L3 7l5 4 4-7 4 7 5-4-1 11zM4 21h16' },
+        { id: 'minecraft', name: 'Minecraft', goal: 'Durchspielen in unter 1 Stunde', min: 60, n: 1, limit: 1, c: '#7edb55', pos: '76% 50%', icon: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9' },
+        { id: 'repo', name: 'R.E.P.O.', goal: 'Level 10 erreichen', min: 120, n: 10, unit: 'Level', c: '#ff8648', pos: '80% 50%', icon: 'M2 4h3l2.500 11H19l2-8H6M9 18a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zM17 18a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3zM10 10h7' },
+        { id: 'higherlower', name: 'Higher Lower', goal: '30 Punkte erreichen', min: 30, n: 30, unit: 'Punkt', c: '#2fe083', pos: '50% 50%', icon: 'M7.500 3L12 8.500H9.500V17h-4V8.500H3zM16.500 21L12 15.500h2.500V7h4v8.500H21z' },
+        { id: 'wwm', name: 'Wer wird Millionär', goal: 'Gewinnen', min: 30, n: 1, c: '#8f9bff', pos: '50% 70%', icon: 'M7 5h10l5 7-5 7H7l-5-7zM9.700 10a2.300 2.300 0 1 1 3.300 2c-.7.4-1 .8-1 1.500M12 16h.01' },
+        { id: 'peak', name: 'Peak', goal: 'Durchspielen', min: 60, n: 1, c: '#ffb766', pos: '8% 40%', icon: 'M2 20L10 8l4 6 2-3 6 9zM10 8V2.500l4.500 1.700L10 6M7 12.500l2.500 1.500L11 12l1.500 1' },
+        { id: 'chained', wide: 1, name: 'Chained Together', goal: 'Durchspielen', min: 240, n: 1, c: '#ff9a3d', pos: '50% 55%', icon: 'M10 8H7a4 4 0 0 0 0 8h3a4 4 0 0 0 4-4M14 16h3a4 4 0 0 0 0-8h-3a4 4 0 0 0-4 4' }
     ];
 
     const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
@@ -186,27 +186,73 @@
         if (g.n === 1) return st(g).run ? 'Läuft gerade' : time(g) ? 'Angefangen' : 'Offen';
         return `${st(g).n} von ${g.n} ${plural(g, g.n)}${g.streak ? ' am Stück' : ''}`;
     }
-    function tile(g) {
-        const done = isDone(g), ms = time(g);
-        return `<article class="game ${done ? 'done' : frac(g) ? 'part' : ''} ${g.min >= 240 ? 'wide' : ''} ${running() === g ? 'now' : ''}" data-g="${g.id}" style="--c:${g.c};--p:${frac(g) * 100}%">
-            ${svg(g)}<h3>${g.name}</h3><p>${g.goal}</p>${progress(g)}
-            <p class="stand">${done ? check + 'Geschafft' + (ms >= 6e4 ? ' in ' + dur(ms) : '') : count(g)}</p>
-            ${done ? '' : `<p>${est(g)}</p>`}${controls(g)}</article>`;
+    // schreibt nur, wenn sich etwas geändert hat, damit Bilder und Bewegungen nicht flackern
+    function put(el, html) { if (el.shown !== html) { el.shown = html; el.innerHTML = html; } }
+    const image = (g, small) => `img/winchallenge/${g.id}${small ? '-s' : ''}.webp`;
+    const current = () => running() || GAMES.filter(g => !isDone(g) && st(g).last).sort((a, b) => st(b).last - st(a).last)[0];
+
+    function buildWall() {
+        $('wall').innerHTML = GAMES.map(g => `<article class="game" data-g="${g.id}" style="--c:${g.c}">
+            <img src="${image(g, !g.wide)}" alt="" style="object-position:${g.pos}"><div class="in"></div></article>`).join('');
+        $('route').innerHTML = GAMES.map(g => `<i title="${g.name}" style="--c:${g.c};--m:${g.min}"><img src="${image(g, 1)}" alt="" style="object-position:${g.pos}"></i>`).join('');
+    }
+    function tiles() {
+        GAMES.forEach((g, i) => {
+            const el = $('wall').children[i], seg = $('route').children[i], done = isDone(g), ms = time(g), now = running() === g;
+            el.className = `game ${g.wide ? 'wide' : ''} ${done ? 'done' : frac(g) ? 'part' : ''} ${now ? 'now' : ''}`;
+            seg.className = `${done ? 'done' : ''} ${now ? 'now' : ''}`;
+            for (const x of [el, seg]) x.style.setProperty('--p', frac(g) * 100 + '%');
+            put(el.lastElementChild, `${done ? `<b class="stamp">${check}Geschafft</b>` : now ? '<b class="stamp live-tag">Läuft</b>' : ''}
+                <h3>${g.name}</h3><p>${g.goal}</p>${progress(g)}
+                ${done ? (ms >= 6e4 ? `<p class="stand">In ${dur(ms)}</p>` : '') : `<p class="stand"><span>${count(g)}</span> <span>${est(g)}</span></p>`}${controls(g)}`);
+        });
     }
     function panel() {
-        const all = score() === GAMES.length;
-        const g = running() || (all ? null : GAMES.filter(x => !isDone(x) && st(x).last).sort((a, b) => st(b).last - st(a).last)[0]);
-        const run = g && st(g).run, note = val('note');
-        const head = all ? ['', 'Alles geschafft!', 'Alle Spiele in ' + dur(total()) + ' Spielzeit.']
-            : score() ? ['', 'Gleich geht es weiter', '']
-            : ['', 'Noch nicht gestartet', mine() ? 'Drückt unten bei einem Spiel auf „Spielen“, dann läuft hier die Zeit.' : 'Sobald ein Spiel läuft, siehst du es hier.'];
-        return `<article class="live" id="panel" data-g="${g ? g.id : ''}" style="--c:${g ? g.c : all ? '#14784a' : '#22304f'};--p:${g ? frac(g) * 100 : 0}%">
-            ${svg(g || GAME.fallguys)}
-            <div class="who"><h2>${team().length ? esc(team().join(', ')) : overlay ? 'Winchallenge' : 'Unser Stand'}</h2><p class="big"><b>${score()}</b> von ${GAMES.length}</p></div>
-            <div class="what">${g ? `<p class="state ${run ? 'on' : ''}">${run ? 'Läuft gerade' : 'Pause bei'}</p><h3>${g.name}</h3><p>${g.goal}</p>` : `<h3>${head[1]}</h3><p>${head[2]}</p>`}</div>
-            ${g ? progress(g) + '<p class="time"><b class="clock"></b><span class="of"></span></p>' : ''}
-            ${note ? `<p class="note">${esc(note)}</p>` : ''}${g ? controls(g) : ''}
-            <p class="sum"></p></article>`;
+        const el = $('panel'), all = score() === GAMES.length, g = current(), run = g && st(g).run, note = val('note');
+        const pic = image(g || GAME[all ? 'fallguys' : 'fortnite']);
+        if (!$('art').src.endsWith(pic)) { $('art').src = pic; $('art').style.objectPosition = (g || GAME[all ? 'fallguys' : 'fortnite']).pos; }
+        el.dataset.g = g ? g.id : '';
+        el.style.setProperty('--c', g ? g.c : '#b98bff');
+        el.style.setProperty('--p', g ? frac(g) * 100 + '%' : '0%');
+        const text = all ? ['Alles geschafft!', `Alle ${GAMES.length} Spiele in ${dur(total())} Spielzeit.`]
+            : score() ? ['Gleich geht’s weiter', 'Das nächste Spiel startet gleich.']
+            : ['Bald geht’s los', mine() ? 'Drückt unten bei einem Spiel auf „Spielen“, dann läuft hier die Zeit.' : 'Sobald ein Spiel läuft, siehst du es hier.'];
+        put($('now'), `${g ? `<p class="state ${run ? 'on' : ''}">${run ? 'Läuft gerade' : 'Pause bei'}</p><h2>${g.name}</h2><p class="goal">${g.goal}</p>${progress(g)}
+                <p class="time"><b class="clock"></b><span class="of"></span></p>` : `<h2>${text[0]}</h2><p class="goal">${text[1]}</p>`}
+            ${note ? `<p class="note">${esc(note)}</p>` : ''}${g ? controls(g) : ''}`);
+        put($('score'), `<p class="big"><b>${score()}</b><span>von ${GAMES.length}</span></p><p class="sum"></p>${team().length ? `<p class="crew">${esc(team().join(', '))}</p>` : ''}`);
+    }
+
+    /* ---------- OBS-Overlay: Leiste am unteren Rand ---------- */
+    function bar() {
+        const g = current(), run = g && st(g).run, note = val('note'), all = score() === GAMES.length;
+        $('panel').dataset.g = g ? g.id : '';
+        $('bar').style.setProperty('--c', g ? g.c : '#b98bff');
+        put($('bar-now'), g ? `${svg(g)}<div><p class="state ${run ? 'on' : ''}">${run ? 'Läuft gerade' : 'Pause bei'}</p><h2>${g.name}</h2></div>
+                <div class="bar-time"><b class="clock"></b>${g.each || g.n > 1 ? `<span>${g.each ? winners(g).length + ' von ' + team().length : st(g).n + ' von ' + g.n + ' ' + plural(g, g.n)}</span>` : `<span>${est(g)}</span>`}</div>`
+            : `<div><p class="state">Winchallenge</p><h2>${all ? 'Alles geschafft!' : score() ? 'Gleich geht’s weiter' : 'Bald geht’s los'}</h2></div>`);
+        // Liste zweimal hintereinander, damit das Band nahtlos durchläuft
+        const list = GAMES.map(x => `<div class="t ${isDone(x) ? 'done' : ''} ${running() === x ? 'now' : ''}" style="--c:${x.c};--p:${frac(x) * 100}%">${svg(x)}
+            <div><h3>${x.name}</h3><p>${isDone(x) ? check + 'Geschafft' : running() === x ? 'Läuft gerade' : frac(x) ? count(x) : x.goal}</p></div><i></i></div>`).join('');
+        put($('track'), list + list);
+        put($('bar-score'), `<b>${score()}</b><span>von ${GAMES.length}<br>geschafft</span>`);
+        $('bar-note').hidden = !note;
+        $('bar-note').textContent = note;
+    }
+
+    /* ---------- Jubel, wenn ein Spiel geschafft ist ---------- */
+    let before = null, partyTimer;
+    function party() {
+        const now = GAMES.filter(isDone).map(g => g.id), fresh = before && loaded ? now.filter(id => !before.includes(id)) : [];
+        before = now;
+        if (fresh.length !== 1) return;      // beim Laden oder Zurückholen nicht jubeln
+        const g = GAME[fresh[0]], el = $('party');
+        el.style.setProperty('--c', g.c);
+        el.innerHTML = `${overlay ? '' : `<img src="${image(g)}" alt="" style="object-position:${g.pos}">`}<div><p>${now.length === GAMES.length ? 'Winchallenge komplett!' : 'Geschafft!'}</p><h2>${g.name}</h2></div>${overlay ? `<b>${now.length} von ${GAMES.length}</b>` : ''}` +
+            Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * .9).toFixed(2)}s;background:${GAMES[i % GAMES.length].c}"></i>`).join('');
+        el.hidden = false;
+        clearTimeout(partyTimer);
+        partyTimer = setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, 5000);
     }
     function left() {
         const h = GAMES.reduce((s, g) => s + g.min * (1 - frac(g)), 0) / 60;
@@ -217,24 +263,24 @@
         return !n ? 'Alles geschafft!' : n === GAMES.length ? `${n} Spiele, ein Team. Schaffen wir alle?` : n === 1 ? 'Nur noch ein Spiel.' : `Noch ${n} Spiele.`;
     }
     function tick() {
-        const el = $('panel'), g = el && GAME[el.dataset.g];
-        if (!el) return;
-        el.querySelector('.sum').textContent = `${dur(total())} gespielt${left()}`;
-        if (!g) return;
-        const ms = time(g);
-        el.querySelector('.clock').textContent = clock(ms);
-        el.querySelector('.of').textContent = g.limit && ms > g.min * 6e4 ? 'Limit von ' + dur(g.min * 6e4) + ' überschritten' : 'von ' + est(g).replace('Limit', 'maximal');
+        const root = overlay ? $('bar') : $('panel'), g = GAME[$('panel').dataset.g], sum = root.querySelector('.sum');
+        if (sum) sum.textContent = `${dur(total())} gespielt${left()}`;
+        if (!g || !root.querySelector('.clock')) return;
+        const ms = time(g), of = root.querySelector('.of');
+        root.querySelector('.clock').textContent = clock(ms);
+        if (of) of.textContent = g.limit && ms > g.min * 6e4 ? 'Limit von ' + dur(g.min * 6e4) + ' überschritten' : 'von ' + est(g).replace('Limit', 'maximal');
     }
     function render() {
+        party();
+        if (overlay) { bar(); tick(); return; }
         // Fokus merken, weil Tafeln und Kacheln neu aufgebaut werden
         const a = document.activeElement, box = a && a.dataset.a && a.closest('[data-g]');
         const focus = box && `${box.id ? '#' + box.id : `#wall [data-g="${box.dataset.g}"]`} [data-a="${a.dataset.a}"]${a.dataset.i ? `[data-i="${a.dataset.i}"]` : ''}`;
 
         $('lead').textContent = lead();
-        $('stage').innerHTML = panel();
-        $('route').innerHTML = GAMES.map(g => `<i class="${running() === g ? 'now' : ''}" title="${g.name}" style="--c:${g.c};--m:${g.min};--p:${frac(g) * 100}%"></i>`).join('');
+        panel();
+        tiles();
         $('route').setAttribute('aria-label', `${score()} von ${GAMES.length} Spielen geschafft`);
-        $('wall').innerHTML = GAMES.map(tile).join('');
 
         $('team').hidden = !mine();
         $('edit-open').hidden = !!signKey;
@@ -347,6 +393,7 @@
         // Code aus dem Team-Link sofort aus der Adresszeile nehmen, damit er im Stream nicht zu sehen ist
         const fromLink = decodeURIComponent(location.hash.slice(1));
         if (fromLink) history.replaceState(null, '', location.pathname + location.search);
+        if (!overlay) buildWall();
         render();
         if (!window.crypto || !crypto.subtle) { $('net').textContent = 'Bitte über https öffnen'; return; }
         pubKey = crypto.subtle.importKey('raw', bytes(LOCK.pub), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);

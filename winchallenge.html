@@ -5,29 +5,29 @@
     <!-- Diese Seite lädt absichtlich kein site.js: Zuschauer sollen sie immer ohne Passwort sehen. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Winchallenge</title>
-    <meta name="description" content="13 Spiele, ein Team: Hier siehst du live, wie weit wir sind.">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <meta name="description" content="12 Spiele, ein Team: Hier siehst du live, wie weit wir sind.">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="style.css?v=3">
-    <link rel="stylesheet" href="winchallenge.css?v=2">
+    <link rel="stylesheet" href="winchallenge.css?v=3">
 </head>
 <body>
-    <main>
-        <header class="top">
-            <a class="brand" href="index.html"><i>L</i>leoletsplayer</a>
-            <div class="row">
-                <span id="net" class="net" role="status">Verbinde</span>
-                <button id="edit-open" class="small primary">Eintragen</button>
-            </div>
-        </header>
-
-        <div class="head">
-            <h1>Winchallenge</h1>
-            <p id="lead"></p>
+    <section id="panel" class="hero" aria-label="Aktueller Stand">
+        <img id="art" class="art" alt="">
+        <div class="wrap">
+            <header class="top">
+                <a class="brand" href="index.html"><i>L</i>leoletsplayer</a>
+                <div class="row">
+                    <span id="net" class="net" role="status">Verbinde</span>
+                    <button id="edit-open" class="small">Eintragen</button>
+                </div>
+            </header>
+            <div class="title"><h1>Winchallenge</h1><p id="lead"></p></div>
+            <div class="stage"><div id="now"></div><div id="score"></div></div>
+            <div id="route" class="route" role="img"></div>
         </div>
+    </section>
 
-        <section id="stage" aria-label="Aktueller Stand"></section>
-        <div id="route" class="route" role="img"></div>
-
+    <main>
         <section id="team" class="card team" hidden>
             <div class="row between">
                 <h2>Eintragen</h2>
@@ -55,6 +55,20 @@
         <section class="wall" id="wall" aria-label="Alle Spiele"></section>
     </main>
 
+    <footer>
+        <p>Fanprojekt unter Freunden. Spielbilder gehören den jeweiligen Publishern.</p>
+    </footer>
+
+    <!-- nur im OBS-Overlay sichtbar (winchallenge.html?overlay) -->
+    <section id="bar" class="bar" aria-hidden="true">
+        <p id="bar-note" class="bar-note" hidden></p>
+        <div id="bar-now" class="bar-now"></div>
+        <div class="belt"><div id="track" class="track"></div></div>
+        <div id="bar-score" class="bar-score"></div>
+    </section>
+
+    <div id="party" class="party" role="status" hidden></div>
+
     <dialog id="login">
         <form id="login-form">
             <h2>Fortschritt eintragen</h2>
@@ -72,6 +86,6 @@
     <div id="toast" class="toast" role="status" hidden><span></span><button class="small">Rückgängig</button></div>
 
     <script src="mqtt.min.js?v=5.10.1"></script>
-    <script src="winchallenge.js?v=3"></script>
+    <script src="winchallenge.js?v=4"></script>
 </body>
 </html>
