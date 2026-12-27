@@ -334,7 +334,7 @@
     });
     document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
         const base = location.origin + location.pathname, kind = b.dataset.copy;
-        const url = kind === 'team' ? base + '#' + ls.get('gc.code') : kind === 'overlay' ? base.replace(/[^/]*$/, 'winchallenge-overlay.html') : base;
+        const url = kind === 'team' ? base + '#' + ls.get('gc.code') : kind === 'watch' ? base : base.replace(/[^/]*$/, kind);      // sonst: Dateiname eines Overlays
         try {
             await navigator.clipboard.writeText(url);
             toast(kind === 'team' ? 'Kopiert. Nur an Leute schicken, die eintragen dürfen!' : 'Link kopiert');
