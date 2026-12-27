@@ -5,10 +5,10 @@
     <!-- Diese Seite lädt absichtlich kein site.js: Zuschauer sollen sie immer ohne Passwort sehen. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Winchallenge</title>
-    <meta name="description" content="Zwei Teams, 13 Spiele: Hier siehst du live, wer vorne liegt.">
+    <meta name="description" content="13 Spiele, ein Team: Hier siehst du live, wie weit wir sind.">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="style.css?v=3">
-    <link rel="stylesheet" href="winchallenge.css?v=1">
+    <link rel="stylesheet" href="winchallenge.css?v=2">
 </head>
 <body>
     <main>
@@ -25,23 +25,15 @@
             <p id="lead"></p>
         </div>
 
-        <section id="panels" class="panels" aria-label="Stand der Teams"></section>
-        <section id="routes" class="routes" aria-label="Strecke, je länger ein Stück, desto länger dauert das Spiel"></section>
-
-        <div class="tabs" role="group" aria-label="Spiele anzeigen von">
-            <button id="tab1" aria-pressed="true">Team 1</button><button id="tab2" aria-pressed="false">Team 2</button>
-        </div>
+        <section id="stage" aria-label="Aktueller Stand"></section>
+        <div id="route" class="route" role="img"></div>
 
         <section id="team" class="card team" hidden>
             <div class="row between">
-                <h2 id="team-title">Eintragen</h2>
+                <h2>Eintragen</h2>
                 <button id="logout" class="small">Abmelden</button>
             </div>
             <div class="fields">
-                <form id="name-form">
-                    <label for="tname">Teamname</label>
-                    <div class="row"><input id="tname" maxlength="24" autocomplete="off" placeholder="Euer Name"><button class="primary">Speichern</button></div>
-                </form>
                 <form id="player-form">
                     <label for="player">Mitspieler (am besten Spitznamen)</label>
                     <div class="row"><input id="player" maxlength="20" autocomplete="off" placeholder="Name"><button class="primary">Dazu</button></div>
@@ -54,9 +46,8 @@
             </div>
             <div class="row">
                 <button class="small" data-copy="watch">Link für Zuschauer</button>
-                <button class="small" data-copy="team">Link zum Eintragen fürs Team</button>
-                <button class="small" data-copy="overlay">OBS-Overlay, beide Teams</button>
-                <button class="small" data-copy="overlay1">OBS-Overlay, nur wir</button>
+                <button class="small" data-copy="team">Link zum Eintragen</button>
+                <button class="small" data-copy="overlay">OBS-Overlay</button>
                 <button class="small danger" id="reset">Alles zurücksetzen</button>
             </div>
         </section>
@@ -67,7 +58,7 @@
     <dialog id="login">
         <form id="login-form">
             <h2>Fortschritt eintragen</h2>
-            <p>Gib den Code von deinem Team ein oder den Admin-Code für beide Teams. Zuschauen geht auch ohne.</p>
+            <p>Gib den Admin-Code ein. Zuschauen geht auch ohne.</p>
             <label for="code">Code</label>
             <input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false">
             <p id="login-err" class="err" role="alert"></p>
@@ -81,6 +72,6 @@
     <div id="toast" class="toast" role="status" hidden><span></span><button class="small">Rückgängig</button></div>
 
     <script src="mqtt.min.js?v=5.10.1"></script>
-    <script src="winchallenge.js?v=2"></script>
+    <script src="winchallenge.js?v=3"></script>
 </body>
 </html>

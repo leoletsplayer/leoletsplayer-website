@@ -7,43 +7,34 @@ main { max-width: 1180px; gap: 20px; }
 .net.on::before { background: #14904f; }
 .net.off::before { background: #c2410c; }
 
-/* Kopf: zwei Tafeln in der Farbe des Spiels, das das Team gerade spielt */
+/* Kopf: große Tafel in der Farbe des Spiels, das gerade läuft */
 .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; padding-top: 6px; }
 .head h1 { font-size: clamp(36px, 5.5vw, 58px); }
 .head p { font-size: 20px; font-weight: 500; color: var(--fg); overflow-wrap: anywhere; }
-.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px; }
 .live { background: var(--c); color: #fff; border-radius: 28px; padding: clamp(18px, 2.4vw, 28px); min-height: 390px; min-width: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 12px; }
 .live > * { position: relative; }
-.live > svg { position: absolute; right: -50px; bottom: -40px; width: 330px; height: 330px; fill: rgba(255, 255, 255, .06); stroke: rgba(255, 255, 255, .2); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.live > svg { position: absolute; right: 11%; bottom: -90px; width: 440px; height: 440px; fill: rgba(255, 255, 255, .06); stroke: rgba(255, 255, 255, .2); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
 .who { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: auto; }
 .live h2 { font-size: 24px; line-height: 1.15; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
 .big { flex: none; font-size: 18px; font-weight: 600; line-height: 1; }
-.big b { font-size: clamp(84px, 10vw, 124px); line-height: .74; letter-spacing: -.05em; margin-right: 6px; }
-.live h3 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.05; letter-spacing: -.03em; font-weight: 700; margin-block: 4px 6px; }
+.big b { font-size: clamp(96px, 16vw, 200px); line-height: .74; letter-spacing: -.05em; margin-right: 6px; }
+.live h3 { font-size: clamp(32px, 5vw, 60px); line-height: 1.05; letter-spacing: -.03em; font-weight: 700; margin-block: 4px 6px; }
 .live p { color: #fff; }
 .live .state { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; }
 .live .state.on::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; animation: beat 1.6s ease-in-out infinite; }
 @keyframes beat { 50% { opacity: .25; } }
 .live .time { font-size: 17px; font-variant-numeric: tabular-nums; }
 .live .time b { font-size: 30px; letter-spacing: -.02em; margin-right: 6px; }
-.live .note { background: rgba(0, 0, 0, .24); border-radius: 14px; padding: 10px 14px; max-width: none; overflow-wrap: anywhere; }
+.live .note { align-self: flex-start; background: rgba(0, 0, 0, .24); border-radius: 14px; padding: 10px 14px; max-width: 100%; overflow-wrap: anywhere; }
 
 .live .sum { font-size: 15px; }
 
-/* Strecken: gleiche Aufteilung untereinander, so sieht man sofort, wer weiter ist */
-.routes { display: grid; gap: 10px; padding-block: 4px; }
-.lane { display: grid; grid-template-columns: minmax(0, 130px) minmax(0, 1fr); gap: 14px; align-items: center; }
-.lane span { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.route { display: flex; gap: 4px; height: 24px; }
+/* Strecke: je länger ein Stück, desto länger dauert das Spiel */
+.route { display: flex; gap: 4px; height: 32px; margin-block: 4px; }
 .route i { flex: var(--m) 1 0; min-width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--c) var(--p), color-mix(in srgb, var(--c) 17%, #fff) var(--p)); }
-.route i:first-child { border-radius: 13px 6px 6px 13px; }
-.route i:last-child { border-radius: 6px 13px 13px 6px; }
+.route i:first-child { border-radius: 16px 6px 6px 16px; }
+.route i:last-child { border-radius: 6px 16px 16px 6px; }
 .route i.now { outline: 2px solid var(--c); outline-offset: 2px; }
-
-/* Umschalter */
-.tabs { display: flex; gap: 4px; background: #e4e8f0; border-radius: 999px; padding: 4px; align-self: flex-start; max-width: 100%; margin-top: 8px; }
-.tabs button { background: none; font-size: 16px; font-weight: 600; color: #4d5666; padding: 0 22px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tabs button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(16, 24, 40, .16); }
 
 /* Spielewand: 5 oder 3 Spalten gehen mit den zwei Doppelkacheln genau auf */
 .wall { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
@@ -111,8 +102,7 @@ dialog label { margin: 6px 0 -4px; }
 @media (max-width: 1060px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
     .live { min-height: 320px; }
-    .live > svg { width: 260px; height: 260px; }
-    .lane { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+    .live > svg { width: 260px; height: 260px; right: -40px; bottom: -40px; }
     .route { gap: 3px; }
     .wall { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .game, .game.wide { grid-column: auto; min-height: 0; padding: 16px; display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 14px; row-gap: 3px; }
@@ -121,12 +111,11 @@ dialog label { margin: 6px 0 -4px; }
     .game h3 { margin: 0; }
 }
 
-/* Overlay für OBS: winchallenge.html?overlay (beide), ?overlay=1 oder ?overlay=2 (ein Team), Hintergrund durchsichtig */
+/* Overlay für OBS: winchallenge.html?overlay, Hintergrund durchsichtig */
 .overlay, .overlay body { background: transparent; min-height: 0; }
 .overlay body { padding: 12px; }
-.overlay .top, .overlay .head, .overlay .tabs, .overlay .team, .overlay .wall, .overlay .toast, .overlay .routes { display: none; }
-.overlay main { max-width: none; margin: 0; }
-.overlay .panels { grid-template-columns: repeat(auto-fit, minmax(300px, 380px)); gap: 12px; }
+.overlay .top, .overlay .head, .overlay .team, .overlay .wall, .overlay .toast, .overlay .route { display: none; }
+.overlay main { max-width: 400px; margin: 0; }
 .overlay .live { min-height: 0; border-radius: 22px; padding: 16px 18px; gap: 6px; }
 .overlay .live > svg { width: 190px; height: 190px; right: -28px; bottom: -28px; }
 .overlay .who { margin-bottom: 4px; }
