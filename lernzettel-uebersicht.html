@@ -9,12 +9,13 @@
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="icon" href="img/logo.png" type="image/png">
     <link rel="apple-touch-icon" href="img/logo-ios.png">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..125,400..800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400..700&family=Mona+Sans:wdth,wght@125,800&display=swap">
     <link rel="stylesheet" href="site.css?v=1">
+    <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
     <header class="top inner">
-        <a class="brand" href="index.html" aria-label="Startseite"><img src="img/logo.png" width="36" height="36" alt=""><span>leoletsplayer</span></a>
+        <a class="brand" href="index.html" aria-label="Startseite"><img src="img/logo.png" width="40" height="40" alt=""><span>leoletsplayer</span></a>
         <nav class="nav" aria-label="Seiten">
             <a href="handschrift.html">Handschrift<span>-Studio</span></a>
             <a href="lernzettel-uebersicht.html" aria-current="page">Lernzettel</a>
@@ -22,9 +23,13 @@
         </nav>
     </header>
 
-    <!-- Neue Lernzettel trägst du in lernzettel-liste.js ein, dort steht auch wie. -->
-    <main class="inner" id="subjects">
-        <h1 style="margin-block: 40px 48px">Meine Lernzettel</h1>
+    <main>
+        <div class="hero titel">
+            <canvas data-bild="Lern|zettel" aria-hidden="true"></canvas>
+            <h1 class="inner">Lernzettel</h1>
+        </div>
+        <!-- Neue Lernzettel trägst du in lernzettel-liste.js ein, dort steht auch wie. -->
+        <div class="inner" id="subjects"></div>
     </main>
 
     <footer class="inner">&copy; 2026 leo</footer>
@@ -32,12 +37,12 @@
     <script src="lernzettel-liste.js?v=1"></script>
     <script src="bilder.js?v=1"></script>
     <script>
-        // Fächer mit Lernzetteln als Kacheln, alle anderen in einer Zeile am Ende
+        // Fächer mit Lernzetteln als Karten, alle anderen in einer Zeile am Ende
         const main = document.getElementById('subjects');
         FAECHER.filter(f => f.zettel.length).forEach(f => {
             const box = document.createElement('div'), h = document.createElement('h2'), ul = document.createElement('ul');
-            box.className = 'subject'; ul.className = 'tiles'; h.textContent = f.name;
-            f.zettel.forEach(z => ul.append(kachel(z.titel, z.info || '', z.datei, z.bild)));
+            box.className = 'fach'; ul.className = 'tiles'; h.textContent = f.name;
+            f.zettel.forEach(z => ul.append(kachel(z.titel, z.info || '', z.datei, z.bild || kuerzel(f.name))));
             box.append(h, ul); main.append(box);
         });
         const leer = FAECHER.filter(f => !f.zettel.length).map(f => f.name);
