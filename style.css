@@ -1,4 +1,5 @@
-/* Gemeinsamer Stil der Website: hell, ruhig, wenige große Karten, eine Akzentfarbe. */
+/* Grundstil der Winchallenge-Seite (winchallenge.css baut darauf auf). Der Rest der Website nutzt site.css.
+   Wenn die Winchallenge weg ist, kann diese Datei auch weg. */
 :root {
     --bg: #f5f6f8; --surface: #ffffff; --cell: #f1f3f7; --fg: #0e1116; --muted: #687182; --line: #e4e7ee;
     --accent: #2d5bff; --accent-fg: #ffffff; --accent-soft: #e6ecff;
