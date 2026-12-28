@@ -4,92 +4,118 @@
     <meta charset="UTF-8">
     <script src="site.js?v=3"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Meine Seite</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="style.css?v=3">
+    <title>leoletsplayer</title>
+    <meta name="description" content="Lernzettel, Vorlagen und Werkzeuge für die Schule, alles an einem Ort.">
+    <meta name="theme-color" content="#121211">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" href="img/logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="img/logo-ios.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..125,400..800&display=swap">
+    <link rel="stylesheet" href="site.css?v=1">
+    <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-    <main>
-        <header class="top">
-            <a class="brand" href="index.html"><i>L</i>leoletsplayer</a>
-            <nav class="nav" aria-label="Seiten">
-                <a href="index.html" aria-current="page">Start</a>
-                <a href="lernzettel-uebersicht.html">Lernzettel</a>
-                <a href="handschrift.html">Handschrift-Studio</a>
-            </nav>
-        </header>
+    <header class="top inner">
+        <a class="brand" href="index.html" aria-label="Startseite"><img src="img/logo.png" width="36" height="36" alt=""></a>
+        <nav class="nav" aria-label="Seiten">
+            <a href="handschrift.html">Handschrift<span>-Studio</span></a>
+            <a href="lernzettel-uebersicht.html">Lernzettel</a>
+            <a href="#arduino">Arduino</a>
+        </nav>
+    </header>
 
-        <div class="intro">
-            <h1>Meine Seite</h1>
+    <main>
+        <div class="hero">
+            <canvas id="lines" aria-hidden="true"></canvas>
+            <h1 class="inner">leoletsplayer</h1>
+        </div>
+        <div class="lead inner">
             <p>Lernzettel, Vorlagen und Werkzeuge für die Schule, alles an einem Ort.</p>
+            <!-- verschwindet von selbst, Datum steht in index.js -->
+            <a class="more" id="winchallenge" href="winchallenge.html" hidden>Winchallenge läuft gerade</a>
         </div>
 
-        <div class="grid">
-            <a class="card" href="winchallenge.html" id="winchallenge" style="grid-column:1/-1;min-height:210px;justify-content:flex-end;color:#fff;background:linear-gradient(90deg,rgba(10,8,24,.88),rgba(10,8,24,.1) 75%),url(img/winchallenge/fortnite.webp) 50% 30%/cover">
-                <h2 style="font-size:26px">Winchallenge</h2>
-                <p style="color:inherit">12 Spiele, ein Team. Schau live zu, wie weit wir sind.</p>
-                <span class="go" style="color:inherit">Zum Live-Stand</span>
-            </a>
-            <a class="card" href="lernzettel-uebersicht.html" id="lernzettel">
-                <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6M9 8h3"/></svg></span>
-                <h2>Lernzettel</h2>
-                <p>Meine Lernzettel und Notizen, nach Fächern sortiert.</p>
-                <span class="go">Zu den Lernzetteln</span>
-            </a>
-            <a class="card" href="handschrift.html" id="handschrift">
-                <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg></span>
+        <section class="inner split" id="handschrift">
+            <div>
                 <h2>Handschrift-Studio</h2>
                 <p>Bring der Seite deine Handschrift bei und wandle getippten Text in deine Schrift um, zum Beispiel für GoodNotes.</p>
-                <span class="go">Studio öffnen</span>
-            </a>
-            <a class="card" href="https://github.com/leoletsplayer/ALLEHEI-ENGLEICH.git" target="_blank" rel="noreferrer noopener" id="github">
-                <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg></span>
-                <h2>GitHub Repository</h2>
-                <p>Hier sind all meine Arduino-Projekte, die ich für die Schule gemacht habe. Es ist zwar nicht alles geordnet, aber das kommt noch.</p>
-                <span class="go">Auf GitHub ansehen</span>
-            </a>
-        </div>
-
-        <section class="card" id="pdf-docs">
-            <h2>Formelsammlung</h2>
-            <p>Die Formelsammlung als PDF, direkt hier auf der Seite oder in einem eigenen Tab.</p>
-            <div class="row">
-                <button class="primary" id="pdf-button">PDF hier öffnen</button>
-                <a class="btn" href="Formelsammlung.pdf" target="_blank" rel="noopener">In neuem Tab öffnen</a>
+                <div class="row"><a class="btn primary" href="handschrift.html">Studio öffnen</a></div>
             </div>
-            <div id="pdf-container" hidden>
-                <iframe id="pdf-viewer" src="" title="Formelsammlung"></iframe>
+            <div aria-hidden="true">
+                <div class="typed">Dieser Text wurde getippt.</div>
+                <canvas class="sheet" id="sheet"></canvas>
             </div>
         </section>
 
-        <section class="card" id="library-vorlagen">
-            <h2>LCD-Vorlagen</h2>
-            <p>Die drei Bausteine für ein LCD mit <code>LiquidCrystal_PCF8574</code>.</p>
-            <div class="snippet">
-                <div class="row"><span class="label">In der <code>platformio.ini</code></span><button class="small copy">Kopieren</button></div>
-                <pre><code>lib_deps = mathertel/LiquidCrystal_PCF8574@^2.2.0</code></pre>
+        <section class="inner" id="lernzettel">
+            <div class="head">
+                <h2>Lernzettel</h2>
+                <p>Meine Lernzettel und Notizen, nach Fächern sortiert.</p>
             </div>
-            <div class="snippet">
-                <div class="row"><span class="label">In der C++-Datei</span><button class="small copy">Kopieren</button></div>
-                <pre><code>#include &lt;Wire.h&gt;
+            <ul class="tiles" id="sheets"></ul>
+        </section>
+
+        <section class="inner" id="arduino">
+            <div class="head">
+                <h2>Arduino</h2>
+                <p>Vorlagen, Formelsammlung und meine Projekte.</p>
+            </div>
+            <div class="lcd">
+                <div>
+                    <h3>LCD-Vorlagen</h3>
+                    <p>Die drei Bausteine für ein LCD mit <code>LiquidCrystal_PCF8574</code>. Tipp deinen Text rein, der Code passt sich an.</p>
+                    <div class="board"><div><canvas id="lcd" role="img" aria-label="Vorschau vom Display"></canvas></div></div>
+                    <div class="fields">
+                        <label>Zeile 1<input id="lcd-1" maxlength="16" value="it.schule" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+                        <label>Zeile 2<input id="lcd-2" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+                    </div>
+                    <p class="hint" id="lcd-hint" hidden>Umlaute haben auf dem Display eigene Nummern. Im Code stehen sie deshalb zum Beispiel als <code>\341</code> für ä.</p>
+                </div>
+                <div>
+                    <div class="snippet">
+                        <div><span>In der <code>platformio.ini</code></span><button class="copy">Kopieren</button></div>
+                        <pre><code>lib_deps = mathertel/LiquidCrystal_PCF8574@^2.2.0</code></pre>
+                    </div>
+                    <div class="snippet">
+                        <div><span>In der C++-Datei</span><button class="copy">Kopieren</button></div>
+                        <pre><code>#include &lt;Wire.h&gt;
 #include "LiquidCrystal_PCF8574.h"
 LiquidCrystal_PCF8574 display(0x27);</code></pre>
-            </div>
-            <div class="snippet">
-                <div class="row"><span class="label">Im <code>setup()</code></span><button class="small copy">Kopieren</button></div>
-                <pre><code>display.begin(16, 2);
+                    </div>
+                    <div class="snippet">
+                        <div><span>Im <code>setup()</code></span><button class="copy">Kopieren</button></div>
+                        <pre><code>display.begin(16, 2);
 display.setBacklight(255);
 display.clear();
-display.setCursor(0, 0);
-display.printf("it.schule");</code></pre>
+<span id="lcd-code">display.setCursor(0, 0);
+display.printf("it.schule");</span></code></pre>
+                    </div>
+                </div>
             </div>
+
+            <div class="pair">
+                <div class="wide" data-bild="chip" id="pdf-docs">
+                    <h3>Formelsammlung</h3>
+                    <p>Als PDF, direkt hier auf der Seite oder in einem eigenen Tab.</p>
+                    <div class="row">
+                        <button class="primary" id="pdf-button" aria-expanded="false" aria-controls="pdf-container">PDF hier öffnen</button>
+                        <a class="btn" href="Formelsammlung.pdf" target="_blank" rel="noopener">In neuem Tab öffnen</a>
+                    </div>
+                </div>
+                <div class="wide" data-bild="git" id="github">
+                    <h3>Arduino-Projekte</h3>
+                    <p>Hier sind all meine Arduino-Projekte, die ich für die Schule gemacht habe. Es ist zwar nicht alles geordnet, aber das kommt noch.</p>
+                    <div class="row"><a class="btn" href="https://github.com/leoletsplayer/ALLEHEI-ENGLEICH.git" target="_blank" rel="noreferrer noopener">Auf GitHub ansehen</a></div>
+                </div>
+            </div>
+            <div id="pdf-container" hidden><iframe id="pdf-viewer" title="Formelsammlung"></iframe></div>
         </section>
     </main>
 
-    <footer>
-        <p>&copy; 2026 leo</p>
-    </footer>
+    <footer class="inner">&copy; 2026 leo</footer>
 
-    <script src="index.js?v=2"></script>
+    <script src="lernzettel-liste.js?v=1"></script>
+    <script src="bilder.js?v=1"></script>
+    <script src="index.js?v=3"></script>
 </body>
 </html>

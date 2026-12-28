@@ -3,174 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <script src="site.js?v=3"></script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Meine Lernzettel</title>
-    <link rel="stylesheet" href="style.css?v=3">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-    <style>
-        .subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 16px; }
-        .subject-card { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); padding: 20px; border-left: 0 solid var(--muted); }
-        .subject-card h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; border-left: 0 solid; border-left-color: inherit; }
-        /* Farbpunkt je Fach: übernimmt die Farbe, die an der Karte steht */
-        .subject-card h2::before { content: ""; width: 0; height: 10px; border-left: 10px solid; border-left-color: inherit; border-radius: 50%; flex: none; }
-        .lernzettel-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
-        .lernzettel-list a { display: block; padding: 9px 12px; border-radius: 10px; background: var(--cell); color: var(--fg); text-decoration: none; font-size: 14.5px; font-weight: 500; transition: background .15s; }
-        .lernzettel-list a::after { content: " →"; color: var(--accent); }
-        .lernzettel-list a:hover { background: var(--accent-soft); }
-        .empty-state { color: var(--muted); font-size: 14px; }
-    </style>
+    <meta name="theme-color" content="#121211">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" href="img/logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="img/logo-ios.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@100..125,400..800&display=swap">
+    <link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
-    <main>
-        <header class="top">
-            <a class="brand" href="index.html"><i>L</i>leoletsplayer</a>
-            <nav class="nav" aria-label="Seiten">
-                <a href="index.html">Start</a>
-                <a href="lernzettel-uebersicht.html" aria-current="page">Lernzettel</a>
-                <a href="handschrift.html">Handschrift-Studio</a>
-            </nav>
-        </header>
+    <header class="top inner">
+        <a class="brand" href="index.html" aria-label="Startseite"><img src="img/logo.png" width="36" height="36" alt=""><span>leoletsplayer</span></a>
+        <nav class="nav" aria-label="Seiten">
+            <a href="handschrift.html">Handschrift<span>-Studio</span></a>
+            <a href="lernzettel-uebersicht.html" aria-current="page">Lernzettel</a>
+            <a href="index.html#arduino">Arduino</a>
+        </nav>
+    </header>
 
-        <div class="intro">
-            <h1>Meine Lernzettel</h1>
-            <p>Klicke auf einen Lernzettel, um ihn zu öffnen.</p>
-        </div>
-
-        <!--
-        ╔══════════════════════════════════════════════════════════╗
-        ║  NEUEN LERNZETTEL HINZUFÜGEN                            ║
-        ║                                                          ║
-        ║  1. Erstelle eine HTML-Datei im passenden Fach-Ordner:  ║
-        ║     lernzettel/FACH/thema.html                          ║
-        ║                                                          ║
-        ║  2. Füge unter dem richtigen Fach einen neuen Eintrag   ║
-        ║     in der Liste hinzu:                                  ║
-        ║     <li><a href="lernzettel/FACH/thema.html">Thema</a></li>
-        ║                                                          ║
-        ║  3. Das war's! Einfach speichern und fertig.            ║
-        ╚══════════════════════════════════════════════════════════╝
-        -->
-
-        <div class="subjects-grid">
-
-            <!-- ===== MATHE =====
-                 Beispiel: <li><a href="lernzettel/mathe/analysis.html">Analysis - Ableitungsregeln</a></li>
-            -->
-            <div class="subject-card" style="border-left-color: #4a90d9">
-                <h2>Mathe</h2>
-                <ul class="lernzettel-list">
-                    <!-- Mathe-Lernzettel hier eintragen -->
-                    <li class="empty-state">Noch keine Lernzettel</li>
-                </ul>
-            </div>
-
-            <!-- ===== PHYSIK =====
-                 Beispiel: <li><a href="lernzettel/physik/mechanik.html">Mechanik</a></li>
-            -->
-            <div class="subject-card" style="border-left-color: #8b5cf6">
-                <h2>Physik</h2>
-                <ul class="lernzettel-list">
-                    <!-- Physik-Lernzettel hier eintragen -->
-                    <li><a href="Physik_Schwingungen.html">Schwingungen</a></li>
-                </ul>
-            </div>
-
-            <!-- ===== GGK =====
-                 Beispiel: <li><a href="lernzettel/ggk/neues-thema.html">Neues Thema</a></li>
-            -->
-            <div class="subject-card" style="border-left-color: #c0392b">
-                <h2>GGK</h2>
-                <ul class="lernzettel-list">
-                    <!-- GGK-Lernzettel hier eintragen -->
-                    <li><a href="lernzettel.html">Weimarer Republik</a></li>
-                    <li><a href="ggk_klausur_lernzettel_interaktiv.html">Klausur J2.1 </a></li>
-                </ul>
-            </div>
-
-            <!-- ===== ENGLISCH =====
-                 Beispiel: <li><a href="lernzettel/englisch/vokabeln.html">Vokabeln Unit 3</a></li>
-            -->
-            <div class="subject-card" style="border-left-color: #27ae60">
-                <h2>Englisch</h2>
-                <ul class="lernzettel-list">
-                    <!-- Englisch-Lernzettel hier eintragen -->
-                    <li class="empty-state">Noch keine Lernzettel</li>
-                </ul>
-            </div>
-
-            <!-- ===== DEUTSCH =====
-                 Beispiel: <li><a href="lernzettel/deutsch/faust.html">Faust - Goethe</a></li>
-            -->
-            <div class="subject-card" style="border-left-color: #e67e22">
-                <h2>Deutsch</h2>
-                <ul class="lernzettel-list">
-                    <!-- Deutsch-Lernzettel hier eintragen -->
-                    <li class="empty-state">Noch keine Lernzettel</li>
-                </ul>
-            </div>
-
-            <!-- ===== IT SOFTWARE =====
-                 Beispiel: <li><a href="lernzettel/it-software/datenbanken.html">Datenbanken</a></li>
-            -->
-            <div class="subject-card" style="border-left-color: #1abc9c">
-                <h2>IT Software</h2>
-                <ul class="lernzettel-list">
-                    <!-- IT-Software-Lernzettel hier eintragen -->
-                    <li><a href="Lernzettel_IT_KI_Entscheidungsbaum_MinMax.html">KI: Entscheidungsbaum, Gini, Min-Max, Alpha-Beta</a></li>
-                </ul>
-            </div>
-
-            <!-- ===== IT HARDWARE =====
-                 Beispiel: <li><a href="lernzettel/it-hardware/netzwerke.html">Netzwerke</a></li>
-            -->
-            <div class="subject-card" style="border-left-color: #e74c3c">
-                <h2>IT Hardware</h2>
-                <ul class="lernzettel-list">
-                    <!-- IT-Hardware-Lernzettel hier eintragen -->
-                    <li><a href="Lernzettel_IT_Hardware_PWM_ADC_I2C">Arbeit3</a></li>
-                    <li><a href="Lernzettel IT-H KA J2-1 (Netze) (2)">Arbeit232</a></li>
-                    <li><a href="Lernzettel_IT_Hardware_Netze_Cisco.html">Netze: Cisco, VLAN, Routing</a></li>
-                </ul>
-            </div>
-
-            <!-- ===== INFORMATIK =====
-                 Beispiel: <li><a href="lernzettel/informatik/algorithmen.html">Algorithmen</a></li>
-            -->
-            <div class="subject-card" style="border-left-color: #3498db">
-                <h2>Informatik</h2>
-                <ul class="lernzettel-list">
-                    <!-- Informatik-Lernzettel hier eintragen -->
-                    <li class="empty-state">Noch keine Lernzettel</li>
-                </ul>
-            </div>
-
-            <!-- ===== ETHIK =====
-                 Beispiel: <li><a href="lernzettel/ethik/kant.html">Kant - Kategorischer Imperativ</a></li>
-            -->
-            <div class="subject-card" style="border-left-color: #9b59b6">
-                <h2>Ethik</h2>
-                <ul class="lernzettel-list">
-                    <!-- Ethik-Lernzettel hier eintragen -->
-                    <li class="empty-state">Noch keine Lernzettel</li>
-                </ul>
-            </div>
-
-            <!-- ===== WIRTSCHAFT =====
-                 Beispiel: <li><a href="lernzettel/wirtschaft/angebot-nachfrage.html">Angebot und Nachfrage</a></li>
-            -->
-            <div class="subject-card" style="border-left-color: #f1c40f">
-                <h2>Wirtschaft</h2>
-                <ul class="lernzettel-list">
-                    <!-- Wirtschaft-Lernzettel hier eintragen -->
-                    <li class="empty-state">Noch keine Lernzettel</li>
-                </ul>
-            </div>
-
-        </div>
+    <!-- Neue Lernzettel trägst du in lernzettel-liste.js ein, dort steht auch wie. -->
+    <main class="inner" id="subjects">
+        <h1 style="margin-block: 40px 48px">Meine Lernzettel</h1>
     </main>
 
-    <footer>
-        <p>&copy; 2026 leo</p>
-    </footer>
+    <footer class="inner">&copy; 2026 leo</footer>
+
+    <script src="lernzettel-liste.js?v=1"></script>
+    <script src="bilder.js?v=1"></script>
+    <script>
+        // Fächer mit Lernzetteln als Kacheln, alle anderen in einer Zeile am Ende
+        const main = document.getElementById('subjects');
+        FAECHER.filter(f => f.zettel.length).forEach(f => {
+            const box = document.createElement('div'), h = document.createElement('h2'), ul = document.createElement('ul');
+            box.className = 'subject'; ul.className = 'tiles'; h.textContent = f.name;
+            f.zettel.forEach(z => ul.append(kachel(z.titel, z.info || '', z.datei, z.bild)));
+            box.append(h, ul); main.append(box);
+        });
+        const leer = FAECHER.filter(f => !f.zettel.length).map(f => f.name);
+        if (leer.length) {
+            const p = document.createElement('p');
+            p.className = 'empty'; p.textContent = 'Noch keine Lernzettel: ' + leer.join(', ');
+            main.append(p);
+        }
+    </script>
 </body>
 </html>
